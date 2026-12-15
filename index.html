@@ -262,7 +262,7 @@ var GAMES=[
    "強さ: ピンゾロ > アラシ(666>…>222) > シゴロ > 6の目>…>2の目 > 1の目 > 目なし > ヒフミ"]},
  {id:"rhythm",title:"リズムキープ",emoji:"🎵",color:"#ec4899",duration:0,scoreMax:4800,rules:[
    "拍(音とリング)に合わせてタップ! だんだん速くなります",
-   "PERFECT / GOOD / MISS 判定。無反応・早すぎ・遅すぎ・余分なタップはミスでライフが1つ減り、ミス4回で終了",
+   "PERFECT / GOOD / MISS 判定。無反応・早すぎ・遅すぎ・余分なタップはミスでライフが1つ減り、ミス3回で終了",
    "最後まで耐えたら完走。耐えた長さと精度で順位が決まります"]},
  {id:"flick",title:"フリック反射",emoji:"⚡",color:"#06b6d4",duration:10000,scoreMax:10000,rules:[
    "1回勝負の反応速度対決! スタート後2〜6秒の予想できないタイミングで矢印が1つ出ます",
@@ -285,7 +285,7 @@ var GAMES=[
    "3桁から始まり、成功するたび1桁長くなります。1回でも間違えたら終了",
    "制限時間60秒。完璧に再現できた桁数、次に失敗した桁で当てた文字数が多いほど上位"]},
  {id:"catch",title:"キャッチゲーム",emoji:"🧺",color:"#65a30d",duration:25000,scoreMax:1000,rules:[
-   "落ちてくる果物をかごでキャッチ! ドラッグ/マウス/矢印キーで左右移動",
+   "落ちてくる果物をかごでキャッチ! ドラッグ/マウス/矢印キーで左右移動(かごの速さには上限があります)",
    "果物+1点、星⭐+3点。爆弾💣は-2点で少し硬直するので避けて",
    "制限時間25秒。だんだん速く・多く落ちてきます。スコア順"]},
  {id:"gauge",title:"ゲージぴったり止め",emoji:"🎯",color:"#0891b2",duration:50000,scoreMax:500,rules:[
@@ -300,7 +300,7 @@ function isGameId(v){return typeof v==="string"&&GAME_IDS.indexOf(v)>=0;}
 var RANKING_TEXT={
  mash:"10秒間のタップ回数が多い順。同数は同順位です。",
  chinchiro:"役の強さ順（ピンゾロ > アラシ > シゴロ > 6の目 > … > 2の目 > 1の目 > 目なし > ヒフミ）。同じ役は同順位です。",
- rhythm:"スコアが高い順（PERFECT 100点・GOOD 60点）。無反応・早すぎ・遅すぎ・余分なタップはミスでライフが1つ減り、ミス4回で終了。最後まで耐えると完走です。",
+ rhythm:"スコアが高い順（PERFECT 100点・GOOD 60点）。無反応・早すぎ・遅すぎ・余分なタップはミスでライフが1つ減り、ミス3回で終了。最後まで耐えると完走です。",
  flick:"正解した人の反応時間が速い順。方向ミス・フライング・無反応は最下位で同順位です。",
  stop10:"10.00秒との誤差が小さい順。同誤差は同順位です。",
  numbers:"25まで完走した人はタイムが速い順。未完走の人は進んだ数字が大きい順、同数なら到達が早い順です。",
@@ -341,7 +341,7 @@ function rhythmBeatTimes(){
   return times;
 }
 var RHYTHM_BEATS=rhythmBeatTimes();
-var RHYTHM_MAX_MISSES=4;
+var RHYTHM_MAX_MISSES=3;
 var RHYTHM_DURATION=RHYTHM_BEATS[RHYTHM_BEATS.length-1]+900;
 function gameDuration(id){return id==="rhythm"?RHYTHM_DURATION:gameById(id).duration;}
 /* 判定幅: PERFECT ±70ms / GOOD ±140ms(拍間隔が短いときは間隔比でさらに狭まる) */
@@ -535,10 +535,11 @@ function cpuPlan(gameId,level,drops){
       finishOffset:Math.round(rolls*(2200+Math.random()*2200))};
   }
   if(gameId==="rhythm"){
-    /* 判定幅±70/±140msに合わせて成績も少し下げる(クリア率目安 よわい約2%/ふつう約50%/つよい約90%) */
-    var conf=level==="weak"?{missBase:0.045,missSlope:0.28,perfectRatio:0.35}
-      :level==="strong"?{missBase:0.006,missSlope:0.06,perfectRatio:0.65}
-      :{missBase:0.013,missSlope:0.12,perfectRatio:0.5};
+    /* ライフ3個(ミス3回で終了)条件でのクリア率目安 よわい約15%/ふつう約50%/つよい約90%。
+       よわいは中央値で37拍前後まで進む水準 */
+    var conf=level==="weak"?{missBase:0.014,missSlope:0.16,perfectRatio:0.35}
+      :level==="strong"?{missBase:0.003,missSlope:0.04,perfectRatio:0.65}
+      :{missBase:0.01,missSlope:0.09,perfectRatio:0.5};
     var perfectRatio=clamp(conf.perfectRatio+(form-1)*0.3,0.15,0.85);
     var misses=0,perfects=0,goods=0,reached=0,finishOffset=RHYTHM_DURATION;
     for(var i=0;i<RHYTHM_BEATS.length;i++){
@@ -588,11 +589,11 @@ function cpuPlan(gameId,level,drops){
     return{score:stroopScore(correct,tmisses),detail:stroopDetail(correct,tmisses),finishOffset:gameDuration("stroop")};
   }
   if(gameId==="memory"){
-    /* 到達桁数の中央値 よわい4桁(3〜5)/ふつう6桁(5〜7)/つよい8桁(7〜9)。
-       上限は番狂わせで1桁上まで。最低でも最初の3桁は完璧に再現した扱い */
+    /* 到達桁数は厳密に よわい3〜5桁/ふつう5〜7桁/つよい7〜9桁 の範囲内
+       (中央値 よわい4/ふつう6/つよい8)。調子のばらつきも範囲内に収め、
+       番狂わせでの上限超え・下限割れはなし。文字数は到達桁数以下 */
     var mrange=level==="weak"?[3,5]:level==="strong"?[7,9]:[5,7];
-    var mcap=level==="weak"?6:level==="strong"?10:8;
-    var best=Math.round(clamp(bell(mrange[0],mrange[1])*form,3,mcap));
+    var best=Math.round(clamp(bell(mrange[0],mrange[1])*form,mrange[0],mrange[1]));
     var correctInRound=Math.floor(((Math.random()+Math.random())/2)*(best+1));
     var mtime=Math.min(58000,best*5500+Math.random()*6000);
     return{score:memoryScore(best,correctInRound),detail:memoryDetail(best,correctInRound),finishOffset:Math.round(mtime)};
@@ -3253,11 +3254,19 @@ function mountMemory(el,ctx){
 /* ---------- 9. キャッチゲーム ---------- */
 var FRUIT_EMOJI=["🍎","🍊","🍇","🍓","🍑","🍐"];
 var BASKET_HALF_WIDTH=0.065; /* かご幅13%。見た目と判定を一致させる */
+/* かごの移動速度上限(画面幅/秒)。移動可能範囲0.87幅の横断に約0.60秒かかる。
+   ポインター位置へ瞬間移動させると左右に掃いて全部取れてしまうため、
+   目標位置へこの速度で追従させる。矢印キーも同じ速度。慣性は付けない */
+var BASKET_MAX_SPEED=1.45;
+/* キャッチ判定は、果物がかごの開口部を上から通過する瞬間だけ成立させる。
+   落下中の一定区間で判定すると、横からかごをぶつけて拾えてしまう */
+var CATCH_FRAC=0.98;
 function catchFallMs(atMs){return (2200-(atMs/25000)*900)/1.2;}
 function mountCatch(el,ctx){
   var startAt=ctx.state.gameStartsAt;
   var drops=ctx.state.drops;
-  var basketX=0.5,keys={},caught={},score=0,catches=0;
+  var basketX=0.5,targetX=0.5,keys={},caught={},resolved={},score=0,catches=0;
+  var prevElapsed=ctx.nowHost()-startAt;
   var freezeUntil=0,submitted=false,popups=[];
   var size={w:0,h:0,dpr:1};
   el.innerHTML='<div class="catch-wrap">'+
@@ -3289,19 +3298,30 @@ function mountCatch(el,ctx){
   }
   var raf=0,last=performance.now();
   function loop(t){
-    var dt=Math.min(50,t-last);last=t;
+    var dt=Math.min(100,Math.max(0,t-last));last=t;
     var nowLocal=ctx.nowHost();
     var frozen=nowLocal<freezeUntil;
     if(!frozen){
-      var speed=0.0016*dt;
-      if(keys.ArrowLeft)basketX=Math.max(BASKET_HALF_WIDTH,basketX-speed);
-      if(keys.ArrowRight)basketX=Math.min(1-BASKET_HALF_WIDTH,basketX+speed);
+      var step=BASKET_MAX_SPEED*dt/1000;
+      if(keys.ArrowLeft||keys.ArrowRight){
+        if(keys.ArrowLeft)basketX=Math.max(BASKET_HALF_WIDTH,basketX-step);
+        if(keys.ArrowRight)basketX=Math.min(1-BASKET_HALF_WIDTH,basketX+step);
+        targetX=basketX; /* キー操作後にポインター位置へ引き戻されないように */
+      }else{
+        /* 目標へ上限速度で追従。上限内ならそのフレームで到達し、行き過ぎない */
+        var dist=targetX-basketX;
+        basketX+=clamp(dist,-step,step);
+      }
     }
     var elapsed=nowLocal-startAt;
     drops.forEach(function(drop,i){
       if(caught[i])return;
-      var frac=(elapsed-drop.atMs)/catchFallMs(drop.atMs);
-      if(frac>=0.88&&frac<=1.02){
+      var fallMs=catchFallMs(drop.atMs);
+      var frac=(elapsed-drop.atMs)/fallMs;
+      var prevFrac=(prevElapsed-drop.atMs)/fallMs;
+      if(!resolved[i]&&prevFrac<CATCH_FRAC&&frac>=CATCH_FRAC){
+        /* 開口部を上から通過した瞬間だけ判定する */
+        resolved[i]=true;
         if(Math.abs(drop.x-basketX)<BASKET_HALF_WIDTH){
           caught[i]=true;
           var delta=drop.kind==="fruit"?1:drop.kind==="star"?3:-2;
@@ -3313,10 +3333,12 @@ function mountCatch(el,ctx){
           popups=popups.slice(-5).concat([{x:drop.x,
             text:delta>0?"+"+delta:String(delta),start:t}]);
         }
+        /* 外れたらそのまま落下を続けて画面外で消える */
       }else if(frac>1.05){
         caught[i]=true;
       }
     });
+    prevElapsed=elapsed;
     var g=canvas.getContext("2d");
     if(g&&size.w>0&&size.h>0){
       g.setTransform(size.dpr,0,0,size.dpr,0,0);
@@ -3364,10 +3386,11 @@ function mountCatch(el,ctx){
   window.addEventListener("keydown",onDown);
   window.addEventListener("keyup",onUp);
   function moveBasket(clientX){
-    if(ctx.nowHost()<freezeUntil)return;
+    /* 瞬間移動はせず目標位置だけ更新する。硬直中も目標は受け付け、
+       硬直が解けたら上限速度で追従する */
     var rect=area.getBoundingClientRect();
     if(!rect.width)return;
-    basketX=clamp((clientX-rect.left)/rect.width,
+    targetX=clamp((clientX-rect.left)/rect.width,
       BASKET_HALF_WIDTH,1-BASKET_HALF_WIDTH);
   }
   area.addEventListener("pointerdown",function(e){moveBasket(e.clientX);});
