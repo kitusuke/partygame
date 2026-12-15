@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
+<link rel="preconnect" href="https://unpkg.com" crossorigin />
+<link rel="preconnect" href="https://broker.emqx.io:8084" crossorigin />
+<link rel="preconnect" href="https://broker.hivemq.com:8884" crossorigin />
+<link rel="preconnect" href="https://broker.connectmq.com:8084" crossorigin />
+<link rel="preconnect" href="https://test.mosquitto.org:8081" crossorigin />
 <title>パーティーゲーム</title>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <style>
@@ -86,6 +91,11 @@ label.f-label{font-weight:800;display:block;}
 .slot-empty{display:flex;align-items:center;gap:.5rem;border-radius:1rem;border:2px dashed rgba(255,255,255,.7);padding:.5rem .75rem;font-weight:700;color:rgba(255,255,255,.92);}
 .slot-empty .avatar{width:2rem;height:2rem;display:flex;align-items:center;justify-content:center;border-radius:999px;background:rgba(255,255,255,.3);}
 .stack{display:flex;flex-direction:column;gap:.5rem;}
+.member-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;}
+.member-grid .chip,.member-grid .slot-empty{min-width:0;padding:.45rem .6rem;font-size:.92rem;}
+.member-grid .avatar{width:1.7rem;height:1.7rem;}
+.ready-summary{margin-top:.6rem;text-align:center;font-weight:800;color:#fff;text-shadow:0 1px 0 rgba(30,58,95,.4);line-height:1.5;overflow-wrap:anywhere;}
+.join-status{margin:.6rem 0 0;text-align:center;font-weight:800;color:#0369a1;}
 .cpu-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;margin-top:.5rem;}
 .cpu-btns button{border-radius:1rem;padding:.65rem 0;font-weight:800;color:#fff;font-size:1rem;min-height:2.75rem;}
 .settings-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.35rem .5rem;}
@@ -124,8 +134,8 @@ label.f-label{font-weight:800;display:block;}
 .timer-track{flex:1;height:.75rem;border-radius:999px;background:rgba(0,0,0,.15);overflow:hidden;}
 .timer-fill{height:100%;width:100%;border-radius:999px;transform-origin:left;background:#22c55e;}
 .timer-sec{width:3.5rem;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;}
-.progress-row{display:flex;gap:.4rem;margin-top:.5rem;}
-.progress-cell{flex:1;min-width:0;border-radius:.75rem;padding:.25rem .35rem;text-align:center;color:#1e3a5f;}
+.progress-row{display:grid;gap:.4rem;margin-top:.5rem;}
+.progress-cell{min-width:0;border-radius:.75rem;padding:.25rem .35rem;text-align:center;color:#1e3a5f;}
 .progress-cell .pc-name{font-size:.7rem;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .progress-cell .pc-val{font-size:.875rem;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 #game-area{flex:1;min-height:0;display:flex;flex-direction:column;}
@@ -302,15 +312,21 @@ var PLAYER_COLORS=[
  {main:"#ef4444",soft:"#fee2e2",dark:"#b91c1c"},
  {main:"#3b82f6",soft:"#dbeafe",dark:"#1d4ed8"},
  {main:"#22c55e",soft:"#dcfce7",dark:"#15803d"},
- {main:"#f59e0b",soft:"#fef3c7",dark:"#b45309"}
+ {main:"#f59e0b",soft:"#fef3c7",dark:"#b45309"},
+ {main:"#8b5cf6",soft:"#ede9fe",dark:"#6d28d9"},
+ {main:"#06b6d4",soft:"#cffafe",dark:"#0e7490"},
+ {main:"#ec4899",soft:"#fce7f3",dark:"#be185d"},
+ {main:"#14b8a6",soft:"#ccfbf1",dark:"#0f766e"}
 ];
-function seatColor(seat){return PLAYER_COLORS[((seat%4)+4)%4];}
+function seatColor(seat){var n=PLAYER_COLORS.length;return PLAYER_COLORS[((seat%n)+n)%n];}
 var CPU_LEVEL_LABEL={weak:"よわい",normal:"ふつう",strong:"つよい"};
-var CPU_NAMES=["ピョン","モグ","バク","ポコ","チロ","ノコ"];
+var CPU_NAMES=["ピョン","モグ","バク","ポコ","チロ","ノコ","ペケ","ムギ"];
+var MAX_PLAYERS=8;
 var CODE_WORDS=["ぱんだ","すいか","らーめん","ぺんぎん","どらやき","かめれおん","ふらみんご","たいやき","ももんが","かるぴす","はむすたー","くりーむ"];
 
 var MIN_GAME_COUNT=1, MAX_GAME_COUNT=10;
 var INTRO_MS=30000, RESULT_MS=45000, COUNTDOWN_MS=3000;
+var READY_STALE_MS=15000; /* 準備画面で音信不通の人はこの時間で待ち対象から外す */
 var CHINCHIRO_HOLD_MS=1500;
 var ROOM_TTL_MS=30*60000;
 var GHOST_MS=90000, RECLAIM_MS=30000, ABANDONED_MATCH_MS=180000;
@@ -665,7 +681,7 @@ function resetForGame(room,gameId){
   if(gameId==="catch")room.drops=drops;
   room.players.forEach(function(p){
     var plan=p.isCpu?cpuPlan(gameId,p.cpuLevel,drops):null;
-    p.ready=!!p.left;
+    p.ready=p.isCpu||!!p.left;
     p.submitted=!!p.left;
     p.score=p.left?0:null;
     p.scoreDetail=p.left?"離脱":"";
@@ -753,7 +769,9 @@ function advanceFromResult(room,now){
 function tickRoom(room,now){
   var before=room.phase+"|"+room.gameIndex+"|"+room.phaseEndsAt;
   if(room.phase==="intro"){
-    var humans=room.players.filter(function(p){return !p.isCpu&&!p.left;});
+    var humans=room.players.filter(function(p){
+      return !p.isCpu&&!p.left&&(p.ready||now-p.lastSeen<READY_STALE_MS);
+    });
     var allReady=humans.length>0&&humans.every(function(p){return p.ready;});
     if(allReady||now>=room.phaseEndsAt){
       var startsAt=now+COUNTDOWN_MS,gid=currentGameId(room);
@@ -918,6 +936,12 @@ function joinRoomEngine(room,playerId,name,now){
     })[0]||null;
   }
   if(existing){
+    if(existing.left&&room.phase!=="lobby"&&room.phase!=="final"){
+      existing.ready=false;
+      if(existing.scoreDetail==="離脱"){
+        existing.submitted=false;existing.score=null;existing.scoreDetail="";
+      }
+    }
     existing.name=name;existing.lastSeen=now;existing.left=false;
     return{ok:true};
   }
@@ -927,6 +951,12 @@ function joinRoomEngine(room,playerId,name,now){
       r.entries.forEach(function(e){if(e.playerId===reclaim.id)e.playerId=playerId;});
     });
     if(room.hostId===reclaim.id)room.hostId=playerId;
+    if(reclaim.left&&room.phase!=="lobby"&&room.phase!=="final"){
+      reclaim.ready=false;
+      if(reclaim.scoreDetail==="離脱"){
+        reclaim.submitted=false;reclaim.score=null;reclaim.scoreDetail="";
+      }
+    }
     reclaim.id=playerId;reclaim.name=name;reclaim.lastSeen=now;reclaim.left=false;
     return{ok:true};
   }
@@ -938,10 +968,10 @@ function joinRoomEngine(room,playerId,name,now){
       ?"同じ名前のプレイヤーが試合中です。元の画面に戻るか、30秒ほど待ってからもう一度入ってください。"
       :"この部屋は試合中です("+(room.gameIndex+1)+"ゲーム目)。試合が終わるまで待ってください。"};
   }
-  if(room.players.length>=4){
+  if(room.players.length>=MAX_PLAYERS){
     return{ok:false,error:sameNameActive
-      ?"この部屋は満員です(最大4人)。同じ名前のプレイヤーがいます。元の画面に戻るか、少し待ってからもう一度入ってください。"
-      :"この部屋は満員です(最大4人: "+room.players.map(function(p){return p.name;}).join("、")+")。空きが出るまで待つか、別のあいことばを使ってください。"};
+      ?"この部屋は満員です(最大"+MAX_PLAYERS+"人)。同じ名前のプレイヤーがいます。元の画面に戻るか、少し待ってからもう一度入ってください。"
+      :"この部屋は満員です(最大"+MAX_PLAYERS+"人: "+room.players.map(function(p){return p.name;}).join("、")+")。空きが出るまで待つか、別のあいことばを使ってください。"};
   }
   room.players.push(newPlayer(playerId,name,freeSeat(room),now));
   if(!room.players.some(function(p){return !p.isCpu&&!p.left&&p.id!==playerId;})){
@@ -1001,7 +1031,7 @@ function applyAction(room,playerId,act,now){
   if(kind==="addCpu"){
     var e1=hostOnly();if(e1)return{ok:false,error:e1};
     if(room.phase!=="lobby"&&room.phase!=="final")return{ok:false,error:"試合中はCPUを追加できません。"};
-    if(room.players.length>=4)return{ok:false,error:"満員です(最大4人)。"};
+    if(room.players.length>=MAX_PLAYERS)return{ok:false,error:"満員です(最大"+MAX_PLAYERS+"人)。"};
     var level=["weak","normal","strong"].indexOf(act.level)>=0?act.level:"normal";
     var usedNames={};room.players.forEach(function(p){usedNames[p.name]=true;});
     var base=CPU_NAMES.filter(function(n){return !usedNames["CPU "+n];})[0]||"CPU";
@@ -1190,6 +1220,8 @@ function sha256Hex(text){
   }
   return Promise.resolve(fallbackHashHex(text));
 }
+var HOST_WAIT_MS=2200;   /* 部屋が無ければ自分がホストになるまでの待ち */
+var HELLO_INTERVAL_MS=400;
 function roomTopic(code){
   return sha256Hex("pateigemu-url-v1:room:"+code)
     .then(function(hex){return "pateigemu-url-v1/room/"+hex.slice(0,32);});
@@ -1228,7 +1260,15 @@ function PartyClient(opts){
   this.lastBroadcastAt=0;
   this.broadcastTimer=null;
   this.electionTimer=null;
+  this.warmClients=opts.warmClients||null; /* 先行接続済みクライアント */
+  this.joinStatus="";
+  this.pendingReady=null; /* ゲスト: 準備OKの再送管理 */
 }
+PartyClient.prototype.setJoinStatus=function(status){
+  if(this.joinStatus===status)return;
+  this.joinStatus=status;
+  this.onJoining(status||false);
+};
 PartyClient.prototype.nowHost=function(){
   return this.role==="host"?Date.now():Date.now()+this.offset;
 };
@@ -1258,7 +1298,8 @@ PartyClient.prototype.start=function(){
     this.onExit("no-mqtt");
     return;
   }
-  this.onJoining(true);
+  var warmConnected=this.warmClients&&this.warmClients.some(function(c){return c._partyConnected;});
+  this.setJoinStatus(warmConnected?"部屋を確認中…":"通信サーバーに接続中…");
   roomTopic(this.code).then(function(topic){
     if(self.closed)return;
     self.topic=topic;
@@ -1268,6 +1309,12 @@ PartyClient.prototype.start=function(){
 };
 PartyClient.prototype.connectBrokers=function(){
   var self=this;
+  if(this.warmClients&&this.warmClients.length){
+    var warm=this.warmClients;
+    this.warmClients=null;
+    warm.forEach(function(client){self.attachClient(client);});
+    return;
+  }
   this.brokers.forEach(function(broker,index){
     var client;
     try{
@@ -1277,46 +1324,59 @@ PartyClient.prototype.connectBrokers=function(){
       });
     }catch(e){return;}
     client._partyConnected=false;
-    self.clients.push(client);
-    client.on("connect",function(){
-      client._partyConnected=true;
-      if(!self.connectedSince)self.connectedSince=Date.now();
-      try{client.subscribe(self.topic,{qos:1});}catch(e){}
-      /* 再接続したら自分の存在を伝え直す */
-      if(self.role==="guest")self.sendHello();
-      if(self.role==="host")self.broadcast(true);
-    });
-    client.on("message",function(topic,payload){
-      if(topic!==self.topic)return;
-      var text=payload.toString();
-      if(text.length>262144)return;
-      var msg;
-      try{msg=JSON.parse(text);}catch(e){return;}
-      if(!msg||typeof msg.id!=="string"||typeof msg.from!=="string")return;
-      if(self.seen[msg.id])return;
-      self.seen[msg.id]=Date.now();
-      if(msg.from===self.playerId)return;
-      self.onMessage(msg);
-    });
-    function onDown(){client._partyConnected=false;}
-    client.on("error",function(){});
-    client.on("close",onDown);
-    client.on("offline",onDown);
+    self.attachClient(client);
   });
-  /* seenの掃除 */
-  this.every(30000,function(){
-    var cutoff=Date.now()-120000;
-    Object.keys(self.seen).forEach(function(k){
-      if(self.seen[k]<cutoff)delete self.seen[k];
-    });
+};
+PartyClient.prototype.attachClient=function(client){
+  var self=this;
+  this.clients.push(client);
+  function onConnect(){
+    client._partyConnected=true;
+    if(!self.connectedSince)self.connectedSince=Date.now();
+    try{client.subscribe(self.topic,{qos:1});}catch(e){}
+    /* 再接続したら自分の存在を伝え直す。入室中は即helloを送る */
+    if(self.role==="guest")self.sendHello();
+    else if(self.role==="joining"){
+      self.setJoinStatus("部屋を確認中…");
+      self.sendHello();
+    }
+    else if(self.role==="host")self.broadcast(true);
+  }
+  client.on("connect",onConnect);
+  client.on("message",function(topic,payload){
+    if(topic!==self.topic)return;
+    var text=payload.toString();
+    if(text.length>262144)return;
+    var msg;
+    try{msg=JSON.parse(text);}catch(e){return;}
+    if(!msg||typeof msg.id!=="string"||typeof msg.from!=="string")return;
+    if(self.seen[msg.id])return;
+    self.seen[msg.id]=Date.now();
+    if(msg.from===self.playerId)return;
+    self.onMessage(msg);
   });
+  function onDown(){client._partyConnected=false;}
+  client.on("error",function(){});
+  client.on("close",onDown);
+  client.on("offline",onDown);
+  /* 先行接続済みなら接続イベントを待たずに購読・helloへ進む */
+  if(client._partyConnected)onConnect();
+  if(!this.seenCleanupStarted){
+    this.seenCleanupStarted=true;
+    this.every(30000,function(){
+      var cutoff=Date.now()-120000;
+      Object.keys(self.seen).forEach(function(k){
+        if(self.seen[k]<cutoff)delete self.seen[k];
+      });
+    });
+  }
 };
 PartyClient.prototype.beginJoin=function(){
   var self=this;
   this.role="joining";
   this.joinStartedAt=Date.now();
   this.reqId=randomId();
-  var helloTimer=this.every(1200,function(){
+  var helloTimer=this.every(HELLO_INTERVAL_MS,function(){
     if(self.role!=="joining"){clearInterval(helloTimer);return;}
     self.sendHello();
     var now=Date.now();
@@ -1329,7 +1389,7 @@ PartyClient.prototype.beginJoin=function(){
       return;
     }
     var waitedFrom=Math.max(self.joinStartedAt,self.connectedSince||self.joinStartedAt);
-    if(now-waitedFrom>4000){
+    if(now-waitedFrom>HOST_WAIT_MS){
       clearInterval(helloTimer);
       self.becomeHost(null);
     }
@@ -1353,7 +1413,7 @@ PartyClient.prototype.becomeHost=function(existingRoom){
   this.epoch=this.room.epoch;
   this.createdAt=this.room.createdAt;
   this.offset=0;
-  this.onJoining(false);
+  this.setJoinStatus("");
   this.startHostLoops();
   this.broadcast(true);
   this.emitState();
@@ -1382,11 +1442,11 @@ PartyClient.prototype.startHostLoops=function(){
     /* ホスト自身は常に生存扱い */
     var me=findPlayer(self.room,self.playerId);
     if(me)me.lastSeen=now;
-    if(tickRoom(self.room,now))self.broadcast(true);
+    if(tickRoom(self.room,now)){self.broadcast(true);self.emitState();}
   });
   /* ハートビート(ゲストのホスト消失検知・途中経過表示の更新) */
   this.every(1000,function(){
-    if(self.role==="host")self.broadcast(false);
+    if(self.role==="host"){self.broadcast(false);self.emitState();}
   });
 };
 PartyClient.prototype.broadcast=function(force){
@@ -1434,7 +1494,7 @@ PartyClient.prototype.onMessage=function(msg){
     if(this.role==="joining"&&msg.to===this.playerId&&msg.reqId===this.reqId){
       this.role="guest";
       this.hostId=msg.hostId;
-      this.onJoining(false);
+      this.setJoinStatus("");
       this.startGuestLoops();
     }
     return;
@@ -1478,7 +1538,7 @@ PartyClient.prototype.onMessage=function(msg){
         if(this.role==="guest"){
           this.role="joining";
           this.hostId=null;this.state=null;this.lastSync=null;
-          this.onJoining(true);
+          this.setJoinStatus("部屋を確認中…");
           this.beginJoin();
         }
       }else{
@@ -1507,13 +1567,14 @@ PartyClient.prototype.onStateMessage=function(msg,now){
       this.publish({type:"room-closed",reason:"conflict",message:""});
       this.role="joining";
       this.room=null;this.state=null;this.hostId=null;this.lastSync=null;
-      this.onJoining(true);
+      this.setJoinStatus("部屋を確認中…");
       this.beginJoin();
     }
     return;
   }
   if(this.role==="joining"){
     /* ホストがいることが分かったのでhelloを送り直す */
+    this.setJoinStatus("部屋が見つかりました。入室中…");
     this.sendHello();
     return;
   }
@@ -1566,6 +1627,7 @@ PartyClient.prototype.hostOnAct=function(msg){
     return;
   }
   var res=applyAction(this.room,msg.from,act,now);
+  var ticked=tickRoom(this.room,now);
   if(res.left){
     var humans=this.room.players.filter(function(p){return !p.isCpu&&!p.left;});
     if(humans.length===0){
@@ -1573,8 +1635,8 @@ PartyClient.prototype.hostOnAct=function(msg){
       return;
     }
   }
-  if(res.changed){
-    this.broadcast(!res.progressOnly);
+  if(res.changed||ticked){
+    this.broadcast(!res.progressOnly||ticked);
     this.emitState();
   }
 };
@@ -1599,6 +1661,17 @@ PartyClient.prototype.startGuestLoops=function(){
       return;
     }
     self.checkHostAlive(false);
+    /* 準備OKがホストに届いていなければ送り直す */
+    if(self.pendingReady&&self.state){
+      var me=self.state.players.filter(function(p){return p.id===self.playerId;})[0];
+      if(self.state.phase!=="intro"||!me||me.ready||
+         self.state.matchNo+"-"+self.state.gameIndex!==self.pendingReady.key){
+        self.pendingReady=null;
+      }else if(Date.now()-self.pendingReady.lastSent>1200){
+        self.pendingReady.lastSent=Date.now();
+        self.publish({type:"act",act:{kind:"ready"}});
+      }
+    }
   });
 };
 PartyClient.prototype.checkHostAlive=function(immediate){
@@ -1658,11 +1731,18 @@ PartyClient.prototype.act=function(act){
   if(this.role==="host"){
     var now=Date.now();
     var res=applyAction(this.room,this.playerId,act,now);
+    var ticked=tickRoom(this.room,now);
     if(!res.ok&&res.error)this.onNotice(res.error);
-    if(res.changed){this.broadcast(!res.progressOnly);this.emitState();}
+    if(res.changed||ticked){
+      this.broadcast(!res.progressOnly||ticked);this.emitState();
+    }
     return res;
   }
   if(this.role==="guest"){
+    if(act.kind==="ready"&&this.state){
+      this.pendingReady={
+        key:this.state.matchNo+"-"+this.state.gameIndex,lastSent:Date.now()};
+    }
     this.publish({type:"act",act:act});
     return{ok:true};
   }
@@ -1695,6 +1775,35 @@ PartyClient.prototype.close=function(){
   });
   this.clients=[];
 };
+
+/* タイトル画面で先行接続しておくブローカー接続プール。
+   入室時にPartyClientへ引き渡し、接続待ちをなくす。 */
+var warmPool=null;
+function startWarmBrokers(){
+  if(warmPool||typeof mqtt==="undefined")return;
+  warmPool=[];
+  BROKERS.forEach(function(broker,index){
+    var client;
+    try{
+      client=mqtt.connect(broker.url,{
+        clientId:"pateigemu-warm-"+index+"-"+Math.random().toString(36).slice(2,12),
+        connectTimeout:8000,reconnectPeriod:5000,clean:true,keepalive:30
+      });
+    }catch(e){return;}
+    client._partyConnected=false;
+    client.on("connect",function(){client._partyConnected=true;});
+    client.on("close",function(){client._partyConnected=false;});
+    client.on("offline",function(){client._partyConnected=false;});
+    client.on("error",function(){});
+    warmPool.push(client);
+  });
+  if(!warmPool.length)warmPool=null;
+}
+function takeWarmBrokers(){
+  var pool=warmPool;
+  warmPool=null;
+  return pool;
+}
 
 /* ================= 音(リズムキープ) ================= */
 var audioCtx=null,masterGain=null;
@@ -1761,7 +1870,8 @@ function chunkyStyle(color){
 }
 var UI={
   playerId:"",name:"",code:"",
-  client:null,state:null,joining:false,
+  client:null,state:null,joining:false,joinStatus:"",joinStartedAt:0,
+  readyPendingKey:"",
   practice:null,
   screenKey:"",screenSig:"",
   gameCtl:null,gameKey:"",
@@ -1897,7 +2007,7 @@ function render(){
 /* ---------- 入室画面 ---------- */
 function renderEntry(){
   var joining=UI.joining;
-  var sig=joining?"joining":"entry";
+  var sig=joining?("joining:"+UI.joinStatus):"entry";
   var html=
   '<div class="page center">'+
     '<div class="pop-in" style="text-align:center">'+
@@ -1909,15 +2019,19 @@ function renderEntry(){
     "</div>"+
     '<div class="card" style="margin-top:1.25rem;width:100%">'+
       '<label class="f-label" for="player-name">なまえ</label>'+
-      '<input id="player-name" class="text-input" maxlength="10" placeholder="例: たろう" value="'+esc(UI.name)+'" autocomplete="off">'+
+      '<input id="player-name" class="text-input" maxlength="10" placeholder="例: たろう" value="'+esc(UI.name)+'" autocomplete="off" '+(joining?"disabled":"")+'>'+
       '<label class="f-label" for="room-code" style="margin-top:1rem">あいことば(部屋の名前)</label>'+
       '<div style="display:flex;gap:.5rem;margin-top:.25rem">'+
-        '<input id="room-code" class="text-input" style="margin-top:0;flex:1;min-width:0" maxlength="12" placeholder="例: ぱんだ" value="'+esc(UI.code)+'" autocomplete="off">'+
+        '<input id="room-code" class="text-input" style="margin-top:0;flex:1;min-width:0" maxlength="12" placeholder="例: ぱんだ" value="'+esc(UI.code)+'" autocomplete="off" '+(joining?"disabled":"")+'>'+
         '<button type="button" class="chunky" style="flex-shrink:0;padding:.75rem 1rem;'+chunkyStyle("#f59e0b")+'" data-action="random-code" aria-label="あいことばをランダムに決める">🔀 ランダム</button>'+
       "</div>"+
-      '<p class="small bold dim" style="margin:.5rem 0 0">同じあいことばを入れた人同士が同じ部屋に入ります(最大4人)。部屋が無ければ新しく作られます。部屋は作成から30分で自動で消えます。</p>'+
+      '<p class="small bold dim" style="margin:.5rem 0 0">同じあいことばを入れた人同士が同じ部屋に入ります(最大'+MAX_PLAYERS+'人)。部屋が無ければ新しく作られます。部屋は作成から30分で自動で消えます。</p>'+
       '<button type="button" class="chunky wide" style="margin-top:1rem;font-size:1.25rem;'+chunkyStyle("#ec4899")+'" data-action="join" '+(joining?"disabled":"")+">"+
-        (joining?"入室中…":"部屋に入る")+"</button>"+
+        (joining?esc(UI.joinStatus||"入室中…"):"部屋に入る")+"</button>"+
+      (joining
+        ?'<p class="join-status" role="status">'+esc(UI.joinStatus||"入室中…")+
+         ' <span data-join-elapsed></span></p>'
+        :"")+
     "</div>"+
     '<p class="xbold" style="margin:1.25rem 0 0;align-self:flex-start;color:#fff;text-shadow:0 2px 0 rgba(30,58,95,.35)">ミニゲーム一覧（タップで説明とためしプレイ）</p>'+
     '<div class="game-grid" style="margin-top:.5rem">'+
@@ -1941,7 +2055,9 @@ function settingsSig(state){
 }
 function renderLobby(state){
   var isHost=state.hostId===UI.playerId;
-  var slots=[0,1,2,3].map(function(seat){
+  var slots=[];
+  for(var seatI=0;seatI<MAX_PLAYERS;seatI++)slots.push(seatI);
+  slots=slots.map(function(seat){
     return state.players.filter(function(p){return p.seat===seat;})[0]||null;
   });
   var impossible=playlistImpossible(state.gameCount,state.maxRepeat);
@@ -1951,8 +2067,8 @@ function renderLobby(state){
       '<span class="pill">あいことば: <span style="color:#ec4899">'+esc(state.code)+"</span></span>"+
       roomTimerHtml(state)+leaveButtonHtml()+
     "</div>"+
-    '<h2 class="screen-title">👥 メンバー('+state.players.length+"/4)</h2>"+
-    '<div class="stack" style="margin-top:.5rem">'+
+    '<h2 class="screen-title">👥 メンバー('+state.players.length+"/"+MAX_PLAYERS+")</h2>"+
+    '<div class="member-grid" style="margin-top:.5rem">'+
       slots.map(function(p,seat){
         if(!p){
           return '<div class="slot-empty"><span class="avatar">?</span>あき</div>';
@@ -1963,7 +2079,7 @@ function renderLobby(state){
         return playerChipHtml(state,p,right);
       }).join("")+
     "</div>";
-  if(isHost&&state.players.length<4){
+  if(isHost&&state.players.length<MAX_PLAYERS){
     html+='<div class="card-light" style="margin-top:1rem">'+
       '<div class="xbold">🤖 CPUを追加</div>'+
       '<div class="cpu-btns">'+
@@ -2054,17 +2170,27 @@ function renderIntro(state){
   var game=gameById(state.playlist[state.gameIndex]);
   var me=meOf(state);
   var totals=computeTotals(state);
+  var pendingKey=state.matchNo+"-"+state.gameIndex;
+  var mePending=UI.readyPendingKey===pendingKey&&!(me&&me.ready);
+  if(me&&me.ready&&UI.readyPendingKey===pendingKey)UI.readyPendingKey="";
+  var humans=state.players.filter(function(p){return !p.isCpu&&!p.left;});
+  var readyHumans=humans.filter(function(p){
+    return p.ready||(mePending&&p.id===UI.playerId);
+  });
+  var waitingNames=humans.filter(function(p){
+    return !p.ready&&!(mePending&&p.id===UI.playerId);
+  }).map(function(p){return p.name;});
   var sig=JSON.stringify([state.gameIndex,state.matchNo,
     state.players.map(function(p){return[p.id,p.ready,p.left,p.name];}),
-    state.results.length,UI.leaveConfirm,soundMuted]);
+    state.results.length,UI.leaveConfirm,soundMuted,mePending]);
   var html=
   '<div class="page">'+
     '<div class="topbar">'+
       '<span class="pill">第'+(state.gameIndex+1)+"ゲーム / 全"+state.playlist.length+"ゲーム</span>"+
       roomTimerHtml(state)+leaveButtonHtml()+
     "</div>"+
-    '<div class="card pop-in" style="margin-top:1rem;text-align:center">'+
-      '<span class="big-icon" style="background-color:'+game.color+'" aria-hidden="true">'+game.emoji+"</span>"+
+    '<div class="card pop-in" style="margin-top:.75rem;text-align:center;padding:1rem">'+
+      '<span class="big-icon" style="width:3.75rem;height:3.75rem;font-size:2.25rem;background-color:'+game.color+'" aria-hidden="true">'+game.emoji+"</span>"+
       '<h2 style="margin:.5rem 0 0;font-size:1.875rem;font-weight:800">'+game.emoji+" "+esc(game.title)+"</h2>"+
       '<ul class="rules">'+game.rules.map(function(r){
         return '<li><span>'+esc(r)+"</span></li>";
@@ -2080,17 +2206,27 @@ function renderIntro(state){
         return '<span style="background-color:'+seatColor(t.seat).soft+'">'+esc(t.name)+": "+t.total+"</span>";
       }).join("")+"</div></div>";
   }
-  html+='<div class="stack" style="margin-top:.75rem;gap:.4rem">'+
+  html+='<div class="member-grid" style="margin-top:.75rem">'+
     state.players.map(function(p){
-      var right=(p.isCpu||p.ready)
+      var isPending=mePending&&p.id===UI.playerId;
+      var right=p.left
+        ?'<span class="bold" style="color:#5b7a99">離脱</span>'
+        :(p.isCpu||p.ready)
         ?'<span class="xbold" style="color:#16a34a">✓ OK</span>'
+        :isPending
+        ?'<span class="xbold" style="color:#16a34a">✓ OK 送信中</span>'
         :'<span class="bold" style="color:#5b7a99">準備中…</span>';
       return playerChipHtml(state,p,right);
     }).join("")+
   "</div>"+
+  '<p class="ready-summary" role="status">準備OK '+readyHumans.length+"/"+humans.length+"人"+
+    (waitingNames.length
+      ?"・待っている人: "+waitingNames.map(esc).join("、")
+      :"・全員準備OK!")+"</p>"+
   '<div class="mt-auto" style="padding-top:1rem">'+
-    '<button type="button" class="chunky wide xl" style="'+chunkyStyle(game.color)+'" data-action="ready" '+(me&&me.ready?"disabled":"")+">"+
-      (me&&me.ready?"みんなを待っています…":"準備OK!")+"</button>"+
+    '<button type="button" class="chunky wide xl" style="'+chunkyStyle(game.color)+'" data-action="ready" '+((me&&me.ready)||mePending?"disabled":"")+">"+
+      (me&&me.ready?"✓ 準備OK! みんなを待っています…"
+        :mePending?"✓ 準備OK! 送信中…":"準備OK!")+"</button>"+
     '<p class="bold" style="margin-top:.5rem;text-align:center;color:#fff">全員OKか、あと<span data-intro-remain>30</span>秒でカウントダウン開始</p>'+
   "</div></div>";
   setScreen("intro",sig,html,true);
@@ -2223,7 +2359,7 @@ function renderFinal(state){
       '<th style="padding-right:.5rem">合計</th></tr></thead><tbody>'+
       totals.map(function(t){
         return '<tr class="'+(t.finalRank===1?"winner":"")+'">'+
-          '<td style="text-align:left;padding-left:.5rem;overflow-wrap:anywhere">'+
+          '<td style="text-align:left;padding-left:.5rem;max-width:9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+
             '<span style="display:inline-block;width:.75rem;height:.75rem;border-radius:999px;vertical-align:middle;margin-right:.35rem;background-color:'+seatColor(t.seat).main+'"></span>'+
             '<span class="xbold">'+t.finalRank+"位 "+esc(t.name)+"</span>"+
             (t.playerId===UI.playerId?'<span style="font-size:.75rem">(あなた)</span>':"")+
@@ -2241,7 +2377,7 @@ function renderFinal(state){
         ?'<button type="button" class="chunky wide xl" style="'+chunkyStyle("#ec4899")+'" data-action="rematch">↻ もう一度あそぶ</button>'+
          '<div style="display:flex;gap:.5rem">'+
            '<button type="button" class="chunky" style="flex:1;white-space:nowrap;padding:.75rem .5rem;font-size:1rem;'+chunkyStyle("#38bdf8")+'" data-action="back-lobby">🏠 ロビーに戻る</button>'+
-           (state.players.length<4
+           (state.players.length<MAX_PLAYERS
              ?'<button type="button" class="chunky" style="flex:1;white-space:nowrap;padding:.75rem .5rem;font-size:1rem;'+chunkyStyle("#f59e0b")+'" data-action="add-cpu" data-level="normal">🤖 CPU追加</button>'
              :"")+
          "</div>"
@@ -2282,7 +2418,8 @@ function playingHtml(state,headerExtra){
         :'<div class="timer-row"><span aria-hidden="true">⏱</span>'+
            '<div class="timer-track"><div class="timer-fill" data-timer-fill></div></div>'+
            '<span class="timer-sec" data-timer-sec></span></div>')+
-      '<div class="progress-row" data-progress-row>'+
+      '<div class="progress-row" data-progress-row style="grid-template-columns:repeat('+
+        (state.players.length<=4?Math.max(1,state.players.length):4)+',1fr)">'+
         state.players.map(function(p){return progressCellHtml(state,p,game);}).join("")+
       "</div>"+
     "</div>"+
@@ -3630,26 +3767,31 @@ function joinRoom(){
   saveLocal("pateigemu-code",code);
   showNotice("");
   UI.joining=true;
+  UI.joinStatus="通信サーバーに接続中…";
+  UI.joinStartedAt=Date.now();
   UI.screenKey="";
   render();
   var client=new PartyClient({
     playerId:UI.playerId,name:name,code:code,
+    warmClients:takeWarmBrokers(),
     onState:function(state){
       UI.state=state;
       UI.joining=false;
       render();
     },
     onNotice:function(msg){showNotice(msg);},
-    onJoining:function(joining){
-      UI.joining=joining;
-      if(joining&&!UI.state){UI.screenKey="";render();}
+    onJoining:function(status){
+      UI.joining=!!status;
+      UI.joinStatus=status||"";
+      if(!UI.state){UI.screenKey="";render();}
     },
     onExit:function(){
       if(UI.client===client){
-        UI.client=null;UI.state=null;UI.joining=false;
+        UI.client=null;UI.state=null;UI.joining=false;UI.joinStatus="";
         destroyGameCtl();
         UI.screenKey="";
         render();
+        startWarmBrokers();
       }
     }
   });
@@ -3658,11 +3800,12 @@ function joinRoom(){
 }
 function leaveRoom(){
   var client=UI.client;
-  UI.client=null;UI.state=null;UI.joining=false;
+  UI.client=null;UI.state=null;UI.joining=false;UI.joinStatus="";
   destroyGameCtl();
   UI.screenKey="";
   if(client)client.leave();
   render();
+  startWarmBrokers();
 }
 function act(a){if(UI.client)UI.client.act(a);}
 function updateSettings(mutator){
@@ -3726,7 +3869,14 @@ function handleAction(action,el){
       break;
     }
     case "start-match":ensureAudio();act({kind:"start"});break;
-    case "ready":ensureAudio();act({kind:"ready"});break;
+    case "ready":
+      ensureAudio();
+      if(UI.state&&UI.state.phase==="intro"){
+        UI.readyPendingKey=UI.state.matchNo+"-"+UI.state.gameIndex;
+        UI.screenSig="";render();
+      }
+      act({kind:"ready"});
+      break;
     case "next-game":act({kind:"next"});break;
     case "rematch":ensureAudio();act({kind:"rematch"});break;
     case "back-lobby":act({kind:"backToLobby"});break;
@@ -3773,6 +3923,10 @@ function initUI(){
   /* タイマー表示などの定期更新(全体再描画はしない) */
   setInterval(function(){
     updateRoomTimers();
+    if(UI.joining){
+      var jel=document.querySelector("[data-join-elapsed]");
+      if(jel)jel.textContent="("+Math.max(0,Math.round((Date.now()-UI.joinStartedAt)/1000))+"秒)";
+    }
     if(UI.tickFn)UI.tickFn();
     /* カウントダウン終了・フェーズ境界で画面を進める */
     if(UI.state&&UI.state.phase==="countdown"&&nowHost()>=UI.state.gameStartsAt){
@@ -3780,6 +3934,8 @@ function initUI(){
     }
   },200);
   render();
+  /* タイトル表示時点でブローカーへ先行接続し、入室を速くする */
+  setTimeout(function(){if(!UI.client)startWarmBrokers();},300);
 }
 if(typeof document!=="undefined"&&document.getElementById&&document.getElementById("app")){
   initUI();
@@ -3791,7 +3947,7 @@ var PartyGameExports={
   serializeRoom:serializeRoom,computeEntries:computeEntries,
   resolvePlaylist:resolvePlaylist,playlistImpossible:playlistImpossible,
   generateDrops:generateDrops,catchMaxScore:catchMaxScore,
-  PartyClient:PartyClient,roomTopic:roomTopic,
+  PartyClient:PartyClient,roomTopic:roomTopic,MAX_PLAYERS:MAX_PLAYERS,
   rhythmBeatTimes:rhythmBeatTimes,gameDuration:gameDuration
 };
 if(typeof module!=="undefined"&&module.exports){
