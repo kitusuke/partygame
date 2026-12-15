@@ -224,8 +224,10 @@ label.f-label{font-weight:800;display:block;}
 .calc-question{margin-top:.75rem;width:18rem;max-width:100%;height:9rem;display:flex;align-items:center;justify-content:center;border-radius:2.5rem;background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.25);color:#1e3a5f;}
 .calc-question span{font-size:3.5rem;font-weight:800;font-variant-numeric:tabular-nums;}
 .calc-btns{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;width:100%;max-width:24rem;margin-top:1rem;}
-.calc-btns button{border-radius:1.5rem;padding:1rem 0;font-size:1.75rem;font-weight:800;background:#fff;color:#1e3a5f;box-shadow:0 6px 16px rgba(0,0,0,.2);transition:transform .05s;touch-action:none;min-height:4rem;font-variant-numeric:tabular-nums;}
-.calc-btns button:active{transform:scale(.95);}
+.calc-btns button{border-radius:1.5rem;padding:1rem 0;font-size:1.75rem;font-weight:800;background:#fff;color:#1e3a5f;box-shadow:0 6px 16px rgba(0,0,0,.2);touch-action:none;min-height:4rem;font-variant-numeric:tabular-nums;outline:none;-webkit-tap-highlight-color:transparent;}
+/* 回答前は4択が完全に同一の見た目になるよう、フォーカス枠と押下時の変形は出さない
+   (前問で押した位置の状態が次問に残って見えるのを防ぐ) */
+.calc-btns button:focus,.calc-btns button:focus-visible,.calc-btns button:active{outline:none;transform:none;}
 .whack-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;width:100%;max-width:24rem;margin-top:.75rem;}
 .whack-hole{position:relative;aspect-ratio:1;border-radius:999px;background:radial-gradient(ellipse at 50% 65%,#5b3a1e 55%,#8a5a2b 78%,#a9743a);box-shadow:inset 0 8px 16px rgba(0,0,0,.45),0 4px 10px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;font-size:3rem;touch-action:none;overflow:hidden;}
 .whack-hole .mole{display:block;transform:translateY(8%);transition:transform .08s;}
@@ -239,7 +241,18 @@ label.f-label{font-weight:800;display:block;}
 .color-preview{width:100%;max-width:24rem;height:7rem;border-radius:1.5rem;box-shadow:0 8px 20px rgba(0,0,0,.22);margin-top:.5rem;border:4px solid rgba(255,255,255,.85);}
 .color-slider-row{width:100%;max-width:24rem;margin-top:.35rem;}
 .color-slider-row label{display:flex;justify-content:space-between;font-weight:800;color:#fff;text-shadow:0 1px 0 rgba(30,58,95,.4);}
-.color-slider{width:100%;height:2.2rem;touch-action:pan-y;}
+.color-slider{-webkit-appearance:none;appearance:none;width:100%;height:2.2rem;touch-action:pan-y;background:transparent;cursor:pointer;}
+.color-slider::-webkit-slider-runnable-track{background:var(--track,#888);height:.9rem;border-radius:999px;border:2px solid rgba(255,255,255,.9);box-shadow:0 2px 8px rgba(0,0,0,.22);}
+.color-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:1.9rem;height:1.9rem;margin-top:-.5rem;border-radius:999px;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);}
+.color-slider::-moz-range-track{background:var(--track,#888);height:.9rem;border-radius:999px;border:2px solid rgba(255,255,255,.9);box-shadow:0 2px 8px rgba(0,0,0,.22);}
+.color-slider::-moz-range-thumb{width:1.55rem;height:1.55rem;border-radius:999px;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);}
+.color-slider.rgb-r::-webkit-slider-thumb{background:#ef4444;}
+.color-slider.rgb-g::-webkit-slider-thumb{background:#22c55e;}
+.color-slider.rgb-b::-webkit-slider-thumb{background:#3b82f6;}
+.color-slider.rgb-r::-moz-range-thumb{background:#ef4444;}
+.color-slider.rgb-g::-moz-range-thumb{background:#22c55e;}
+.color-slider.rgb-b::-moz-range-thumb{background:#3b82f6;}
+.rgb-dot{display:inline-block;width:.85rem;height:.85rem;border-radius:999px;border:2px solid #fff;vertical-align:-.08rem;margin-right:.35rem;box-shadow:0 1px 4px rgba(0,0,0,.3);}
 .color-pair{display:inline-flex;gap:2px;vertical-align:middle;margin-right:.45rem;}
 .color-pair span{width:1.35rem;height:1.35rem;border:2px solid rgba(0,0,0,.18);}
 .color-pair span:first-child{border-radius:.35rem 0 0 .35rem;}
@@ -251,6 +264,9 @@ label.f-label{font-weight:800;display:block;}
 .target-ring{position:absolute;border-radius:999px;transform:translate(-50%,-50%);pointer-events:none;}
 .target-ball{position:absolute;width:2.2rem;height:2.2rem;border-radius:999px;background:radial-gradient(circle at 35% 30%,#fff,#fda4af 55%,#e11d48);box-shadow:0 4px 10px rgba(0,0,0,.3);transform:translate(-50%,-50%);pointer-events:none;z-index:3;}
 .target-aim{position:absolute;height:4px;border-radius:999px;background:rgba(30,58,95,.55);transform-origin:0 50%;pointer-events:none;z-index:2;}
+.target-wind{position:absolute;top:.5rem;left:.5rem;z-index:4;display:flex;align-items:center;gap:.35rem;background:rgba(255,255,255,.9);color:#1e3a5f;border-radius:999px;padding:.3rem .75rem;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.18);pointer-events:none;}
+.target-wind-arrow{font-size:1.35rem;line-height:1;}
+.target-wind-dots{font-size:.65rem;letter-spacing:.12em;}
 .power-track{width:100%;max-width:24rem;height:1.1rem;border-radius:999px;background:rgba(255,255,255,.85);overflow:hidden;margin-top:.5rem;box-shadow:0 2px 8px rgba(0,0,0,.15);}
 .power-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#22c55e,#f59e0b,#ef4444);}
 .kaburi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.55rem;width:100%;max-width:24rem;margin-top:1rem;}
@@ -352,8 +368,8 @@ var GAMES=[
    "全5ラウンド。進むほど速くなり、ゾーンも狭くなります(各8秒)",
    "1ラウンド最大100点、合計500点満点で順位付け"]},
  {id:"count",title:"個数あて",emoji:"👀",color:"#2563eb",duration:66000,scoreMax:10000,rules:[
-   "全5ラウンド。点(丸)が1.2秒だけ表示されて消えるので、個数を当てよう!",
-   "点はラウンドごとに増えます(最初は10〜20個、最後は60〜90個)。配置は全員同じ",
+   "全5ラウンド。点(丸)が1.5秒だけ表示されて消えるので、個数を当てよう!",
+   "点はラウンドごとに増えます(最初は5〜10個、最後は22〜36個)。配置は全員同じ",
    "スライダーと±ボタンで数字を選んで決定。回答は各ラウンド10秒、時間切れは選択中の数字で確定。誤差の合計が小さいほど上位"]},
  {id:"calc",title:"早押し計算",emoji:"🧮",color:"#d97706",duration:20000,scoreMax:100000,rules:[
    "計算問題が4択で出ます。正しい答えをタップ! 正解したらすぐ次の問題へ",
@@ -369,16 +385,17 @@ var GAMES=[
    "バーストしていない人を21に近い順、バーストした人はその下で超過が小さい順"]},
  {id:"color",title:"色再現",emoji:"🖌️",color:"#db2777",duration:78000,scoreMax:10000,rules:[
    "全3ラウンド。お手本の色が3秒表示されて消えるので、同じ色を作って決定!",
-   "スライダーは色相・鮮やかさ・明るさの3本。回答は各ラウンド20秒、時間切れはその時点の色で確定",
+   "スライダーはR(赤)・G(緑)・B(青)の3本、各0〜255。回答は各ラウンド20秒、時間切れはその時点の色で確定",
    "お手本の色は全員同じ。色の誤差の合計が小さいほど上位"]},
  {id:"dodge",title:"よけまくれ",emoji:"💨",color:"#0f766e",duration:30000,scoreMax:30000,rules:[
    "キャラを左右に動かして、落ちてくる障害物を避けよう! ドラッグ/矢印キー(速さには上限があります)",
    "当たったら終了。最大30秒、進むほど落下速度と密度が上がります。パターンは全員同じ",
    "生存時間が長いほど上位。30秒耐えたらクリア!"]},
  {id:"target",title:"ねらいうちフリック",emoji:"🏹",color:"#be123c",duration:75000,scoreMax:500,rules:[
-   "ボールをフリック(ドラッグして離す)して的に当てよう! 全5投、的の位置は投ごとに変わります(全員同じ条件)",
-   "フリックの方向と勢いで飛び先が決まります。中心100点、リングごとに減点、外れは0点",
-   "合計500点満点で順位付け。引っ張る強さは下のゲージで確認できます"]},
+   "ボールをフリック(ドラッグして離す)して的に当てよう! 全5投、的の位置と風向き・強さは投ごとに変わります(全員同じ条件)",
+   "投げる前に表示される風(矢印と強さ1〜5)の方向へボールが流されます。風を読んで狙いをずらそう!",
+   "中心100点、中心から離れるほど距離に比例して1点ずつ減り、的の外周・外れは0点。合計500点満点で順位付け",
+   "引っ張る強さは下のゲージで確認できます"]},
  {id:"kaburi",title:"かぶり回避",emoji:"🫣",color:"#6d28d9",duration:15000,scoreMax:100,rules:[
    "全員が1〜10の数字を秘密に1つ選びます。制限時間15秒、時間切れはランダム決定",
    "誰ともかぶらなかった人の中で、数字が小さい順に上位! 小さい数字ほど強いけど、かぶりやすい",
@@ -411,9 +428,9 @@ var RANKING_TEXT={
  calc:"正解数が多い順。同数ならミスが少ない順です。",
  whack:"スコアが高い順（通常+1点・金+3点・爆弾-2点）。",
  blackjack:"バーストしていない人を21に近い順（21ぴったりが最上位）。バーストした人はその下で、21からの超過が小さい順。同点は同順位です。",
- color:"全3ラウンドの色の誤差の合計が小さい順。同点は同順位です。",
+ color:"全3ラウンドのRGB誤差（お手本との色の距離）の合計が小さい順。同点は同順位です。",
  dodge:"生存時間が長い順。30秒耐えたらクリアで最上位、同タイムは同順位です。",
- target:"5投の合計点が高い順（500点満点。中心100点、外れ0点）。",
+ target:"5投の合計点が高い順（500点満点。中心100点、距離に応じて1点刻みで減点、外周・外れ0点。投ごとの風を読み切れるかがカギ）。",
  kaburi:"誰ともかぶらなかった人の中で数字が小さい順。かぶった人は全員最下位（参加人数と同じ順位）で同順位です。",
  treasure:"宝を発見した人を手数が少ない順。見つけられなかった人はその下で、最接近距離が小さい順です。同点は同順位です。",
  balance:"生存時間が長い順。30秒耐えたらクリアで最上位、同タイムは同順位です。"
@@ -439,6 +456,8 @@ var CODE_WORDS=["ぱんだ","すいか","らーめん","ぺんぎん","どらや
 var MIN_GAME_COUNT=1, MAX_GAME_COUNT=10;
 var INTRO_MS=30000, RESULT_MS=45000, COUNTDOWN_MS=3000;
 var READY_STALE_MS=15000; /* 準備画面で音信不通の人はこの時間で待ち対象から外す */
+var READY_GUARD_MS=700; /* 準備画面が出た直後はタップ貫通防止で準備OKを受け付けない */
+var READY_RESEND_MS=1500; /* 準備OKがホストに届くまでの再送間隔 */
 var CHINCHIRO_HOLD_MS=1500;
 var ROOM_TTL_MS=30*60000;
 var GHOST_MS=90000, RECLAIM_MS=30000, ABANDONED_MATCH_MS=180000;
@@ -611,13 +630,13 @@ function generateZones(){
 }
 function gaugeDetail(total,rounds){return total+"点（"+rounds.join("・")+"）";}
 function randInt(lo,hi){return lo+Math.floor(Math.random()*(hi-lo+1));}
-var COUNT_RANGES=[[10,20],[22,34],[36,50],[52,68],[70,90]];
+var COUNT_RANGES=[[5,10],[8,15],[12,20],[16,28],[22,36]];
 var COUNT_DOT_COLORS=["#ef4444","#3b82f6","#22c55e","#f59e0b","#8b5cf6","#ec4899","#06b6d4"];
 /* 個数あて: 個数と配置はホストが生成して全員に同期する */
 function generateCountRounds(){
   return COUNT_RANGES.map(function(range){
     var count=randInt(range[0],range[1]),dots=[];
-    var minDist=count>60?0.052:0.06,guard=0;
+    var minDist=0.065,guard=0;
     while(dots.length<count&&guard<count*400){
       guard++;
       var x=0.05+Math.random()*0.90,y=0.05+Math.random()*0.90,ok=true;
@@ -626,7 +645,7 @@ function generateCountRounds(){
         if(dx*dx+dy*dy<minDist*minDist){ok=false;break;}
       }
       if(ok)dots.push({x:Math.round(x*1000)/1000,y:Math.round(y*1000)/1000,
-        r:Math.round((0.016+Math.random()*0.01)*1000)/1000,
+        r:Math.round((0.018+Math.random()*0.012)*1000)/1000,
         c:Math.floor(Math.random()*COUNT_DOT_COLORS.length)});
     }
     while(dots.length<count){
@@ -767,39 +786,64 @@ function blackjackScore(total){
   return total<=21?1000-(21-total)*10:500-(total-21)*10;
 }
 
-/* 色再現: お手本の色はホストが生成して全員同じ */
+/* 色再現(RGB): お手本の色はホストが生成して全員同じ。
+   鮮やかで明るすぎ/暗すぎない色をRGBで保持する */
+function hslToRgb(h,s,l){
+  h=(((Number(h)%360)+360)%360)/360;
+  s=clamp(Number(s)||0,0,100)/100;
+  l=clamp(Number(l)||0,0,100)/100;
+  var q=l<0.5?l*(1+s):l+s-l*s,p2=2*l-q;
+  function hue(t){
+    if(t<0)t+=1;if(t>1)t-=1;
+    if(t<1/6)return p2+(q-p2)*6*t;
+    if(t<1/2)return q;
+    if(t<2/3)return p2+(q-p2)*(2/3-t)*6;
+    return p2;
+  }
+  return{r:Math.round(hue(h+1/3)*255),
+    g:Math.round(hue(h)*255),b:Math.round(hue(h-1/3)*255)};
+}
+/* {r,g,b}に正規化。旧形式{h,s,l}が来ても変換して読めるようにする */
+function normalizeRgb(c){
+  c=c||{};
+  if(c.r!==undefined||c.g!==undefined||c.b!==undefined){
+    return{r:clamp(Math.round(Number(c.r))||0,0,255),
+      g:clamp(Math.round(Number(c.g))||0,0,255),
+      b:clamp(Math.round(Number(c.b))||0,0,255)};
+  }
+  if(c.h!==undefined)return hslToRgb(c.h,c.s,c.l);
+  return{r:128,g:128,b:128};
+}
 function generateColorTargets(){
   var out=[];
   for(var i=0;i<3;i++){
-    out.push({h:Math.floor(Math.random()*360),
-      s:randInt(45,90),l:randInt(35,65)});
+    out.push(hslToRgb(Math.floor(Math.random()*360),
+      randInt(45,90),randInt(35,65)));
   }
   return out;
 }
+/* RGB空間でのユークリッド距離(0〜約442) */
 function colorError(answer,target){
-  var dh=Math.abs(answer.h-target.h)%360;
-  if(dh>180)dh=360-dh;
-  var dist=Math.sqrt(Math.pow(dh/180,2)+
-    Math.pow((answer.s-target.s)/100,2)+
-    Math.pow((answer.l-target.l)/100,2));
-  return Math.round(dist*100);
+  var a=normalizeRgb(answer),t=normalizeRgb(target);
+  return Math.round(Math.sqrt(
+    Math.pow(a.r-t.r,2)+Math.pow(a.g-t.g,2)+Math.pow(a.b-t.b,2)));
 }
 function colorResult(answers,targets){
   var totalError=0,errors=[];
   for(var i=0;i<targets.length;i++){
-    var e=colorError(answers[i]||{h:0,s:0,l:0},targets[i]);
+    var e=colorError(answers[i]||{r:128,g:128,b:128},targets[i]);
     errors.push(e);totalError+=e;
   }
   return{score:10000-totalError*10,totalError:totalError,errors:errors,
     detail:"合計誤差"+totalError+"（ラウンド別 "+errors.join("/")+"）"};
 }
-function hslCss(c){
-  c=c||{};
-  var h=((Math.round(Number(c.h))%360)+360)%360;
-  if(!isFinite(h))h=0;
-  var sat=clamp(Math.round(Number(c.s))||0,0,100);
-  var lig=clamp(Math.round(Number(c.l))||0,0,100);
-  return "hsl("+h+","+sat+"%,"+lig+"%)";
+function rgbCss(c){
+  var v=normalizeRgb(c);
+  return "rgb("+v.r+","+v.g+","+v.b+")";
+}
+function rgbLabel(c){
+  var v=normalizeRgb(c);
+  return "R"+v.r+" G"+v.g+" B"+v.b;
 }
 function safeFrac(v){v=Number(v);return isFinite(v)?clamp(v,-0.2,1.2):0;}
 function safeInt(v,lo,hi){v=Math.round(Number(v));return isFinite(v)?clamp(v,lo,hi):lo;}
@@ -831,6 +875,43 @@ function generateTargetPositions(){
       y:Math.round((0.20+Math.random()*0.38)*1000)/1000});
   }
   return out;
+}
+/* ねらいうちフリックの風: 投ごとに風向き(8方向)と強さ(1〜5)。
+   ホストが生成して全員同じ条件。強さ1につきステージ高さの1.2%流される
+   (最大でも外周半径0.31の約2割で、狙いを少しずらせば調整できる範囲) */
+var TARGET_WIND_DIRS=[
+  {dx:1,dy:0,arrow:"→",label:"右"},
+  {dx:0.707,dy:0.707,arrow:"↘",label:"右下"},
+  {dx:0,dy:1,arrow:"↓",label:"下"},
+  {dx:-0.707,dy:0.707,arrow:"↙",label:"左下"},
+  {dx:-1,dy:0,arrow:"←",label:"左"},
+  {dx:-0.707,dy:-0.707,arrow:"↖",label:"左上"},
+  {dx:0,dy:-1,arrow:"↑",label:"上"},
+  {dx:0.707,dy:-0.707,arrow:"↗",label:"右上"}
+];
+var TARGET_WIND_PER_LEVEL=0.012;
+function generateTargetWinds(){
+  var out=[];
+  for(var i=0;i<5;i++){
+    out.push({dir:Math.floor(Math.random()*8),
+      power:Math.round(1+(Math.random()+Math.random())/2*4)});
+  }
+  return out;
+}
+function isTargetWinds(v){
+  return Array.isArray(v)&&v.length===5&&v.every(function(w){
+    return !!w&&Number.isInteger(w.dir)&&w.dir>=0&&w.dir<8&&
+      Number.isInteger(w.power)&&w.power>=1&&w.power<=5;
+  });
+}
+/* 風による着弾のずれ(ステージ幅・高さに対する割合)。
+   横方向はアスペクト比で割って、画面サイズによらず同じ距離流す */
+function targetWindOffset(wind,aspect){
+  var d=TARGET_WIND_DIRS[wind&&wind.dir]||TARGET_WIND_DIRS[0];
+  var power=clamp(Math.round(Number(wind&&wind.power)||1),1,5);
+  var mag=power*TARGET_WIND_PER_LEVEL;
+  var asp=(typeof aspect==="number"&&aspect>0)?aspect:0.8;
+  return{x:d.dx*mag/asp,y:d.dy*mag};
 }
 function targetDetail(total,rounds){
   return total+"点（"+rounds.join("・")+"）";
@@ -1022,13 +1103,13 @@ function cpuPlan(gameId,level,data){
     return{score:cscore,detail:catchDetail(cscore,catches),finishOffset:gameDuration("catch")};
   }
   if(gameId==="count"){
-    /* 誤差率の目安 よわい±25% / ふつう±15% / つよい±8%(平均絶対誤差がその程度) */
+    /* 誤差率の目安 よわい±35% / ふつう±22% / つよい±12%(平均絶対誤差がその程度) */
     var rounds=(data&&data.length===5)?data:generateCountRounds();
-    var sd=(level==="weak"?0.32:level==="strong"?0.105:0.19)/Math.sqrt(form);
-    sd=clamp(sd,0.04,0.45);
+    var sd=(level==="weak"?0.44:level==="strong"?0.15:0.28)/Math.sqrt(form);
+    sd=clamp(sd,0.04,0.6);
     var answers=rounds.map(function(rd){
-      var rel=clamp(normalRandom(0,sd),-0.6,0.6);
-      return clamp(Math.round(rd.count*(1+rel)),1,100);
+      var rel=clamp(normalRandom(0,sd),-0.85,0.85);
+      return clamp(Math.round(rd.count*(1+rel)),1,45);
     });
     var cres=countResult(answers,rounds);
     return{score:cres.score,detail:cres.detail,
@@ -1075,13 +1156,13 @@ function cpuPlan(gameId,level,data){
   }
   if(gameId==="color"){
     var targets=(data&&data.length===3)?data:generateColorTargets();
-    var hSd=(level==="weak"?35:level==="strong"?10:20)/Math.sqrt(form);
-    var sSd=(level==="weak"?18:level==="strong"?6:11)/Math.sqrt(form);
-    var lSd=(level==="weak"?14:level==="strong"?5:9)/Math.sqrt(form);
+    /* RGB各成分のばらつき。誤差の目安は よわい約72 / ふつう約45 / つよい約22 */
+    var rgbSd=(level==="weak"?45:level==="strong"?14:28)/Math.sqrt(form);
     var canswers=targets.map(function(tg){
-      return{h:Math.round(((tg.h+normalRandom(0,hSd))%360+360)%360),
-        s:Math.round(clamp(tg.s+normalRandom(0,sSd),0,100)),
-        l:Math.round(clamp(tg.l+normalRandom(0,lSd),0,100))};
+      var t=normalizeRgb(tg);
+      return{r:Math.round(clamp(t.r+normalRandom(0,rgbSd),0,255)),
+        g:Math.round(clamp(t.g+normalRandom(0,rgbSd),0,255)),
+        b:Math.round(clamp(t.b+normalRandom(0,rgbSd),0,255))};
     });
     var colres=colorResult(canswers,targets);
     return{score:colres.score,detail:colres.detail,answers:canswers,
@@ -1095,23 +1176,34 @@ function cpuPlan(gameId,level,data){
     return{score:survivalMs,detail:dodgeDetail(survivalMs),finishOffset:survivalMs};
   }
   if(gameId==="target"){
+    /* 合計の分布は従来どおり(500点満点)。各投は1点刻み */
     var trange2=level==="weak"?[150,280]:level==="strong"?[350,470]:[250,380];
     var traw=bell(trange2[0],trange2[1])*Math.pow(form,0.7);
-    var ttotal=Math.round(clamp(traw>470?470+(traw-470)*0.3:traw,20,495)/20)*20;
+    var ttotal=Math.round(clamp(traw>470?470+(traw-470)*0.3:traw,20,495));
     var tweights=[],twsum=0;
     for(var twi=0;twi<5;twi++){
       var tw=Math.max(0.2,1+normalRandom(0,0.45));tweights.push(tw);twsum+=tw;
     }
     var trounds=tweights.map(function(w){
-      return clamp(Math.round(ttotal*w/twsum/20)*20,0,100);
+      return clamp(Math.round(ttotal*w/twsum),0,100);
     });
     var tdiff=ttotal-trounds.reduce(function(a,b){return a+b;},0);
-    for(var tgi=0;tdiff!==0&&tgi<100;tgi++){
-      var tidx=Math.floor(Math.random()*5),tstep=tdiff>0?20:-20;
+    for(var tgi=0;tdiff!==0&&tgi<500;tgi++){
+      var tidx=Math.floor(Math.random()*5),tstep=tdiff>0?1:-1;
       if(trounds[tidx]+tstep>=0&&trounds[tidx]+tstep<=100){
         trounds[tidx]+=tstep;tdiff-=tstep;
       }
     }
+    /* 風の読み: つよいほど風を織り込んで狙いをずらす(よわい3割/ふつう6割5分/
+       つよいほぼ読み切り)。読み切れなかった分のずれだけ各投が少し下がり、
+       合計点の分布は従来と同程度に保たれる */
+    var twinds=isTargetWinds(data)?data:generateTargetWinds();
+    var windRead=level==="weak"?0.3:level==="strong"?0.95:0.65;
+    trounds=trounds.map(function(pts,i){
+      var drift=(1-windRead)*twinds[i].power*TARGET_WIND_PER_LEVEL;
+      var penalty=Math.round(drift/0.31*100*0.4);
+      return clamp(pts-penalty,0,100);
+    });
     var tsum=trounds.reduce(function(a,b){return a+b;},0);
     return{score:tsum,detail:targetDetail(tsum,trounds),
       finishOffset:Math.round(20000+Math.random()*20000)};
@@ -1189,7 +1281,7 @@ function createRoom(code,hostId,hostName,now){
     code:code,phase:"lobby",gameIndex:0,gameCount:4,
     slots:[null,null,null,null],maxRepeat:0,
     cueAt:0,cueDir:"",board:[],questions:[],sequence:[],drops:[],zones:[],countRounds:[],calcQuestions:[],
-    whackSpawns:[],colorTargets:[],dodgeObstacles:[],targetPositions:[],
+    whackSpawns:[],colorTargets:[],dodgeObstacles:[],targetPositions:[],targetWinds:[],
     treasurePos:null,balanceWind:[],
     playlist:[],hostId:hostId,phaseEndsAt:0,gameStartsAt:0,results:[],
     matchNo:0,createdAt:now,epoch:1,
@@ -1237,13 +1329,17 @@ function resetForGame(room,gameId){
   var colorTargets=gameId==="color"?generateColorTargets():[];
   if(gameId==="color")room.colorTargets=colorTargets;
   if(gameId==="dodge")room.dodgeObstacles=generateDodgeObstacles();
-  if(gameId==="target")room.targetPositions=generateTargetPositions();
+  if(gameId==="target"){
+    room.targetPositions=generateTargetPositions();
+    room.targetWinds=generateTargetWinds();
+  }
   if(gameId==="treasure")room.treasurePos=generateTreasurePos();
   if(gameId==="balance")room.balanceWind=generateBalanceWind();
   var planData=gameId==="count"?countRounds
     :gameId==="whack"?whackSpawns
     :gameId==="color"?colorTargets
     :gameId==="treasure"?room.treasurePos
+    :gameId==="target"?room.targetWinds
     :gameId==="kaburi"?room.players.length:drops;
   room.players.forEach(function(p){
     var plan=p.isCpu?cpuPlan(gameId,p.cpuLevel,planData):null;
@@ -1411,7 +1507,7 @@ function advanceFromResult(room,now){
   room.phase="intro";room.gameIndex=next;
   room.phaseEndsAt=now+INTRO_MS;room.gameStartsAt=0;
   room.cueAt=0;room.cueDir="";
-  room.board=[];room.questions=[];room.sequence=[];room.drops=[];room.zones=[];room.countRounds=[];room.calcQuestions=[];room.whackSpawns=[];room.colorTargets=[];room.dodgeObstacles=[];room.targetPositions=[];room.treasurePos=null;room.balanceWind=[];
+  room.board=[];room.questions=[];room.sequence=[];room.drops=[];room.zones=[];room.countRounds=[];room.calcQuestions=[];room.whackSpawns=[];room.colorTargets=[];room.dodgeObstacles=[];room.targetPositions=[];room.targetWinds=[];room.treasurePos=null;room.balanceWind=[];
   resetForGame(room,room.playlist[next]||"mash");
 }
 /* 時刻・準備状況に応じてフェーズを進める。変化したらtrue */
@@ -1464,9 +1560,15 @@ function tickRoom(room,now){
       if(gid!=="dodge")room.dodgeObstacles=[];
       else if(!room.dodgeObstacles||!room.dodgeObstacles.length)
         room.dodgeObstacles=generateDodgeObstacles();
-      if(gid!=="target")room.targetPositions=[];
-      else if(!room.targetPositions||room.targetPositions.length!==5)
-        room.targetPositions=generateTargetPositions();
+      if(gid!=="target"){room.targetPositions=[];room.targetWinds=[];}
+      else{
+        if(!room.targetPositions||room.targetPositions.length!==5)
+          room.targetPositions=generateTargetPositions();
+        if(!isTargetWinds(room.targetWinds)){
+          room.targetWinds=generateTargetWinds();
+          replanCpus(room,"target",room.targetWinds);
+        }
+      }
       if(gid!=="treasure")room.treasurePos=null;
       else if(!isTreasurePos(room.treasurePos)){
         room.treasurePos=generateTreasurePos();
@@ -1510,8 +1612,14 @@ function tickRoom(room,now){
       }
       if(gid2==="dodge"&&(!room.dodgeObstacles||!room.dodgeObstacles.length))
         room.dodgeObstacles=generateDodgeObstacles();
-      if(gid2==="target"&&(!room.targetPositions||room.targetPositions.length!==5))
-        room.targetPositions=generateTargetPositions();
+      if(gid2==="target"){
+        if(!room.targetPositions||room.targetPositions.length!==5)
+          room.targetPositions=generateTargetPositions();
+        if(!isTargetWinds(room.targetWinds)){
+          room.targetWinds=generateTargetWinds();
+          replanCpus(room,"target",room.targetWinds);
+        }
+      }
       if(gid2==="treasure"&&!isTreasurePos(room.treasurePos)){
         room.treasurePos=generateTreasurePos();
         replanCpus(room,"treasure",room.treasurePos);
@@ -1662,6 +1770,7 @@ function serializeRoom(room,now){
     colorTargets:(inGame&&gid==="color")?(room.colorTargets||[]):[],
     dodgeObstacles:(inGame&&gid==="dodge")?(room.dodgeObstacles||[]):[],
     targetPositions:(inGame&&gid==="target")?(room.targetPositions||[]):[],
+    targetWinds:(inGame&&gid==="target")?(room.targetWinds||[]):[],
     treasurePos:(inGame&&gid==="treasure"&&isTreasurePos(room.treasurePos))
       ?room.treasurePos:null,
     balanceWind:(inGame&&gid==="balance")?(room.balanceWind||[]):[],
@@ -1800,6 +1909,13 @@ function applyAction(room,playerId,act,now){
     return{ok:true,changed:false};
   }
   if(kind==="ready"){
+    /* どのゲームへの準備OKかを必ず照合する。遅れて届いた前ゲーム分の
+       準備OK(再送・ブローカー遅延)が次ゲームで先に押された状態に
+       ならないよう、キーが合わないものは捨てる。
+       キー無しは旧バージョンのクライアント互換のため受け付ける。 */
+    if(act.game&&act.game!==room.matchNo+"-"+room.gameIndex){
+      return{ok:true,changed:false};
+    }
     if(room.phase==="intro"&&!me.ready){me.ready=true;return{ok:true,changed:true};}
     return{ok:true,changed:false};
   }
@@ -1845,7 +1961,7 @@ function applyAction(room,playerId,act,now){
     room.phase="intro";room.gameIndex=0;room.results=[];
     room.matchNo+=1;room.phaseEndsAt=now+INTRO_MS;room.gameStartsAt=0;
     room.cueAt=0;room.cueDir="";
-    room.board=[];room.questions=[];room.sequence=[];room.drops=[];room.zones=[];room.countRounds=[];room.calcQuestions=[];room.whackSpawns=[];room.colorTargets=[];room.dodgeObstacles=[];room.targetPositions=[];room.treasurePos=null;room.balanceWind=[];
+    room.board=[];room.questions=[];room.sequence=[];room.drops=[];room.zones=[];room.countRounds=[];room.calcQuestions=[];room.whackSpawns=[];room.colorTargets=[];room.dodgeObstacles=[];room.targetPositions=[];room.targetWinds=[];room.treasurePos=null;room.balanceWind=[];
     resetForGame(room,room.playlist[0]||"mash");
     return{ok:true,changed:true};
   }
@@ -1860,7 +1976,7 @@ function applyAction(room,playerId,act,now){
     room.players=room.players.filter(function(p){return !(p.left&&!p.isCpu);});
     room.phase="lobby";room.gameIndex=0;room.playlist=[];room.results=[];
     room.phaseEndsAt=0;room.gameStartsAt=0;room.cueAt=0;room.cueDir="";
-    room.board=[];room.questions=[];room.sequence=[];room.drops=[];room.zones=[];room.countRounds=[];room.calcQuestions=[];room.whackSpawns=[];room.colorTargets=[];room.dodgeObstacles=[];room.targetPositions=[];room.treasurePos=null;room.balanceWind=[];
+    room.board=[];room.questions=[];room.sequence=[];room.drops=[];room.zones=[];room.countRounds=[];room.calcQuestions=[];room.whackSpawns=[];room.colorTargets=[];room.dodgeObstacles=[];room.targetPositions=[];room.targetWinds=[];room.treasurePos=null;room.balanceWind=[];
     return{ok:true,changed:true};
   }
   if(kind==="rollDice"){
@@ -1942,7 +2058,7 @@ function applyAction(room,playerId,act,now){
     if(gid!=="count"||!room.countRounds||room.countRounds.length!==5)
       return{ok:true,changed:false};
     var answers=(Array.isArray(act.answers)?act.answers:[]).slice(0,5)
-      .map(function(v){return Math.round(num(v,0,100));});
+      .map(function(v){return Math.round(num(v,0,45));});
     while(answers.length<5)answers.push(0);
     var cres2=countResult(answers,room.countRounds);
     return{ok:true,changed:applySubmit(room,playerId,"count",
@@ -1979,13 +2095,8 @@ function applyAction(room,playerId,act,now){
     if(gid!=="color"||!room.colorTargets||room.colorTargets.length!==3)
       return{ok:true,changed:false};
     var canswers2=(Array.isArray(act.answers)?act.answers:[]).slice(0,3)
-      .map(function(a){
-        a=a||{};
-        return{h:Math.round(clamp(num(a.h,0,359),0,359)),
-          s:Math.round(clamp(num(a.s,0,100),0,100)),
-          l:Math.round(clamp(num(a.l,0,100),0,100))};
-      });
-    while(canswers2.length<3)canswers2.push({h:0,s:0,l:50});
+      .map(function(a){return normalizeRgb(a);});
+    while(canswers2.length<3)canswers2.push({r:128,g:128,b:128});
     var colres2=colorResult(canswers2,room.colorTargets);
     var changedColor=applySubmit(room,playerId,"color",
       colres2.score,colres2.detail,3,now);
@@ -1998,12 +2109,8 @@ function applyAction(room,playerId,act,now){
       survivalMs2,dodgeDetail(survivalMs2),Math.floor(survivalMs2/100),now)};
   }
   if(kind==="target"){
-    var allowed=[0,20,40,60,80,100];
     var trounds2=(Array.isArray(act.rounds)?act.rounds:[]).slice(0,5)
-      .map(function(v){
-        var n=Math.round(num(v,0,100)/20)*20;
-        return allowed.indexOf(n)>=0?n:0;
-      });
+      .map(function(v){return Math.round(num(v,0,100));});
     while(trounds2.length<5)trounds2.push(0);
     var ttotal2=trounds2.reduce(function(a,b){return a+b;},0);
     return{ok:true,changed:applySubmit(room,playerId,"target",
@@ -2455,6 +2562,15 @@ PartyClient.prototype.onStateMessage=function(msg,now){
   this.state=st;
   if(msg.sync)this.lastSync=msg.sync;
   this.lastStateAt=now;
+  /* 準備OKの再送は、届いたことが確認できた時・ゲームが変わった時に即止める。
+     次のゲームの準備画面へ古い再送が漏れるのを防ぐ。 */
+  if(this.pendingReady){
+    var mePendingState=st.players.filter(function(p){return p.id===this.playerId;}.bind(this))[0];
+    if(st.phase!=="intro"||!mePendingState||mePendingState.ready||
+       st.matchNo+"-"+st.gameIndex!==this.pendingReady.key){
+      this.pendingReady=null;
+    }
+  }
   /* 時計ずれの粗い補正(pongが来るまでの初期値) */
   if(!this.offset&&typeof st.serverNow==="number"){
     this.offset=st.serverNow-now;
@@ -2535,7 +2651,7 @@ PartyClient.prototype.startGuestLoops=function(){
         self.pendingReady=null;
       }else if(Date.now()-self.pendingReady.lastSent>1200){
         self.pendingReady.lastSent=Date.now();
-        self.publish({type:"act",act:{kind:"ready"}});
+        self.publish({type:"act",act:{kind:"ready",game:self.pendingReady.key}});
       }
     }
   });
@@ -2586,6 +2702,14 @@ PartyClient.prototype.promoteToHost=function(){
   }
   var me=findPlayer(room,this.playerId);
   if(me){me.left=false;me.lastSeen=now;}
+  /* 自分が押した準備OKが旧ホストに届く前に引き継いだ場合は、
+     自分の部屋状態へ直接反映する。反映しないとボタンだけ押された
+     状態のまま誰も開始できなくなる。 */
+  if(me&&this.pendingReady&&room.phase==="intro"&&
+     room.matchNo+"-"+room.gameIndex===this.pendingReady.key){
+    me.ready=true;
+  }
+  this.pendingReady=null;
   /* 時刻系はホスト時計基準のまま引き継ぐ(端末時計の差はoffset分ずれるが
      引き継ぎ直後のフェーズ判定で吸収される)。期限だけは元の作成時刻を維持 */
   this.becomeHost(room);
@@ -2594,7 +2718,21 @@ PartyClient.prototype.promoteToHost=function(){
 /* UIからの操作。ホストは直接適用、ゲストはホストへ送る */
 PartyClient.prototype.act=function(act){
   if(this.closed)return{ok:false};
+  /* 準備OKには対象ゲームのキーを付けて再送管理する。入室処理中
+     (joining)に押された分も覚えておき、ゲストになった後の
+     再送ループで確実にホストへ届ける。 */
+  if(act.kind==="ready"){
+    var readyKey=act.game||(this.state
+      ?this.state.matchNo+"-"+this.state.gameIndex:"");
+    if(readyKey){
+      act={kind:"ready",game:readyKey};
+      if(this.role!=="host"){
+        this.pendingReady={key:readyKey,lastSent:Date.now()};
+      }
+    }
+  }
   if(this.role==="host"){
+    this.pendingReady=null;
     var now=Date.now();
     var res=applyAction(this.room,this.playerId,act,now);
     var ticked=tickRoom(this.room,now);
@@ -2605,10 +2743,6 @@ PartyClient.prototype.act=function(act){
     return res;
   }
   if(this.role==="guest"){
-    if(act.kind==="ready"&&this.state){
-      this.pendingReady={
-        key:this.state.matchNo+"-"+this.state.gameIndex,lastSent:Date.now()};
-    }
     this.publish({type:"act",act:act});
     return{ok:true};
   }
@@ -2737,7 +2871,8 @@ function chunkyStyle(color){
 var UI={
   playerId:"",name:"",code:"",
   client:null,state:null,joining:false,joinStatus:"",joinStartedAt:0,
-  readyPendingKey:"",
+  readyPendingKey:"",readyLastSentAt:0,
+  introGuardKey:"",introGuardUntil:0,
   practice:null,
   screenKey:"",screenSig:"",
   gameCtl:null,gameKey:"",
@@ -3036,8 +3171,18 @@ function renderIntro(state){
   var me=meOf(state);
   var totals=computeTotals(state);
   var pendingKey=state.matchNo+"-"+state.gameIndex;
-  var mePending=UI.readyPendingKey===pendingKey&&!(me&&me.ready);
+  /* 前ゲーム分の送信中状態は次ゲームへ持ち越さない */
+  if(UI.readyPendingKey&&UI.readyPendingKey!==pendingKey)UI.readyPendingKey="";
   if(me&&me.ready&&UI.readyPendingKey===pendingKey)UI.readyPendingKey="";
+  var mePending=UI.readyPendingKey===pendingKey&&!(me&&me.ready);
+  /* このゲームの準備画面が最初に出た瞬間から短時間は準備OKを受け付けない。
+     前画面(スタート/次のゲームへ/ゲーム中の連打など)と同じ位置への
+     タップ貫通・ゴーストクリックで先に押されてしまうのを防ぐ。 */
+  if(UI.introGuardKey!==pendingKey){
+    UI.introGuardKey=pendingKey;
+    UI.introGuardUntil=Date.now()+READY_GUARD_MS;
+  }
+  var guardActive=Date.now()<UI.introGuardUntil&&!(me&&me.ready)&&!mePending;
   var humans=state.players.filter(function(p){return !p.isCpu&&!p.left;});
   var readyHumans=humans.filter(function(p){
     return p.ready||(mePending&&p.id===UI.playerId);
@@ -3047,7 +3192,7 @@ function renderIntro(state){
   }).map(function(p){return p.name;});
   var sig=JSON.stringify([state.gameIndex,state.matchNo,
     state.players.map(function(p){return[p.id,p.ready,p.left,p.name];}),
-    state.results.length,UI.leaveConfirm,soundMuted,mePending]);
+    state.results.length,UI.leaveConfirm,soundMuted,mePending,guardActive]);
   var html=
   '<div class="page">'+
     '<div class="topbar">'+
@@ -3089,16 +3234,36 @@ function renderIntro(state){
       ?"・待っている人: "+waitingNames.map(esc).join("、")
       :"・全員準備OK!")+"</p>"+
   '<div class="mt-auto" style="padding-top:1rem">'+
-    '<button type="button" class="chunky wide xl" style="'+chunkyStyle(game.color)+'" data-action="ready" '+((me&&me.ready)||mePending?"disabled":"")+">"+
+    /* 送信中は無効化しない: 万一ホストに届いていなくても押し直して再送できる。
+       自動再送も並行して行う(tickFn)。確定済みの時だけ無効化する。 */
+    '<button type="button" class="chunky wide xl" style="'+chunkyStyle(game.color)+'" data-action="ready" data-ready-btn aria-pressed="'+!!((me&&me.ready)||mePending)+'" '+((me&&me.ready)||guardActive?"disabled":"")+">"+
       (me&&me.ready?"✓ 準備OK! みんなを待っています…"
-        :mePending?"✓ 準備OK! 送信中…":"準備OK!")+"</button>"+
+        :mePending?"✓ 準備OK! 送信中…（もう一度押すと再送）":"準備OK!")+"</button>"+
     '<p class="bold" style="margin-top:.5rem;text-align:center;color:#fff">全員OKか、あと<span data-intro-remain>30</span>秒でカウントダウン開始</p>'+
   "</div></div>";
-  setScreen("intro",sig,html,true);
+  /* ゲームごとに画面キーを変え、準備画面は毎回まっさらな状態で出す */
+  setScreen("intro-"+pendingKey,sig,html,true);
   UI.tickFn=function(){
     var el=document.querySelector("[data-intro-remain]");
     if(el&&UI.state){
       el.textContent=Math.max(0,Math.ceil((UI.state.phaseEndsAt-nowHost())/1000));
+    }
+    var st=UI.state;
+    if(!st||st.phase!=="intro")return;
+    var key=st.matchNo+"-"+st.gameIndex;
+    var meNow=meOf(st);
+    /* タップ貫通ガードが明けたらボタンを有効化する */
+    var btn=document.querySelector("[data-ready-btn]");
+    if(btn&&btn.disabled&&!(meNow&&meNow.ready)&&
+       UI.introGuardKey===key&&Date.now()>=UI.introGuardUntil){
+      btn.disabled=false;
+    }
+    /* 押したのにホスト側でまだ準備OKになっていなければ自動で送り直す。
+       ホスト引き継ぎ・再入室の直後など、送信経路が途切れた場合の保険。 */
+    if(UI.readyPendingKey===key&&!(meNow&&meNow.ready)&&
+       Date.now()-UI.readyLastSentAt>=READY_RESEND_MS){
+      UI.readyLastSentAt=Date.now();
+      act({kind:"ready",game:key});
     }
   };
 }
@@ -3174,8 +3339,8 @@ function renderResult(state){
               ?'<div class="small bold" style="margin-top:.3rem;color:#5b7a99">'+
                 e.colorPairs.map(function(pair){
                   return '<span class="color-pair" title="左:お手本 右:回答">'+
-                    '<span style="background-color:'+hslCss(pair.target)+'"></span>'+
-                    '<span style="background-color:'+hslCss(pair.answer)+'"></span></span>';
+                    '<span style="background-color:'+rgbCss(pair.target)+'"></span>'+
+                    '<span style="background-color:'+rgbCss(pair.answer)+'"></span></span>';
                 }).join("")+'<span>左:お手本 右:回答</span></div>'
               :"")+
           "</div>"+
@@ -4472,7 +4637,7 @@ function mountGauge(el,ctx){
 
 
 /* ---------- 11. 個数あて ---------- */
-var COUNT_SHOW_MS=1200, COUNT_ANSWER_MS=10000, COUNT_FEEDBACK_MS=1100;
+var COUNT_SHOW_MS=1500, COUNT_ANSWER_MS=10000, COUNT_FEEDBACK_MS=1100;
 function mountCount(el,ctx){
   var rounds=(ctx.state.countRounds&&ctx.state.countRounds.length===5)
     ?ctx.state.countRounds.map(function(rd){
@@ -4481,7 +4646,7 @@ function mountCount(el,ctx){
           dots:Array.isArray(rd.dots)?rd.dots.slice(0,200):[]};
       })
     :generateCountRounds();
-  var round=0,answers=[],selected=20,phase="show",submitted=false;
+  var round=0,answers=[],selected=8,phase="show",submitted=false;
   var timers=[],answerDeadline=0,answerTimer=null;
   function later(ms,fn){var id=setTimeout(fn,ms);timers.push(id);return id;}
   function pills(){
@@ -4510,7 +4675,7 @@ function mountCount(el,ctx){
       html+='<div class="stroop-mode pop-in" style="background-color:#2563eb">何個あった?</div>'+
         '<div class="count-num-big"><span data-count-num>'+selected+'</span>'+
         '<span style="font-size:1.875rem">個</span></div>'+
-        '<input type="range" class="count-slider" data-count-slider min="0" max="100" step="1" value="'+
+        '<input type="range" class="count-slider" data-count-slider min="0" max="45" step="1" value="'+
           selected+'" aria-label="個数を選ぶスライダー">'+
         '<div class="count-steps">'+
           [-5,-1,1,5].map(function(d){
@@ -4536,7 +4701,7 @@ function mountCount(el,ctx){
     var slider=el.querySelector("[data-count-slider]");
     if(slider){
       slider.addEventListener("input",function(){
-        selected=clamp(Math.round(Number(slider.value)||0),0,100);
+        selected=clamp(Math.round(Number(slider.value)||0),0,45);
         var numEl=el.querySelector("[data-count-num]");
         if(numEl)numEl.textContent=selected;
       });
@@ -4550,7 +4715,7 @@ function mountCount(el,ctx){
     if(decide)decide.addEventListener("click",function(){confirmAnswer();});
   }
   function setSelected(v){
-    selected=clamp(Math.round(v),0,100);
+    selected=clamp(Math.round(v),0,45);
     var numEl=el.querySelector("[data-count-num]");
     if(numEl)numEl.textContent=selected;
     var slider=el.querySelector("[data-count-slider]");
@@ -4616,6 +4781,7 @@ function mountCalc(el,ctx){
     :generateCalcQuestions();
   if(!questions.length)questions=generateCalcQuestions();
   var index=0,correct=0,misses=0,submitted=false,lockUntil=0,flash=null,flashChoice=null;
+  var flashSeq=0,flashTimer=null,destroyed=false;
   function draw(){
     var q=questions[index%questions.length];
     el.innerHTML='<div class="game-area game-center" style="padding:.5rem">'+
@@ -4627,42 +4793,71 @@ function mountCalc(el,ctx){
         '<span class="pop-in">'+esc(q.text)+' = ?</span></div>'+
       '<div class="calc-btns">'+
         q.choices.map(function(c){
+          /* 選択肢のハイライトは不正解時・同じ問題の中でのみ出す。
+             正解時はすぐ次問へ進むので選択肢は光らせない
+             (前問の答えと同じ値の選択肢が次問で光る漏れの防止)。 */
           var bg="#fff",fg="#1e3a5f";
           if(flash==="ng"&&c===flashChoice){bg="#ef4444";fg="#fff";}
           else if(flash==="ng"&&c===q.answer){bg="#22c55e";fg="#fff";}
-          else if(flash==="ok"&&c===flashChoice){bg="#22c55e";fg="#fff";}
           return '<button type="button" data-calc-choice="'+c+'" aria-label="答え '+c+
             '" style="background-color:'+bg+";color:"+fg+'">'+c+"</button>";
         }).join("")+
       "</div></div>";
+    /* 新しい問題では前問のフォーカス状態を持ち越さない */
+    if(document.activeElement&&el.contains(document.activeElement))
+      document.activeElement.blur();
     el.querySelectorAll("[data-calc-choice]").forEach(function(btn){
       btn.addEventListener("pointerdown",function(e){
         e.preventDefault();answer(Number(btn.getAttribute("data-calc-choice")));
       });
+      btn.addEventListener("pointerup",function(){btn.blur();});
+      btn.addEventListener("pointercancel",function(){btn.blur();});
       btn.addEventListener("contextmenu",function(e){e.preventDefault();});
     });
+  }
+  /* flash表示を消す。advance=trueなら消してから次問へ進む。
+     連打で次の回答が来たら古いタイマーは無効化する(flashSeq)。 */
+  function clearFlashLater(ms,advance){
+    var seq=++flashSeq;
+    if(flashTimer)clearTimeout(flashTimer);
+    flashTimer=setTimeout(function(){
+      flashTimer=null;
+      if(destroyed||seq!==flashSeq)return;
+      flash=null;flashChoice=null;
+      if(advance){
+        index++;
+        if(!submitted)draw();
+      }else{
+        /* ボタンを作り直さず問題枠の色だけ戻す(タップを取りこぼさない) */
+        var box=el.querySelector(".calc-question");
+        if(box)box.style.outlineColor="transparent";
+      }
+    },ms);
   }
   function submit(){
     if(submitted)return;submitted=true;
     ctx.submitResult({game:"calc",correct:correct,misses:misses});
   }
   function answer(choice){
-    if(submitted||!questions.length)return;
+    if(submitted||destroyed||!questions.length)return;
     if(ctx.nowHost()<lockUntil)return;
+    /* 不正解の正解表示中は回答を受け付けない(表示中の緑を押して正解扱いになるのを防ぐ) */
+    if(flash==="ng")return;
     var q=questions[index%questions.length];
     if(choice===q.answer){
       correct++;
       ctx.submitProgress(correct,correct+"問");
-      flash="ok";flashChoice=choice;index++;draw();
-      setTimeout(function(){flash=null;flashChoice=null;},150);
+      /* 次問へ進む前に前問のハイライト状態を断つ。
+         正解の合図は問題枠の緑だけで、選択肢は光らせない。 */
+      index++;
+      flash="ok";flashChoice=null;
+      draw();
+      clearFlashLater(150,false);
     }else{
       misses++;flash="ng";flashChoice=choice;
       lockUntil=ctx.nowHost()+700;
       draw();
-      setTimeout(function(){
-        flash=null;flashChoice=null;index++;
-        if(!submitted)draw();
-      },700);
+      clearFlashLater(700,true);
     }
   }
   var offKey=onKey(function(e){
@@ -4675,7 +4870,12 @@ function mountCalc(el,ctx){
   var timer=setInterval(function(){
     if(ctx.nowHost()>=ctx.endsAt-50){submit();clearInterval(timer);}
   },100);
-  return{destroy:function(){clearInterval(timer);offKey();submit();}};
+  return{destroy:function(){
+    destroyed=true;
+    clearInterval(timer);
+    if(flashTimer)clearTimeout(flashTimer);
+    offKey();submit();
+  }};
 }
 
 
@@ -4820,7 +5020,7 @@ var COLOR_SHOW_MS=3000, COLOR_ANSWER_MS=20000, COLOR_FEEDBACK_MS=1200;
 function mountColor(el,ctx){
   var targets=(ctx.state.colorTargets&&ctx.state.colorTargets.length===3)
     ?ctx.state.colorTargets:generateColorTargets();
-  var round=0,answers=[],current={h:180,s:60,l:50},phase="show",submitted=false;
+  var round=0,answers=[],current={r:128,g:128,b:128},phase="show",submitted=false;
   var timers=[],answerDeadline=0,answerTimer=null;
   function later(ms,fn){var id=setTimeout(fn,ms);timers.push(id);return id;}
   function pills(){
@@ -4830,27 +5030,41 @@ function mountColor(el,ctx){
         ?'<span class="pill ghost">あと<span data-color-remain>20.0</span>秒</span>':"")+
       "</div>";
   }
-  function sliderRow(key,label,min,max,accent){
-    return '<div class="color-slider-row"><label><span>'+label+'</span>'+
+  /* トラックは「その成分だけ0→255に変えたときの色」のグラデーション */
+  function trackGradient(key){
+    var lo={r:current.r,g:current.g,b:current.b};
+    var hi={r:current.r,g:current.g,b:current.b};
+    lo[key]=0;hi[key]=255;
+    return "linear-gradient(90deg,"+rgbCss(lo)+","+rgbCss(hi)+")";
+  }
+  function sliderRow(key,label,dot){
+    return '<div class="color-slider-row"><label><span>'+
+      '<span class="rgb-dot" style="background-color:'+dot+'"></span>'+label+'</span>'+
       '<span data-color-val="'+key+'">'+current[key]+'</span></label>'+
-      '<input type="range" class="color-slider" data-color-slider="'+key+
-      '" min="'+min+'" max="'+max+'" step="1" value="'+current[key]+
-      '" aria-label="'+label+'" style="accent-color:'+accent+'"></div>';
+      '<input type="range" class="color-slider rgb-'+key+'" data-color-slider="'+key+
+      '" min="0" max="255" step="1" value="'+current[key]+
+      '" aria-label="'+label+'"></div>';
+  }
+  function paintSliders(){
+    el.querySelectorAll("[data-color-slider]").forEach(function(slider){
+      slider.style.setProperty("--track",trackGradient(
+        slider.getAttribute("data-color-slider")));
+    });
   }
   function draw(){
     var target=targets[round];
     var html='<div class="game-area game-center" style="padding:.5rem">'+pills();
     if(phase==="show"){
       html+='<div class="stroop-mode pop-in" style="background-color:#db2777">🖌️ この色を覚えて!</div>'+
-        '<div class="color-swatch" style="background-color:'+hslCss(target)+
+        '<div class="color-swatch" style="background-color:'+rgbCss(target)+
         '" aria-label="お手本の色"></div>';
     }else if(phase==="answer"){
       html+='<div class="stroop-mode pop-in" style="background-color:#db2777">同じ色を作って!</div>'+
         '<div class="color-preview" data-color-preview style="background-color:'+
-          hslCss(current)+'" aria-label="あなたの色のプレビュー"></div>'+
-        sliderRow("h","色相",0,359,"#f43f5e")+
-        sliderRow("s","鮮やかさ",0,100,"#8b5cf6")+
-        sliderRow("l","明るさ",0,100,"#f59e0b")+
+          rgbCss(current)+'" aria-label="あなたの色のプレビュー"></div>'+
+        sliderRow("r","R（赤）","#ef4444")+
+        sliderRow("g","G（緑）","#22c55e")+
+        sliderRow("b","B（青）","#3b82f6")+
         '<button type="button" class="chunky wide" data-color-decide style="margin-top:.6rem;max-width:24rem;'+
           chunkyStyle("#db2777")+'">決定!</button>';
     }else if(phase==="feedback"){
@@ -4859,9 +5073,11 @@ function mountColor(el,ctx){
         '<div class="xbold" style="font-size:1.5rem">誤差 '+err+"</div>"+
         '<div style="display:flex;gap:.5rem;margin-top:.6rem">'+
           '<div style="flex:1"><div class="small bold dim">お手本</div>'+
-            '<div style="height:4.5rem;border-radius:1rem;background-color:'+hslCss(target)+'"></div></div>'+
+            '<div style="height:4.5rem;border-radius:1rem;background-color:'+rgbCss(target)+'"></div>'+
+            '<div class="small bold dim" style="margin-top:.25rem">'+rgbLabel(target)+'</div></div>'+
           '<div style="flex:1"><div class="small bold dim">あなたの色</div>'+
-            '<div style="height:4.5rem;border-radius:1rem;background-color:'+hslCss(answers[round])+'"></div></div>'+
+            '<div style="height:4.5rem;border-radius:1rem;background-color:'+rgbCss(answers[round])+'"></div>'+
+            '<div class="small bold dim" style="margin-top:.25rem">'+rgbLabel(answers[round])+'</div></div>'+
         "</div></div>";
     }else{
       var res=colorResult(answers,targets);
@@ -4871,6 +5087,7 @@ function mountColor(el,ctx){
     }
     html+="</div>";
     el.innerHTML=html;
+    paintSliders();
     el.querySelectorAll("[data-color-slider]").forEach(function(slider){
       slider.addEventListener("input",function(){
         var key=slider.getAttribute("data-color-slider");
@@ -4878,7 +5095,8 @@ function mountColor(el,ctx){
         var valEl=el.querySelector('[data-color-val="'+key+'"]');
         if(valEl)valEl.textContent=current[key];
         var preview=el.querySelector("[data-color-preview]");
-        if(preview)preview.style.backgroundColor=hslCss(current);
+        if(preview)preview.style.backgroundColor=rgbCss(current);
+        paintSliders();
       });
     });
     var decide=el.querySelector("[data-color-decide]");
@@ -4904,7 +5122,7 @@ function mountColor(el,ctx){
   function confirmAnswer(){
     if(submitted||phase!=="answer")return;
     clearInterval(answerTimer);
-    answers[round]={h:current.h,s:current.s,l:current.l};
+    answers[round]={r:current.r,g:current.g,b:current.b};
     ctx.submitProgress(answers.length,answers.length+"/3回答",true);
     phase="feedback";draw();
     later(COLOR_FEEDBACK_MS,function(){
@@ -4917,7 +5135,7 @@ function mountColor(el,ctx){
     if(submitted)return;submitted=true;
     clearInterval(answerTimer);
     while(answers.length<targets.length)
-      answers.push({h:current.h,s:current.s,l:current.l});
+      answers.push({r:current.r,g:current.g,b:current.b});
     ctx.submitResult({game:"color",answers:answers.slice(0,3)});
   }
   ctx.submitProgress(0,"0/3回答",true);
@@ -5043,27 +5261,34 @@ function mountDodge(el,ctx){
 
 /* ---------- 17. ねらいうちフリック ---------- */
 var TARGET_BALL={x:0.5,y:0.88};
+/* リングは目安の色分け。得点は中心からの距離に比例して1点刻みで減る */
 var TARGET_RINGS=[
-  {dist:0.05,points:100,color:"#ef4444"},
-  {dist:0.10,points:80,color:"#f97316"},
-  {dist:0.16,points:60,color:"#facc15"},
-  {dist:0.23,points:40,color:"#4ade80"},
-  {dist:0.31,points:20,color:"#38bdf8"}
+  {dist:0.05,color:"#ef4444"},
+  {dist:0.10,color:"#f97316"},
+  {dist:0.16,color:"#facc15"},
+  {dist:0.23,color:"#4ade80"},
+  {dist:0.31,color:"#38bdf8"}
 ];
+var TARGET_OUTER_DIST=TARGET_RINGS[TARGET_RINGS.length-1].dist;
 function targetPointsFor(dist){
-  for(var i=0;i<TARGET_RINGS.length;i++)
-    if(dist<=TARGET_RINGS[i].dist)return TARGET_RINGS[i].points;
-  return 0;
+  if(!(dist>=0)||dist>=TARGET_OUTER_DIST)return 0;
+  return clamp(Math.round(100*(1-dist/TARGET_OUTER_DIST)),0,100);
 }
 function mountTarget(el,ctx){
   var positions=(ctx.state.targetPositions&&ctx.state.targetPositions.length===5)
     ?ctx.state.targetPositions:generateTargetPositions();
+  var winds=isTargetWinds(ctx.state.targetWinds)
+    ?ctx.state.targetWinds:generateTargetWinds();
   var throwNo=0,rounds=[],submitted=false,phase="aim";
   var drag=null,ballPos={x:TARGET_BALL.x,y:TARGET_BALL.y},timers=[];
   function later(ms,fn){var id=setTimeout(fn,ms);timers.push(id);return id;}
   function total(){return rounds.reduce(function(a,b){return a+b;},0);}
   function draw(power){
     var target=positions[throwNo]||positions[positions.length-1];
+    var wind=winds[throwNo]||winds[winds.length-1];
+    var windDir=TARGET_WIND_DIRS[wind.dir];
+    var windDots="";
+    for(var wdi=0;wdi<5;wdi++)windDots+=wdi<wind.power?"●":"○";
     var rings=TARGET_RINGS.slice().reverse().map(function(ring){
       /* リング半径はステージ高さ基準のpxで描く(判定距離と一致) */
       return '<span class="target-ring" data-ring="'+ring.dist+'" style="left:'+
@@ -5078,6 +5303,13 @@ function mountTarget(el,ctx){
           (phase==="aim"?"ボールをフリック!":phase==="fly"?"飛んでる…":"")+"</span></div>"+
       '<div class="target-stage" data-target-stage aria-label="的とボール">'+
         rings+
+        '<span class="target-wind" aria-label="風 '+windDir.label+'向き 強さ'+wind.power+'">'+
+          '<span aria-hidden="true">🍃</span>'+
+          '<span class="target-wind-arrow" aria-hidden="true">'+windDir.arrow+'</span>'+
+          '<span>強さ'+wind.power+'</span>'+
+          '<span class="target-wind-dots" style="color:'+
+            (wind.power>=4?"#dc2626":wind.power===3?"#d97706":"#0284c7")+
+            '" aria-hidden="true">'+windDots+"</span></span>"+
         '<span class="target-aim" data-target-aim hidden></span>'+
         '<span class="target-ball" data-target-ball style="left:'+(ballPos.x*100)+
           "%;top:"+(ballPos.y*100)+'%"></span>'+
@@ -5162,14 +5394,21 @@ function mountTarget(el,ctx){
     stage.addEventListener("pointercancel",function(){drag=null;draw(0);});
     stage.addEventListener("contextmenu",function(e){e.preventDefault();});
   }
-  function throwBall(land){
+  function throwBall(baseLand){
     phase="fly";
+    var stage0=el.querySelector("[data-target-stage]");
+    var aspect0=stage0&&stage0.clientHeight>0
+      ?stage0.clientWidth/stage0.clientHeight:0.8;
+    /* 風の分だけ着弾が流れる(飛んでいる間にだんだん流される) */
+    var windOff=targetWindOffset(winds[throwNo],aspect0);
+    var land={x:baseLand.x+windOff.x,y:baseLand.y+windOff.y};
     var from={x:ballPos.x,y:ballPos.y},startT=performance.now();
     function anim(t){
       var frac=clamp((t-startT)/450,0,1);
       var ease=1-Math.pow(1-frac,2);
-      ballPos={x:from.x+(land.x-from.x)*ease,
-        y:from.y+(land.y-from.y)*ease-Math.sin(frac*Math.PI)*0.05};
+      ballPos={x:from.x+(baseLand.x-from.x)*ease+windOff.x*frac*frac,
+        y:from.y+(baseLand.y-from.y)*ease+windOff.y*frac*frac
+          -Math.sin(frac*Math.PI)*0.05};
       var ball=el.querySelector("[data-target-ball]");
       if(ball){
         ball.style.left=(ballPos.x*100)+"%";
@@ -5188,7 +5427,8 @@ function mountTarget(el,ctx){
       phase="result";draw(0);
       var note=el.querySelector("[data-target-note]");
       if(note)note.textContent=points===100?"🎯 中心! 100点":
-        points>0?points+"点!":"外れ… 0点";
+        points>0?points+"点!":
+        dist<TARGET_OUTER_DIST?"外周付近… 0点":"外れ… 0点";
       later(1000,function(){
         if(submitted)return;
         if(throwNo+1>=positions.length){submit();return;}
@@ -5603,6 +5843,7 @@ function makePracticeState(gameId,startsAt){
     colorTargets:gameId==="color"?generateColorTargets():[],
     dodgeObstacles:gameId==="dodge"?generateDodgeObstacles():[],
     targetPositions:gameId==="target"?generateTargetPositions():[],
+    targetWinds:gameId==="target"?generateTargetWinds():[],
     treasurePos:gameId==="treasure"?generateTreasurePos():null,
     balanceWind:gameId==="balance"?generateBalanceWind():[],
     phaseEndsAt:startsAt+duration,gameStartsAt:startsAt,
@@ -5923,6 +6164,7 @@ function joinRoom(){
     onExit:function(){
       if(UI.client===client){
         UI.client=null;UI.state=null;UI.joining=false;UI.joinStatus="";
+        UI.readyPendingKey="";UI.introGuardKey="";UI.introGuardUntil=0;
         destroyGameCtl();
         UI.screenKey="";
         render();
@@ -5936,6 +6178,7 @@ function joinRoom(){
 function leaveRoom(){
   var client=UI.client;
   UI.client=null;UI.state=null;UI.joining=false;UI.joinStatus="";
+  UI.readyPendingKey="";UI.introGuardKey="";UI.introGuardUntil=0;
   destroyGameCtl();
   UI.screenKey="";
   if(client)client.leave();
@@ -6004,14 +6247,20 @@ function handleAction(action,el){
       break;
     }
     case "start-match":ensureAudio();act({kind:"start"});break;
-    case "ready":
+    case "ready":{
+      if(!UI.state||UI.state.phase!=="intro")break;
+      var readyKey=UI.state.matchNo+"-"+UI.state.gameIndex;
+      /* 準備画面が出た直後のタップは前画面からの貫通とみなして無視する */
+      if(UI.introGuardKey===readyKey&&Date.now()<UI.introGuardUntil)break;
+      var meReady=meOf(UI.state);
+      if(meReady&&meReady.ready)break;
       ensureAudio();
-      if(UI.state&&UI.state.phase==="intro"){
-        UI.readyPendingKey=UI.state.matchNo+"-"+UI.state.gameIndex;
-        UI.screenSig="";render();
-      }
-      act({kind:"ready"});
+      UI.readyPendingKey=readyKey;
+      UI.readyLastSentAt=Date.now();
+      UI.screenSig="";render();
+      act({kind:"ready",game:readyKey});
       break;
+    }
     case "next-game":act({kind:"next"});break;
     case "rematch":ensureAudio();act({kind:"rematch"});break;
     case "back-lobby":act({kind:"backToLobby"});break;
@@ -6089,7 +6338,9 @@ var PartyGameExports={
   whackMaxScore:whackMaxScore,handTotal:handTotal,handDetail:handDetail,
   generateColorTargets:generateColorTargets,colorResult:colorResult,
   generateDodgeObstacles:generateDodgeObstacles,
-  generateTargetPositions:generateTargetPositions,kaburiCpuPick:kaburiCpuPick,
+  generateTargetPositions:generateTargetPositions,
+  generateTargetWinds:generateTargetWinds,isTargetWinds:isTargetWinds,
+  targetWindOffset:targetWindOffset,kaburiCpuPick:kaburiCpuPick,
   generateTreasurePos:generateTreasurePos,treasureResult:treasureResult,
   generateBalanceWind:generateBalanceWind,balanceDetail:balanceDetail
 };
