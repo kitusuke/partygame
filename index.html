@@ -66,8 +66,8 @@ input,select{font-family:inherit;}
 h1.title{font-size:2.4rem;font-weight:800;letter-spacing:.05em;color:#fff;margin:.25rem 0;text-shadow:0 3px 0 rgba(30,58,95,.35);text-align:center;}
 h2.screen-title{font-size:1.7rem;font-weight:800;color:#fff;margin:.75rem 0 0;text-shadow:0 2px 0 rgba(30,58,95,.35);}
 .lead{font-weight:700;color:rgba(255,255,255,.97);text-align:center;margin:.25rem 0;line-height:1.55;}
-.game-icons{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;}
-.game-icons span{width:2.5rem;height:2.5rem;display:flex;align-items:center;justify-content:center;border-radius:1rem;font-size:1.25rem;box-shadow:0 3px 8px rgba(0,0,0,.18);}
+.game-icons{display:grid;grid-template-columns:repeat(10,1fr);gap:.3rem;width:min(28rem,calc(100vw - 2rem));margin:0 auto;}
+.game-icons span{width:100%;max-width:2.5rem;aspect-ratio:1;justify-self:center;display:flex;align-items:center;justify-content:center;border-radius:.7rem;font-size:min(1.25rem,4.6vw);box-shadow:0 3px 8px rgba(0,0,0,.18);}
 label.f-label{font-weight:800;display:block;}
 .text-input{
   width:100%;margin-top:.25rem;border-radius:1rem;border:2px solid var(--border);background:var(--bg-soft);
