@@ -75,13 +75,15 @@ label.f-label{font-weight:800;display:block;}
 }
 .text-input:focus{border-color:#f472b6;}
 .dim{color:var(--dim);} .small{font-size:.875rem;} .bold{font-weight:700;} .xbold{font-weight:800;}
-.game-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;width:100%;}
+.game-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;width:100%;}
 .game-card{
-  border-radius:1rem;background:rgba(255,255,255,.88);padding:.75rem;text-align:left;font-weight:700;color:#1e3a5f;
-  box-shadow:0 3px 10px rgba(0,0,0,.14);transition:transform .08s;min-height:4.5rem;
+  border-radius:1rem;background:rgba(255,255,255,.88);padding:.6rem .2rem .5rem;text-align:center;font-weight:700;color:#1e3a5f;
+  box-shadow:0 3px 10px rgba(0,0,0,.14);transition:transform .08s;min-height:6.3rem;
+  display:flex;flex-direction:column;align-items:center;gap:.35rem;
 }
 .game-card:active{transform:scale(.95);}
-.game-card .g-name{font-size:1.1rem;font-weight:800;}
+.game-card .g-icon{width:2.6rem;height:2.6rem;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:.9rem;font-size:1.4rem;box-shadow:0 3px 8px rgba(0,0,0,.18);}
+.game-card .g-name{font-size:.78rem;line-height:1.3;font-weight:800;overflow-wrap:anywhere;}
 .game-card .g-sub{font-size:.75rem;color:#5b7a99;font-weight:700;}
 .chip{display:flex;align-items:center;gap:.5rem;border-radius:1rem;padding:.5rem .75rem;color:#1e3a5f;}
 .chip .avatar{width:2rem;height:2rem;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:999px;font-size:.875rem;font-weight:800;color:#fff;}
@@ -91,9 +93,9 @@ label.f-label{font-weight:800;display:block;}
 .slot-empty{display:flex;align-items:center;gap:.5rem;border-radius:1rem;border:2px dashed rgba(255,255,255,.7);padding:.5rem .75rem;font-weight:700;color:rgba(255,255,255,.92);}
 .slot-empty .avatar{width:2rem;height:2rem;display:flex;align-items:center;justify-content:center;border-radius:999px;background:rgba(255,255,255,.3);}
 .stack{display:flex;flex-direction:column;gap:.5rem;}
-.member-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;}
-.member-grid .chip,.member-grid .slot-empty{min-width:0;padding:.45rem .6rem;font-size:.92rem;}
-.member-grid .avatar{width:1.7rem;height:1.7rem;}
+.member-grid{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;}
+.member-grid .chip,.member-grid .slot-empty{min-width:0;padding:.35rem .55rem;font-size:.92rem;}
+.member-grid .avatar{width:1.55rem;height:1.55rem;}
 .ready-summary{margin-top:.6rem;text-align:center;font-weight:800;color:#fff;text-shadow:0 1px 0 rgba(30,58,95,.4);line-height:1.5;overflow-wrap:anywhere;}
 .join-status{margin:.6rem 0 0;text-align:center;font-weight:800;color:#0369a1;}
 .cpu-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;margin-top:.5rem;}
@@ -212,6 +214,63 @@ label.f-label{font-weight:800;display:block;}
 .gauge-marker{position:absolute;left:0;top:50%;width:.75rem;height:5rem;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.3);will-change:transform;background:#1e3a5f;}
 .gauge-rounds{display:flex;gap:.4rem;margin-top:.5rem;}
 .gauge-rounds span{width:3rem;height:2.25rem;display:flex;align-items:center;justify-content:center;border-radius:.75rem;font-weight:800;font-variant-numeric:tabular-nums;color:#1e3a5f;}
+.count-stage{position:relative;width:100%;max-width:24rem;height:min(52dvh,24rem);min-height:13rem;border-radius:2rem;background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.25);overflow:hidden;margin-top:.75rem;}
+.count-dot{position:absolute;border-radius:999px;transform:translate(-50%,-50%);}
+.count-num-big{font-size:4.5rem;font-weight:800;line-height:1.1;color:#fff;text-shadow:0 4px 0 rgba(30,58,95,.4);font-variant-numeric:tabular-nums;}
+.count-slider{width:100%;max-width:24rem;height:2.5rem;accent-color:#2563eb;touch-action:pan-y;}
+.count-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;width:100%;max-width:24rem;margin-top:.25rem;}
+.count-steps button{border-radius:1rem;padding:.8rem 0;font-size:1.125rem;font-weight:800;background:#fff;color:#1e3a5f;box-shadow:0 4px 12px rgba(0,0,0,.18);touch-action:manipulation;min-height:3rem;}
+.count-steps button:active{transform:scale(.95);}
+.calc-question{margin-top:.75rem;width:18rem;max-width:100%;height:9rem;display:flex;align-items:center;justify-content:center;border-radius:2.5rem;background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.25);color:#1e3a5f;}
+.calc-question span{font-size:3.5rem;font-weight:800;font-variant-numeric:tabular-nums;}
+.calc-btns{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;width:100%;max-width:24rem;margin-top:1rem;}
+.calc-btns button{border-radius:1.5rem;padding:1rem 0;font-size:1.75rem;font-weight:800;background:#fff;color:#1e3a5f;box-shadow:0 6px 16px rgba(0,0,0,.2);transition:transform .05s;touch-action:none;min-height:4rem;font-variant-numeric:tabular-nums;}
+.calc-btns button:active{transform:scale(.95);}
+.whack-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;width:100%;max-width:24rem;margin-top:.75rem;}
+.whack-hole{position:relative;aspect-ratio:1;border-radius:999px;background:radial-gradient(ellipse at 50% 65%,#5b3a1e 55%,#8a5a2b 78%,#a9743a);box-shadow:inset 0 8px 16px rgba(0,0,0,.45),0 4px 10px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;font-size:3rem;touch-action:none;overflow:hidden;}
+.whack-hole .mole{display:block;transform:translateY(8%);transition:transform .08s;}
+.whack-hole.hit{background:radial-gradient(ellipse at 50% 65%,#3f6212 55%,#65a30d 85%);}
+.bj-hand{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-top:.75rem;min-height:7rem;align-items:center;}
+.bj-card{width:4.6rem;height:6.6rem;border-radius:.8rem;background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;}
+.bj-card .rank{font-size:1.9rem;line-height:1;}
+.bj-card .suit{font-size:1.7rem;line-height:1.15;}
+.bj-btns{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;width:100%;max-width:24rem;margin-top:1rem;}
+.color-swatch{width:100%;max-width:24rem;height:min(38dvh,16rem);min-height:9rem;border-radius:2rem;box-shadow:0 12px 30px rgba(0,0,0,.25);margin-top:.75rem;border:4px solid rgba(255,255,255,.85);}
+.color-preview{width:100%;max-width:24rem;height:7rem;border-radius:1.5rem;box-shadow:0 8px 20px rgba(0,0,0,.22);margin-top:.5rem;border:4px solid rgba(255,255,255,.85);}
+.color-slider-row{width:100%;max-width:24rem;margin-top:.35rem;}
+.color-slider-row label{display:flex;justify-content:space-between;font-weight:800;color:#fff;text-shadow:0 1px 0 rgba(30,58,95,.4);}
+.color-slider{width:100%;height:2.2rem;touch-action:pan-y;}
+.color-pair{display:inline-flex;gap:2px;vertical-align:middle;margin-right:.45rem;}
+.color-pair span{width:1.35rem;height:1.35rem;border:2px solid rgba(0,0,0,.18);}
+.color-pair span:first-child{border-radius:.35rem 0 0 .35rem;}
+.color-pair span:last-child{border-radius:0 .35rem .35rem 0;}
+.dodge-wrap{flex:1;display:flex;flex-direction:column;padding:.25rem;}
+.dodge-area{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:2rem;background:rgba(255,255,255,.2);margin-top:.25rem;touch-action:none;}
+.dodge-area canvas{position:absolute;inset:0;width:100%;height:100%;}
+.target-stage{position:relative;width:100%;max-width:24rem;height:min(58dvh,28rem);min-height:18rem;border-radius:2rem;background:linear-gradient(#bae6fd,#e0f2fe 70%,#bbf7d0);box-shadow:0 12px 30px rgba(0,0,0,.25);overflow:hidden;margin-top:.5rem;touch-action:none;}
+.target-ring{position:absolute;border-radius:999px;transform:translate(-50%,-50%);pointer-events:none;}
+.target-ball{position:absolute;width:2.2rem;height:2.2rem;border-radius:999px;background:radial-gradient(circle at 35% 30%,#fff,#fda4af 55%,#e11d48);box-shadow:0 4px 10px rgba(0,0,0,.3);transform:translate(-50%,-50%);pointer-events:none;z-index:3;}
+.target-aim{position:absolute;height:4px;border-radius:999px;background:rgba(30,58,95,.55);transform-origin:0 50%;pointer-events:none;z-index:2;}
+.power-track{width:100%;max-width:24rem;height:1.1rem;border-radius:999px;background:rgba(255,255,255,.85);overflow:hidden;margin-top:.5rem;box-shadow:0 2px 8px rgba(0,0,0,.15);}
+.power-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#22c55e,#f59e0b,#ef4444);}
+.kaburi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.55rem;width:100%;max-width:24rem;margin-top:1rem;}
+.kaburi-grid button{aspect-ratio:1;border-radius:1.2rem;background:#fff;color:#1e3a5f;font-size:1.9rem;font-weight:800;box-shadow:0 5px 14px rgba(0,0,0,.2);touch-action:manipulation;transition:transform .05s;}
+.kaburi-grid button:active{transform:scale(.93);}
+.kaburi-grid button.selected{background:#7c3aed;color:#fff;outline:4px solid #facc15;}
+.treasure-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:.3rem;width:100%;max-width:24rem;margin-top:.6rem;}
+.treasure-grid button{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:.6rem;font-size:1.05rem;font-weight:800;color:#fff;background:linear-gradient(145deg,#fde68a,#f59e0b);box-shadow:0 3px 8px rgba(0,0,0,.18);touch-action:manipulation;transition:transform .05s;text-shadow:0 1px 2px rgba(0,0,0,.35);}
+.treasure-grid button:active:not(:disabled){transform:scale(.9);}
+.treasure-grid button.dug{cursor:default;}
+.treasure-grid button.found{background:radial-gradient(circle at 35% 30%,#fef9c3,#facc15 60%,#eab308);font-size:1.35rem;outline:3px solid #fff;}
+.treasure-grid button.revealed{background:rgba(255,255,255,.35);outline:3px dashed #facc15;font-size:1.2rem;}
+.treasure-legend{display:flex;align-items:center;gap:.5rem;width:100%;max-width:24rem;margin-top:.6rem;font-weight:800;color:#fff;text-shadow:0 1px 0 rgba(30,58,95,.4);font-size:.85rem;}
+.treasure-legend .bar{flex:1;height:.8rem;border-radius:999px;background:linear-gradient(90deg,hsl(0,85%,55%),hsl(55,90%,50%),hsl(130,70%,45%),hsl(220,85%,55%));box-shadow:0 2px 6px rgba(0,0,0,.2);}
+.treasure-result-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;width:9.5rem;margin:.4rem auto 0;}
+.treasure-result-grid span{aspect-ratio:1;border-radius:.3rem;background:rgba(245,158,11,.35);display:flex;align-items:center;justify-content:center;font-size:.95rem;}
+.treasure-result-grid span.treasure-cell{background:#facc15;outline:2px solid #fff;}
+.balance-wrap{flex:1;display:flex;flex-direction:column;padding:.25rem;}
+.balance-area{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:2rem;background:linear-gradient(#7dd3fc,#e0f2fe 62%,#fef3c7);box-shadow:0 12px 30px rgba(0,0,0,.22);margin-top:.25rem;touch-action:none;}
+.balance-area canvas{position:absolute;inset:0;width:100%;height:100%;}
 .rank-row{display:flex;align-items:center;gap:.75rem;border-radius:1.5rem;background:rgba(255,255,255,.96);padding:.75rem;box-shadow:0 4px 14px rgba(0,0,0,.14);color:#1e3a5f;}
 .rank-badge{width:3rem;height:3rem;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:999px;font-size:1.25rem;font-weight:800;color:#fff;}
 .rank-bar{width:.65rem;height:2.5rem;flex-shrink:0;border-radius:999px;}
@@ -291,7 +350,47 @@ var GAMES=[
  {id:"gauge",title:"ゲージぴったり止め",emoji:"🎯",color:"#0891b2",duration:50000,scoreMax:500,rules:[
    "高速で往復するマーカーを、目標ゾーンの中心で止めよう!",
    "全5ラウンド。進むほど速くなり、ゾーンも狭くなります(各8秒)",
-   "1ラウンド最大100点、合計500点満点で順位付け"]}
+   "1ラウンド最大100点、合計500点満点で順位付け"]},
+ {id:"count",title:"個数あて",emoji:"👀",color:"#2563eb",duration:66000,scoreMax:10000,rules:[
+   "全5ラウンド。点(丸)が1.2秒だけ表示されて消えるので、個数を当てよう!",
+   "点はラウンドごとに増えます(最初は10〜20個、最後は60〜90個)。配置は全員同じ",
+   "スライダーと±ボタンで数字を選んで決定。回答は各ラウンド10秒、時間切れは選択中の数字で確定。誤差の合計が小さいほど上位"]},
+ {id:"calc",title:"早押し計算",emoji:"🧮",color:"#d97706",duration:20000,scoreMax:100000,rules:[
+   "計算問題が4択で出ます。正しい答えをタップ! 正解したらすぐ次の問題へ",
+   "間違えると赤く光って0.7秒ロックしてから次へ。問題は進むほど少し難しくなります",
+   "制限時間20秒。正解数が多いほど上位、同数ならミスが少ない順。問題の並びは全員同じ"]},
+ {id:"whack",title:"もぐらたたき",emoji:"🔨",color:"#92400e",duration:25000,scoreMax:1000,rules:[
+   "3×3の穴から出てくるモグラをタップして叩こう! 通常+1点、金モグラ+3点",
+   "爆弾モグラ💣を叩くと-2点で少し硬直します。出てくるパターンは全員同じ",
+   "制限時間25秒。進むほど速く・多く出てきます。スコア順"]},
+ {id:"blackjack",title:"ブラックジャック",emoji:"🃏",color:"#166534",duration:30000,scoreMax:1000,rules:[
+   "カードを引くか止めるか選んで、合計を21に近づけよう! Aは1か11の有利な方、絵札は10",
+   "最初に2枚配られます。21を超えたらバースト。制限時間30秒、時間切れはその時点で止めた扱い",
+   "バーストしていない人を21に近い順、バーストした人はその下で超過が小さい順"]},
+ {id:"color",title:"色再現",emoji:"🖌️",color:"#db2777",duration:78000,scoreMax:10000,rules:[
+   "全3ラウンド。お手本の色が3秒表示されて消えるので、同じ色を作って決定!",
+   "スライダーは色相・鮮やかさ・明るさの3本。回答は各ラウンド20秒、時間切れはその時点の色で確定",
+   "お手本の色は全員同じ。色の誤差の合計が小さいほど上位"]},
+ {id:"dodge",title:"よけまくれ",emoji:"💨",color:"#0f766e",duration:30000,scoreMax:30000,rules:[
+   "キャラを左右に動かして、落ちてくる障害物を避けよう! ドラッグ/矢印キー(速さには上限があります)",
+   "当たったら終了。最大30秒、進むほど落下速度と密度が上がります。パターンは全員同じ",
+   "生存時間が長いほど上位。30秒耐えたらクリア!"]},
+ {id:"target",title:"ねらいうちフリック",emoji:"🏹",color:"#be123c",duration:75000,scoreMax:500,rules:[
+   "ボールをフリック(ドラッグして離す)して的に当てよう! 全5投、的の位置は投ごとに変わります(全員同じ条件)",
+   "フリックの方向と勢いで飛び先が決まります。中心100点、リングごとに減点、外れは0点",
+   "合計500点満点で順位付け。引っ張る強さは下のゲージで確認できます"]},
+ {id:"kaburi",title:"かぶり回避",emoji:"🫣",color:"#6d28d9",duration:15000,scoreMax:100,rules:[
+   "全員が1〜10の数字を秘密に1つ選びます。制限時間15秒、時間切れはランダム決定",
+   "誰ともかぶらなかった人の中で、数字が小さい順に上位! 小さい数字ほど強いけど、かぶりやすい",
+   "かぶった人は全員最下位。全員選び終わったら一斉公開です"]},
+ {id:"treasure",title:"宝探し",emoji:"💎",color:"#ca8a04",duration:60000,scoreMax:10000,rules:[
+   "8×8のマス目のどこかに宝💎が1つ隠れています。宝の場所は全員同じ!",
+   "マスをタップして掘ると、宝までの距離(タテ+ヨコのマス数)が数字と色で出ます。近いほど赤く、遠いほど青く",
+   "掘れるのは最大12回、制限時間60秒。少ない手数で見つけるほど上位。見つけられない人は最接近距離が小さい順"]},
+ {id:"balance",title:"バランス維持",emoji:"🏄",color:"#0284c7",duration:30000,scoreMax:30000,rules:[
+   "傾く板の上のボールを落とさないように! 指を置いた位置で板が傾きます(中央で水平、左右にずらすほど傾く。PCはマウス・矢印キーでもOK)",
+   "風の揺れがだんだん強くなります。揺れのパターンは全員同じ条件です",
+   "ボールが板の端から落ちたら終了。最大30秒、生存時間が長いほど上位。30秒耐えたらクリア!"]}
 ];
 var GAME_IDS=GAMES.map(function(g){return g.id;});
 var GAME_BY_ID={}; GAMES.forEach(function(g){GAME_BY_ID[g.id]=g;});
@@ -307,7 +406,17 @@ var RANKING_TEXT={
  stroop:"正解数が多い順。同数ならミスが少ない順です。",
  memory:"完璧に再現できた桁数が多い順。同じ桁数なら、失敗したラウンドで当てた文字数が多い順です。",
  catch:"スコアが高い順（果物+1点・星+3点・爆弾-2点）。",
- gauge:"5ラウンドの合計点が高い順（500点満点）。"
+ gauge:"5ラウンドの合計点が高い順（500点満点）。",
+ count:"全5ラウンドの誤差（|回答−正解|）の合計が小さい順。同点は同順位です。",
+ calc:"正解数が多い順。同数ならミスが少ない順です。",
+ whack:"スコアが高い順（通常+1点・金+3点・爆弾-2点）。",
+ blackjack:"バーストしていない人を21に近い順（21ぴったりが最上位）。バーストした人はその下で、21からの超過が小さい順。同点は同順位です。",
+ color:"全3ラウンドの色の誤差の合計が小さい順。同点は同順位です。",
+ dodge:"生存時間が長い順。30秒耐えたらクリアで最上位、同タイムは同順位です。",
+ target:"5投の合計点が高い順（500点満点。中心100点、外れ0点）。",
+ kaburi:"誰ともかぶらなかった人の中で数字が小さい順。かぶった人は全員最下位（参加人数と同じ順位）で同順位です。",
+ treasure:"宝を発見した人を手数が少ない順。見つけられなかった人はその下で、最接近距離が小さい順です。同点は同順位です。",
+ balance:"生存時間が長い順。30秒耐えたらクリアで最上位、同タイムは同順位です。"
 };
 var PLAYER_COLORS=[
  {main:"#ef4444",soft:"#fee2e2",dark:"#b91c1c"},
@@ -317,12 +426,14 @@ var PLAYER_COLORS=[
  {main:"#8b5cf6",soft:"#ede9fe",dark:"#6d28d9"},
  {main:"#06b6d4",soft:"#cffafe",dark:"#0e7490"},
  {main:"#ec4899",soft:"#fce7f3",dark:"#be185d"},
- {main:"#14b8a6",soft:"#ccfbf1",dark:"#0f766e"}
+ {main:"#14b8a6",soft:"#ccfbf1",dark:"#0f766e"},
+ {main:"#f97316",soft:"#ffedd5",dark:"#c2410c"},
+ {main:"#d946ef",soft:"#fae8ff",dark:"#a21caf"}
 ];
 function seatColor(seat){var n=PLAYER_COLORS.length;return PLAYER_COLORS[((seat%n)+n)%n];}
 var CPU_LEVEL_LABEL={weak:"よわい",normal:"ふつう",strong:"つよい"};
-var CPU_NAMES=["ピョン","モグ","バク","ポコ","チロ","ノコ","ペケ","ムギ"];
-var MAX_PLAYERS=8;
+var CPU_NAMES=["ピョン","モグ","バク","ポコ","チロ","ノコ","ペケ","ムギ","サク","トト"];
+var MAX_PLAYERS=10;
 var CODE_WORDS=["ぱんだ","すいか","らーめん","ぺんぎん","どらやき","かめれおん","ふらみんご","たいやき","ももんが","かるぴす","はむすたー","くりーむ"];
 
 var MIN_GAME_COUNT=1, MAX_GAME_COUNT=10;
@@ -499,6 +610,309 @@ function generateZones(){
   return out;
 }
 function gaugeDetail(total,rounds){return total+"点（"+rounds.join("・")+"）";}
+function randInt(lo,hi){return lo+Math.floor(Math.random()*(hi-lo+1));}
+var COUNT_RANGES=[[10,20],[22,34],[36,50],[52,68],[70,90]];
+var COUNT_DOT_COLORS=["#ef4444","#3b82f6","#22c55e","#f59e0b","#8b5cf6","#ec4899","#06b6d4"];
+/* 個数あて: 個数と配置はホストが生成して全員に同期する */
+function generateCountRounds(){
+  return COUNT_RANGES.map(function(range){
+    var count=randInt(range[0],range[1]),dots=[];
+    var minDist=count>60?0.052:0.06,guard=0;
+    while(dots.length<count&&guard<count*400){
+      guard++;
+      var x=0.05+Math.random()*0.90,y=0.05+Math.random()*0.90,ok=true;
+      for(var i=0;i<dots.length;i++){
+        var dx=dots[i].x-x,dy=dots[i].y-y;
+        if(dx*dx+dy*dy<minDist*minDist){ok=false;break;}
+      }
+      if(ok)dots.push({x:Math.round(x*1000)/1000,y:Math.round(y*1000)/1000,
+        r:Math.round((0.016+Math.random()*0.01)*1000)/1000,
+        c:Math.floor(Math.random()*COUNT_DOT_COLORS.length)});
+    }
+    while(dots.length<count){
+      dots.push({x:Math.round((0.05+Math.random()*0.90)*1000)/1000,
+        y:Math.round((0.05+Math.random()*0.90)*1000)/1000,
+        r:0.02,c:Math.floor(Math.random()*COUNT_DOT_COLORS.length)});
+    }
+    return{count:count,dots:dots};
+  });
+}
+function countResult(answers,rounds){
+  var counts=rounds.map(function(r){return r.count;});
+  var totalError=0;
+  for(var i=0;i<counts.length;i++)totalError+=Math.abs((answers[i]||0)-counts[i]);
+  return{score:10000-totalError*10,totalError:totalError,
+    detail:"合計誤差"+totalError+"個（正解 "+counts.join("/")+"・回答 "+answers.join("/")+"）"};
+}
+/* 早押し計算: 問題の並びはホストが生成して全員同じ順序にする。
+   進むほど少し難しくなる(1桁の± → ×÷と20までの± → 2桁の計算) */
+function makeCalcQuestion(i){
+  var a,b,op,r=Math.random();
+  if(i<6){
+    if(r<0.5){a=randInt(2,9);b=randInt(2,9);op="+";}
+    else{a=randInt(3,9);b=randInt(1,a-1);op="−";}
+  }else if(i<12){
+    if(r<0.3){a=randInt(2,9);b=randInt(2,9);op="×";}
+    else if(r<0.55){b=randInt(2,9);a=b*randInt(2,9);op="÷";}
+    else if(r<0.8){a=randInt(6,19);b=randInt(3,9);op="+";}
+    else{a=randInt(11,20);b=randInt(2,9);op="−";}
+  }else if(i<20){
+    if(r<0.3){a=randInt(15,49);b=randInt(6,29);op="+";}
+    else if(r<0.55){a=randInt(25,69);b=randInt(6,Math.min(39,a-2));op="−";}
+    else if(r<0.8){a=randInt(11,19);b=randInt(3,6);op="×";}
+    else{b=randInt(3,9);a=b*randInt(6,15);op="÷";}
+  }else{
+    if(r<0.3){a=randInt(28,89);b=randInt(17,68);op="+";}
+    else if(r<0.55){a=randInt(45,99);b=randInt(18,Math.min(78,a-2));op="−";}
+    else if(r<0.8){a=randInt(12,29);b=randInt(3,9);op="×";}
+    else{b=randInt(4,9);a=b*randInt(12,25);op="÷";}
+  }
+  var answer=op==="+"?a+b:op==="−"?a-b:op==="×"?a*b:a/b;
+  var offsets=[1,-1,2,-2,10,-10,3,-3,5,-5,20,-20];
+  for(var j=offsets.length-1;j>0;j--){
+    var k=Math.floor(Math.random()*(j+1)),tmp=offsets[j];offsets[j]=offsets[k];offsets[k]=tmp;
+  }
+  var choices=[answer];
+  for(var m=0;m<offsets.length&&choices.length<4;m++){
+    var cand=answer+offsets[m];
+    if(cand>=0&&choices.indexOf(cand)<0)choices.push(cand);
+  }
+  var extra=1;
+  while(choices.length<4){
+    if(choices.indexOf(answer+extra)<0)choices.push(answer+extra);
+    extra++;
+  }
+  for(var n=choices.length-1;n>0;n--){
+    var k2=Math.floor(Math.random()*(n+1)),tmp2=choices[n];choices[n]=choices[k2];choices[k2]=tmp2;
+  }
+  return{text:a+" "+op+" "+b,answer:answer,choices:choices};
+}
+function generateCalcQuestions(){
+  var out=[];
+  for(var i=0;i<80;i++){
+    var q=makeCalcQuestion(i),guard=0;
+    while(out.length&&q.text===out[out.length-1].text&&guard<10){q=makeCalcQuestion(i);guard++;}
+    out.push(q);
+  }
+  return out;
+}
+function calcScore(correct,misses){return correct*1000-misses*10;}
+function calcDetail(correct,misses){return correct+"問正解（ミス"+misses+"回）";}
+
+/* もぐらたたき: 出現パターンはホストが生成して全員に同期する */
+function generateWhackSpawns(){
+  var spawns=[],holeFree=[0,0,0,0,0,0,0,0,0],t=600;
+  while(t<24200){
+    var frac=t/25000;
+    var visibleMs=Math.round(1150-frac*500);
+    var free=[];
+    for(var h=0;h<9;h++)if(holeFree[h]<=t)free.push(h);
+    if(free.length){
+      var hole=free[Math.floor(Math.random()*free.length)];
+      var r=Math.random();
+      var kind=r<0.08?"gold":r<0.23?"bomb":"mole";
+      spawns.push({atMs:Math.round(t),hole:hole,kind:kind,visibleMs:visibleMs});
+      holeFree[hole]=t+visibleMs+150;
+    }
+    var interval=880-frac*430;
+    t+=interval*(0.7+Math.random()*0.6);
+  }
+  return spawns;
+}
+function whackMaxScore(spawns){
+  return spawns.reduce(function(sum,sp){
+    return sum+(sp.kind==="gold"?3:sp.kind==="mole"?1:0);
+  },0);
+}
+function whackDetail(score){return score+"点";}
+
+/* ブラックジャック: 山札は各自シャッフル。カードは "AS" "10H" 形式 */
+var BJ_SUITS=["S","H","D","C"];
+var BJ_SUIT_SYMBOL={S:"♠",H:"♥",D:"♦",C:"♣"};
+var BJ_RANKS=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+function shuffledDeck(){
+  var deck=[];
+  BJ_SUITS.forEach(function(suit){
+    BJ_RANKS.forEach(function(rank){deck.push(rank+suit);});
+  });
+  for(var i=deck.length-1;i>0;i--){
+    var j=Math.floor(Math.random()*(i+1)),tmp=deck[i];deck[i]=deck[j];deck[j]=tmp;
+  }
+  return deck;
+}
+function isCardCode(v){
+  return typeof v==="string"&&/^(A|10|[2-9]|J|Q|K)[SHDC]$/.test(v);
+}
+function handTotal(cards){
+  var total=0,aces=0;
+  cards.forEach(function(code){
+    var rank=code.slice(0,-1);
+    if(rank==="A"){total+=11;aces++;}
+    else if(rank==="J"||rank==="Q"||rank==="K")total+=10;
+    else total+=Number(rank);
+  });
+  var soft=aces>0;
+  while(total>21&&aces>0){total-=10;aces--;}
+  if(aces===0)soft=false;
+  return{total:total,soft:soft};
+}
+function handDetail(cards){
+  var t=handTotal(cards).total;
+  var label=cards.map(function(code){
+    return BJ_SUIT_SYMBOL[code.slice(-1)]+code.slice(0,-1);
+  }).join(" ");
+  return label+" 合計"+t+(t>21?" バースト!":t===21?" ブラックジャック!":"");
+}
+function blackjackScore(total){
+  return total<=21?1000-(21-total)*10:500-(total-21)*10;
+}
+
+/* 色再現: お手本の色はホストが生成して全員同じ */
+function generateColorTargets(){
+  var out=[];
+  for(var i=0;i<3;i++){
+    out.push({h:Math.floor(Math.random()*360),
+      s:randInt(45,90),l:randInt(35,65)});
+  }
+  return out;
+}
+function colorError(answer,target){
+  var dh=Math.abs(answer.h-target.h)%360;
+  if(dh>180)dh=360-dh;
+  var dist=Math.sqrt(Math.pow(dh/180,2)+
+    Math.pow((answer.s-target.s)/100,2)+
+    Math.pow((answer.l-target.l)/100,2));
+  return Math.round(dist*100);
+}
+function colorResult(answers,targets){
+  var totalError=0,errors=[];
+  for(var i=0;i<targets.length;i++){
+    var e=colorError(answers[i]||{h:0,s:0,l:0},targets[i]);
+    errors.push(e);totalError+=e;
+  }
+  return{score:10000-totalError*10,totalError:totalError,errors:errors,
+    detail:"合計誤差"+totalError+"（ラウンド別 "+errors.join("/")+"）"};
+}
+function hslCss(c){
+  c=c||{};
+  var h=((Math.round(Number(c.h))%360)+360)%360;
+  if(!isFinite(h))h=0;
+  var sat=clamp(Math.round(Number(c.s))||0,0,100);
+  var lig=clamp(Math.round(Number(c.l))||0,0,100);
+  return "hsl("+h+","+sat+"%,"+lig+"%)";
+}
+function safeFrac(v){v=Number(v);return isFinite(v)?clamp(v,-0.2,1.2):0;}
+function safeInt(v,lo,hi){v=Math.round(Number(v));return isFinite(v)?clamp(v,lo,hi):lo;}
+
+/* よけまくれ: 障害物パターンはホストが生成して全員同じ */
+function generateDodgeObstacles(){
+  var out=[],t=700;
+  while(t<29500){
+    var frac=t/30000;
+    out.push({atMs:Math.round(t),
+      x:Math.round((0.05+Math.random()*0.90)*1000)/1000,
+      fallMs:Math.round(2400-frac*1100),
+      variant:Math.floor(Math.random()*3)});
+    var interval=720-frac*340;
+    t+=interval*(0.7+Math.random()*0.6);
+  }
+  return out;
+}
+function dodgeDetail(survivalMs){
+  return survivalMs>=30000?"30秒クリア!":
+    (survivalMs/1000).toFixed(1)+"秒生存";
+}
+
+/* ねらいうちフリック: 的の位置はホストが生成して全員同じ */
+function generateTargetPositions(){
+  var out=[];
+  for(var i=0;i<5;i++){
+    out.push({x:Math.round((0.25+Math.random()*0.5)*1000)/1000,
+      y:Math.round((0.20+Math.random()*0.38)*1000)/1000});
+  }
+  return out;
+}
+function targetDetail(total,rounds){
+  return total+"点（"+rounds.join("・")+"）";
+}
+
+/* かぶり回避: CPUの数字選び(強さで分布が変わる) */
+function kaburiWeights(level,playerCount){
+  if(level==="weak")return[30,25,10,8,7,6,5,4,3,2];
+  if(level==="strong"){
+    /* 人数が多いほど小さい数字はかぶりやすいので少し上へ散らす */
+    var shift=clamp((playerCount||4)-4,0,6);
+    return[8,14,18,18,15,11,7,4,3,2].map(function(w,i){
+      return Math.max(1,w+(i-3)*shift*0.25);
+    });
+  }
+  return[18,20,18,14,10,8,5,3,2,2];
+}
+function kaburiCpuPick(level,playerCount){
+  var weights=kaburiWeights(level,playerCount);
+  var sum=weights.reduce(function(a,b){return a+b;},0);
+  var r=Math.random()*sum;
+  for(var i=0;i<10;i++){r-=weights[i];if(r<=0)return i+1;}
+  return 10;
+}
+
+/* 宝探し: 宝の位置はホストが生成して全員同じ */
+function generateTreasurePos(){
+  return{x:Math.floor(Math.random()*8),y:Math.floor(Math.random()*8)};
+}
+function isTreasurePos(v){
+  return !!v&&Number.isInteger(v.x)&&Number.isInteger(v.y)&&
+    v.x>=0&&v.x<8&&v.y>=0&&v.y<8;
+}
+function treasurePosLabel(pos){
+  return isTreasurePos(pos)?"左から"+(pos.x+1)+"・上から"+(pos.y+1):"";
+}
+/* 掘ったマス(0〜63の並び)から手数・最接近距離・スコアを決める */
+function treasureResult(cells,pos){
+  var list=[],seen={};
+  (Array.isArray(cells)?cells:[]).forEach(function(c){
+    c=Math.round(Number(c));
+    if(isFinite(c)&&c>=0&&c<64&&!seen[c]&&list.length<12){
+      seen[c]=true;list.push(c);
+    }
+  });
+  var bestDist=14,foundAt=0;
+  if(isTreasurePos(pos)){
+    for(var i=0;i<list.length;i++){
+      var d=Math.abs((list[i]%8)-pos.x)+Math.abs(Math.floor(list[i]/8)-pos.y);
+      if(d<bestDist)bestDist=d;
+      if(d===0){foundAt=i+1;break;}
+    }
+  }
+  var posText=treasurePosLabel(pos);
+  if(foundAt>0){
+    return{found:true,moves:foundAt,bestDist:0,
+      score:10000-foundAt*100,
+      detail:foundAt+"手で発見!（宝: "+posText+"）"};
+  }
+  return{found:false,moves:list.length,bestDist:bestDist,
+    score:5000-bestDist*100,
+    detail:"見つからず…最接近"+bestDist+"（宝: "+posText+"）"};
+}
+
+/* バランス維持: 風の揺れパターンはホストが生成して全員同じ条件。
+   0.5秒ごとの風の向き・強さ(-1〜1)を61点分持つ */
+function generateBalanceWind(){
+  var wind=[],v=0;
+  for(var i=0;i<61;i++){
+    v=clamp(v*0.82+normalRandom(0,0.42),-1,1);
+    wind.push(Math.round(v*1000)/1000);
+  }
+  return wind;
+}
+function isBalanceWind(v){
+  return Array.isArray(v)&&v.length>=61&&
+    v.every(function(n){return typeof n==="number"&&isFinite(n);});
+}
+function balanceDetail(survivalMs){
+  return survivalMs>=30000?"30秒クリア!":
+    (survivalMs/1000).toFixed(1)+"秒生存";
+}
 
 /* ================= CPU =================
    ゲームごとに人間の現実的な成績を基準に分布させる。
@@ -519,8 +933,8 @@ function formFactor(){
   }
   return f;
 }
-function cpuPlan(gameId,level,drops){
-  drops=drops||[];
+function cpuPlan(gameId,level,data){
+  var drops=data||[];
   var form=formFactor();
   if(gameId==="mash"){
     var range=level==="weak"?[30,45]:level==="strong"?[65,85]:[45,65];
@@ -607,6 +1021,133 @@ function cpuPlan(gameId,level,drops){
     var catches=Math.min(catchableCount(drops),Math.max(cscore>0?1:0,Math.round(cscore*0.8)));
     return{score:cscore,detail:catchDetail(cscore,catches),finishOffset:gameDuration("catch")};
   }
+  if(gameId==="count"){
+    /* 誤差率の目安 よわい±25% / ふつう±15% / つよい±8%(平均絶対誤差がその程度) */
+    var rounds=(data&&data.length===5)?data:generateCountRounds();
+    var sd=(level==="weak"?0.32:level==="strong"?0.105:0.19)/Math.sqrt(form);
+    sd=clamp(sd,0.04,0.45);
+    var answers=rounds.map(function(rd){
+      var rel=clamp(normalRandom(0,sd),-0.6,0.6);
+      return clamp(Math.round(rd.count*(1+rel)),1,100);
+    });
+    var cres=countResult(answers,rounds);
+    return{score:cres.score,detail:cres.detail,
+      finishOffset:Math.round(26000+Math.random()*18000)};
+  }
+  if(gameId==="calc"){
+    /* 20秒の正解数目安 よわい7〜11問 / ふつう11〜15問 / つよい15〜20問 */
+    var crange2=level==="weak"?[7,11]:level==="strong"?[15,20]:[11,15];
+    var ccap=level==="weak"?14:level==="strong"?24:19;
+    var ccorrect=Math.round(clamp(bell(crange2[0],crange2[1])*form,3,ccap));
+    var cmrange=level==="weak"?[2,5]:level==="strong"?[0,2]:[1,3];
+    var cmisses=Math.round(clamp(bell(cmrange[0],cmrange[1])/form,0,8));
+    return{score:calcScore(ccorrect,cmisses),detail:calcDetail(ccorrect,cmisses),
+      finishOffset:gameDuration("calc")};
+  }
+  if(gameId==="whack"){
+    var spawns=(data&&data.length)?data:generateWhackSpawns();
+    var wmax=whackMaxScore(spawns);
+    var wrange=level==="weak"?[0.30,0.50]:level==="strong"?[0.70,0.88]:[0.50,0.70];
+    var wratio=clamp(bell(wrange[0],wrange[1])*(1+(form-1)*0.5),0.05,0.95);
+    var wscore=Math.min(wmax,Math.max(0,Math.round(wmax*wratio)));
+    return{score:wscore,detail:whackDetail(wscore),finishOffset:gameDuration("whack")};
+  }
+  if(gameId==="blackjack"){
+    /* よわい15以上で止める / ふつう17以上 / つよいは17〜19を使い分け。たまに判断ミス */
+    var deck=shuffledDeck(),hand=[deck.pop(),deck.pop()];
+    var threshold=level==="weak"?15:17;
+    var mistakeP=level==="weak"?0.15:level==="strong"?0.03:0.07;
+    while(true){
+      var ht=handTotal(hand);
+      if(ht.total>=21)break;
+      /* つよいはソフト17・18では引き、ハード17でもたまに攻める(17〜19の使い分け) */
+      var shouldHit=ht.total<threshold
+        ||(level==="strong"&&ht.soft&&ht.total<=18)
+        ||(level==="strong"&&ht.total===17&&Math.random()<0.3);
+      if(Math.random()<mistakeP)shouldHit=!shouldHit;
+      if(!shouldHit)break;
+      hand.push(deck.pop());
+      if(hand.length>=11)break;
+    }
+    var btotal=handTotal(hand).total;
+    return{score:blackjackScore(btotal),detail:handDetail(hand),
+      finishOffset:Math.round(4000+Math.random()*10000)};
+  }
+  if(gameId==="color"){
+    var targets=(data&&data.length===3)?data:generateColorTargets();
+    var hSd=(level==="weak"?35:level==="strong"?10:20)/Math.sqrt(form);
+    var sSd=(level==="weak"?18:level==="strong"?6:11)/Math.sqrt(form);
+    var lSd=(level==="weak"?14:level==="strong"?5:9)/Math.sqrt(form);
+    var canswers=targets.map(function(tg){
+      return{h:Math.round(((tg.h+normalRandom(0,hSd))%360+360)%360),
+        s:Math.round(clamp(tg.s+normalRandom(0,sSd),0,100)),
+        l:Math.round(clamp(tg.l+normalRandom(0,lSd),0,100))};
+    });
+    var colres=colorResult(canswers,targets);
+    return{score:colres.score,detail:colres.detail,answers:canswers,
+      finishOffset:Math.round(30000+Math.random()*25000)};
+  }
+  if(gameId==="dodge"){
+    var drange=level==="weak"?[10,18]:level==="strong"?[22,30]:[16,25];
+    var survival=clamp(bell(drange[0],drange[1])*Math.pow(form,0.7),3,30);
+    var survivalMs=Math.round(survival*1000);
+    if(survivalMs>29500)survivalMs=30000;
+    return{score:survivalMs,detail:dodgeDetail(survivalMs),finishOffset:survivalMs};
+  }
+  if(gameId==="target"){
+    var trange2=level==="weak"?[150,280]:level==="strong"?[350,470]:[250,380];
+    var traw=bell(trange2[0],trange2[1])*Math.pow(form,0.7);
+    var ttotal=Math.round(clamp(traw>470?470+(traw-470)*0.3:traw,20,495)/20)*20;
+    var tweights=[],twsum=0;
+    for(var twi=0;twi<5;twi++){
+      var tw=Math.max(0.2,1+normalRandom(0,0.45));tweights.push(tw);twsum+=tw;
+    }
+    var trounds=tweights.map(function(w){
+      return clamp(Math.round(ttotal*w/twsum/20)*20,0,100);
+    });
+    var tdiff=ttotal-trounds.reduce(function(a,b){return a+b;},0);
+    for(var tgi=0;tdiff!==0&&tgi<100;tgi++){
+      var tidx=Math.floor(Math.random()*5),tstep=tdiff>0?20:-20;
+      if(trounds[tidx]+tstep>=0&&trounds[tidx]+tstep<=100){
+        trounds[tidx]+=tstep;tdiff-=tstep;
+      }
+    }
+    var tsum=trounds.reduce(function(a,b){return a+b;},0);
+    return{score:tsum,detail:targetDetail(tsum,trounds),
+      finishOffset:Math.round(20000+Math.random()*20000)};
+  }
+  if(gameId==="kaburi"){
+    var pick=kaburiCpuPick(level,typeof data==="number"?data:4);
+    return{score:0,detail:"",pick:pick,
+      finishOffset:Math.round(2000+Math.random()*8000)};
+  }
+  if(gameId==="treasure"){
+    /* 手数の目安 よわい8〜12手 / ふつう6〜9手 / つよい4〜7手。たまに見つけられない */
+    var pos=isTreasurePos(data)?data:generateTreasurePos();
+    var notFoundP=level==="weak"?0.18:level==="strong"?0.04:0.10;
+    if(Math.random()<notFoundP/Math.sqrt(form)){
+      var brange=level==="weak"?[2,4]:level==="strong"?[1,2]:[1,3];
+      var bestDist=Math.round(clamp(bell(brange[0],brange[1])/form,1,6));
+      return{score:5000-bestDist*100,
+        detail:"見つからず…最接近"+bestDist+"（宝: "+treasurePosLabel(pos)+"）",
+        finishOffset:Math.round(32000+Math.random()*20000)};
+    }
+    var mrange2=level==="weak"?[8,12]:level==="strong"?[4,7]:[6,9];
+    var moves=Math.round(clamp(bell(mrange2[0],mrange2[1])/
+      (1+(form-1)*0.5),mrange2[0],mrange2[1]));
+    return{score:10000-moves*100,
+      detail:moves+"手で発見!（宝: "+treasurePosLabel(pos)+"）",
+      finishOffset:Math.round(moves*(2400+Math.random()*1800))};
+  }
+  if(gameId==="balance"){
+    /* 生存時間の目安 よわい10〜17秒 / ふつう16〜24秒 / つよい22〜30秒 */
+    var brange2=level==="weak"?[10,17]:level==="strong"?[22,30]:[16,24];
+    var bsurvival=clamp(bell(brange2[0],brange2[1])*Math.pow(form,0.7),3,30);
+    var bsurvivalMs=Math.round(bsurvival*1000);
+    if(bsurvivalMs>29500)bsurvivalMs=30000;
+    return{score:bsurvivalMs,detail:balanceDetail(bsurvivalMs),
+      finishOffset:bsurvivalMs};
+  }
   if(gameId==="gauge"){
     var grange=level==="weak"?[170,300]:level==="strong"?[380,470]:[280,390];
     var rawTotal=bell(grange[0],grange[1])*Math.pow(form,0.7);
@@ -640,13 +1181,16 @@ function newPlayer(id,name,seat,now){
   return{id:id,name:name,isCpu:false,cpuLevel:"",seat:seat,ready:false,left:false,
     lastSeen:now,joinedAt:now,progress:0,progressLabel:"",submitted:false,
     score:null,scoreDetail:"",dice:null,rollsUsed:0,decidedAt:0,
+    pick:0,cpuPick:0,colorAnswers:null,cpuAnswers:null,
     cpuScore:null,cpuDetail:"",cpuFinishOffset:0};
 }
 function createRoom(code,hostId,hostName,now){
   return{
     code:code,phase:"lobby",gameIndex:0,gameCount:4,
     slots:[null,null,null,null],maxRepeat:0,
-    cueAt:0,cueDir:"",board:[],questions:[],sequence:[],drops:[],zones:[],
+    cueAt:0,cueDir:"",board:[],questions:[],sequence:[],drops:[],zones:[],countRounds:[],calcQuestions:[],
+    whackSpawns:[],colorTargets:[],dodgeObstacles:[],targetPositions:[],
+    treasurePos:null,balanceWind:[],
     playlist:[],hostId:hostId,phaseEndsAt:0,gameStartsAt:0,results:[],
     matchNo:0,createdAt:now,epoch:1,
     players:[newPlayer(hostId,hostName,0,now)]
@@ -685,22 +1229,81 @@ function resetForGame(room,gameId){
   /* キャッチは出現パターンを先に決め、その満点に対する割合でCPUを生成 */
   var drops=gameId==="catch"?generateDrops():[];
   if(gameId==="catch")room.drops=drops;
+  /* 個数あても個数・配置を先に決め、それに対する誤差でCPUを生成 */
+  var countRounds=gameId==="count"?generateCountRounds():[];
+  if(gameId==="count")room.countRounds=countRounds;
+  var whackSpawns=gameId==="whack"?generateWhackSpawns():[];
+  if(gameId==="whack")room.whackSpawns=whackSpawns;
+  var colorTargets=gameId==="color"?generateColorTargets():[];
+  if(gameId==="color")room.colorTargets=colorTargets;
+  if(gameId==="dodge")room.dodgeObstacles=generateDodgeObstacles();
+  if(gameId==="target")room.targetPositions=generateTargetPositions();
+  if(gameId==="treasure")room.treasurePos=generateTreasurePos();
+  if(gameId==="balance")room.balanceWind=generateBalanceWind();
+  var planData=gameId==="count"?countRounds
+    :gameId==="whack"?whackSpawns
+    :gameId==="color"?colorTargets
+    :gameId==="treasure"?room.treasurePos
+    :gameId==="kaburi"?room.players.length:drops;
   room.players.forEach(function(p){
-    var plan=p.isCpu?cpuPlan(gameId,p.cpuLevel,drops):null;
+    var plan=p.isCpu?cpuPlan(gameId,p.cpuLevel,planData):null;
     p.ready=p.isCpu||!!p.left;
     p.submitted=!!p.left;
     p.score=p.left?0:null;
     p.scoreDetail=p.left?"離脱":"";
-    p.progress=0;p.progressLabel="";
+    p.progress=0;
+    p.progressLabel=gameId==="kaburi"?"選択中…"
+      :gameId==="blackjack"?"考え中…"
+      :gameId==="count"?"0/5回答"
+      :gameId==="treasure"?"0/12手"
+      :gameId==="balance"?"0.0秒"
+      :gameId==="color"?"0/3回答":"";
     p.dice=null;p.rollsUsed=0;p.decidedAt=0;
+    p.pick=0;p.colorAnswers=null;
+    p.cpuPick=plan?(plan.pick||0):0;
+    p.cpuAnswers=plan?(plan.answers||null):null;
     p.cpuScore=plan?plan.score:null;
     p.cpuDetail=plan?plan.detail:"";
     p.cpuFinishOffset=plan?plan.finishOffset:0;
   });
 }
+function replanCpus(room,gameId,data){
+  room.players.forEach(function(p){
+    if(!p.isCpu)return;
+    var plan=cpuPlan(gameId,p.cpuLevel,data);
+    p.cpuScore=plan.score;p.cpuDetail=plan.detail;
+    p.cpuFinishOffset=plan.finishOffset;
+    p.cpuPick=plan.pick||0;p.cpuAnswers=plan.answers||null;
+  });
+}
 function computeEntries(room){
   var gid=currentGameId(room);
+  /* かぶり回避: 全員の数字が揃ってから、かぶり判定で順位・表示を決める */
+  var kaburiPicks=null,kaburiCounts={};
+  if(gid==="kaburi"){
+    kaburiPicks={};
+    room.players.forEach(function(p){
+      var pick=0;
+      if(p.isCpu)pick=p.cpuPick||0;
+      else if(p.pick)pick=p.pick;
+      else if(!p.left){
+        /* 時間切れ・未提出はランダム扱い(再計算で変わらないようIDから決める) */
+        var hash=0;
+        for(var ci=0;ci<p.id.length;ci++)hash=(hash*31+p.id.charCodeAt(ci))%997;
+        pick=1+((hash+room.matchNo*7+room.gameIndex*3)%10);
+      }
+      kaburiPicks[p.id]=pick;
+      if(pick)kaburiCounts[pick]=(kaburiCounts[pick]||0)+1;
+    });
+  }
   var scored=room.players.map(function(p){
+    if(gid==="kaburi"){
+      var kpick=kaburiPicks[p.id]||0;
+      if(!kpick)return{p:p,score:0,detail:"離脱"};
+      var dup=kaburiCounts[kpick]>1;
+      return{p:p,score:dup?0:100-kpick,
+        detail:kpick+"を選んだ（"+(dup?"かぶった!":"かぶりなし")+"）"};
+    }
     if(p.isCpu){
       if(gid==="catch"&&room.drops.length>0){
         var maxScore=catchMaxScore(room.drops);
@@ -725,6 +1328,33 @@ function computeEntries(room){
       var best=Math.floor(p.progress/100),corr=Math.floor(p.progress%100);
       return{p:p,score:memoryScore(best,corr),detail:memoryDetail(best,corr)};
     }
+    if(gid==="whack"&&!p.left){
+      var ws=Math.round(p.progress);
+      return{p:p,score:ws,detail:whackDetail(ws)};
+    }
+    if(gid==="dodge"&&!p.left&&p.progress>0){
+      var survMs=Math.min(30000,Math.round(p.progress)*100);
+      return{p:p,score:survMs,detail:dodgeDetail(survMs)};
+    }
+    if(gid==="treasure"&&!p.left){
+      /* progressは 手数*20+(14-最接近距離) で符号化されている */
+      var tprog=Math.round(p.progress);
+      var tbest=tprog>0?clamp(14-(tprog%20),1,14):14;
+      return{p:p,score:5000-tbest*100,
+        detail:"見つからず…最接近"+tbest+"（宝: "+treasurePosLabel(room.treasurePos)+"）"};
+    }
+    if(gid==="balance"&&!p.left&&p.progress>0){
+      var bsurvMs=Math.min(30000,Math.round(p.progress)*100);
+      return{p:p,score:bsurvMs,detail:balanceDetail(bsurvMs)};
+    }
+    if(gid==="target"&&!p.left){
+      var tts=Math.round(p.progress);
+      return{p:p,score:tts,detail:tts+"点"};
+    }
+    if(gid==="calc"&&!p.left&&p.progress>0){
+      var ccorrect2=Math.floor(p.progress);
+      return{p:p,score:calcScore(ccorrect2,0),detail:ccorrect2+"問正解"};
+    }
     if(gid==="gauge"&&!p.left){
       var gs=Math.round(p.progress);
       return{p:p,score:gs,detail:gs+"点"};
@@ -741,13 +1371,23 @@ function computeEntries(room){
   });
   var isFlick=gid==="flick";
   var entries=scored.map(function(s){
-    return{
+    var entry={
       playerId:s.p.id,name:s.p.name,seat:s.p.seat,isCpu:!!s.p.isCpu,
       score:s.score,detail:s.detail,
-      /* フリック: ミス・フライング・無反応は全員「参加人数と同じ順位」 */
-      rank:(isFlick&&s.score<=0)?room.players.length
+      /* フリック: ミス・フライング・無反応は全員「参加人数と同じ順位」。
+         かぶり回避: かぶった人(スコア0)も全員最下位 */
+      rank:((isFlick||gid==="kaburi")&&s.score<=0)?room.players.length
         :1+scored.filter(function(o){return o.score>s.score;}).length
     };
+    if(gid==="color"){
+      var answers=s.p.isCpu?s.p.cpuAnswers:s.p.colorAnswers;
+      if(answers&&answers.length===3&&room.colorTargets&&room.colorTargets.length===3){
+        entry.colorPairs=room.colorTargets.map(function(tg,i){
+          return{target:tg,answer:answers[i]};
+        });
+      }
+    }
+    return entry;
   });
   entries.sort(function(a,b){return a.rank-b.rank||a.seat-b.seat;});
   return entries;
@@ -755,7 +1395,10 @@ function computeEntries(room){
 function finishGame(room,now){
   var entries=computeEntries(room);
   room.results=room.results.filter(function(r){return r.gameIndex!==room.gameIndex;});
-  room.results.push({gameIndex:room.gameIndex,gameId:currentGameId(room),entries:entries});
+  var resultObj={gameIndex:room.gameIndex,gameId:currentGameId(room),entries:entries};
+  if(currentGameId(room)==="treasure"&&isTreasurePos(room.treasurePos))
+    resultObj.treasurePos=room.treasurePos;
+  room.results.push(resultObj);
   room.results.sort(function(a,b){return a.gameIndex-b.gameIndex;});
   room.phase="result";
   room.phaseEndsAt=now+RESULT_MS;
@@ -768,7 +1411,7 @@ function advanceFromResult(room,now){
   room.phase="intro";room.gameIndex=next;
   room.phaseEndsAt=now+INTRO_MS;room.gameStartsAt=0;
   room.cueAt=0;room.cueDir="";
-  room.board=[];room.questions=[];room.sequence=[];room.drops=[];room.zones=[];
+  room.board=[];room.questions=[];room.sequence=[];room.drops=[];room.zones=[];room.countRounds=[];room.calcQuestions=[];room.whackSpawns=[];room.colorTargets=[];room.dodgeObstacles=[];room.targetPositions=[];room.treasurePos=null;room.balanceWind=[];
   resetForGame(room,room.playlist[next]||"mash");
 }
 /* 時刻・準備状況に応じてフェーズを進める。変化したらtrue */
@@ -798,6 +1441,40 @@ function tickRoom(room,now){
         });
       }
       room.zones=gid==="gauge"?generateZones():[];
+      if(gid!=="count")room.countRounds=[];
+      else if(!room.countRounds||room.countRounds.length!==5){
+        room.countRounds=generateCountRounds();
+        room.players.forEach(function(p){
+          if(!p.isCpu)return;
+          var plan=cpuPlan("count",p.cpuLevel,room.countRounds);
+          p.cpuScore=plan.score;p.cpuDetail=plan.detail;p.cpuFinishOffset=plan.finishOffset;
+        });
+      }
+      room.calcQuestions=gid==="calc"?generateCalcQuestions():[];
+      if(gid!=="whack")room.whackSpawns=[];
+      else if(!room.whackSpawns||!room.whackSpawns.length){
+        room.whackSpawns=generateWhackSpawns();
+        replanCpus(room,"whack",room.whackSpawns);
+      }
+      if(gid!=="color")room.colorTargets=[];
+      else if(!room.colorTargets||room.colorTargets.length!==3){
+        room.colorTargets=generateColorTargets();
+        replanCpus(room,"color",room.colorTargets);
+      }
+      if(gid!=="dodge")room.dodgeObstacles=[];
+      else if(!room.dodgeObstacles||!room.dodgeObstacles.length)
+        room.dodgeObstacles=generateDodgeObstacles();
+      if(gid!=="target")room.targetPositions=[];
+      else if(!room.targetPositions||room.targetPositions.length!==5)
+        room.targetPositions=generateTargetPositions();
+      if(gid!=="treasure")room.treasurePos=null;
+      else if(!isTreasurePos(room.treasurePos)){
+        room.treasurePos=generateTreasurePos();
+        replanCpus(room,"treasure",room.treasurePos);
+      }
+      if(gid!=="balance")room.balanceWind=[];
+      else if(!isBalanceWind(room.balanceWind))
+        room.balanceWind=generateBalanceWind();
     }
   }else if(room.phase==="countdown"){
     if(now>=room.gameStartsAt){
@@ -813,6 +1490,34 @@ function tickRoom(room,now){
       if(gid2==="memory"&&room.sequence.length===0)room.sequence=generateSequence();
       if(gid2==="catch"&&room.drops.length===0)room.drops=generateDrops();
       if(gid2==="gauge"&&room.zones.length===0)room.zones=generateZones();
+      if(gid2==="count"&&(!room.countRounds||room.countRounds.length!==5)){
+        room.countRounds=generateCountRounds();
+        room.players.forEach(function(p){
+          if(!p.isCpu)return;
+          var plan2=cpuPlan("count",p.cpuLevel,room.countRounds);
+          p.cpuScore=plan2.score;p.cpuDetail=plan2.detail;p.cpuFinishOffset=plan2.finishOffset;
+        });
+      }
+      if(gid2==="calc"&&(!room.calcQuestions||room.calcQuestions.length===0))
+        room.calcQuestions=generateCalcQuestions();
+      if(gid2==="whack"&&(!room.whackSpawns||!room.whackSpawns.length)){
+        room.whackSpawns=generateWhackSpawns();
+        replanCpus(room,"whack",room.whackSpawns);
+      }
+      if(gid2==="color"&&(!room.colorTargets||room.colorTargets.length!==3)){
+        room.colorTargets=generateColorTargets();
+        replanCpus(room,"color",room.colorTargets);
+      }
+      if(gid2==="dodge"&&(!room.dodgeObstacles||!room.dodgeObstacles.length))
+        room.dodgeObstacles=generateDodgeObstacles();
+      if(gid2==="target"&&(!room.targetPositions||room.targetPositions.length!==5))
+        room.targetPositions=generateTargetPositions();
+      if(gid2==="treasure"&&!isTreasurePos(room.treasurePos)){
+        room.treasurePos=generateTreasurePos();
+        replanCpus(room,"treasure",room.treasurePos);
+      }
+      if(gid2==="balance"&&!isBalanceWind(room.balanceWind))
+        room.balanceWind=generateBalanceWind();
     }
   }else if(room.phase==="playing"){
     var humans2=room.players.filter(function(p){return !p.isCpu;});
@@ -859,11 +1564,56 @@ function cpuProgress(p,room,now){
     return{progress:reached,
       label:(finished&&elapsed>=p.cpuFinishOffset)?"完走!":reached+"まで"};
   }
-  if(gid==="stroop"||gid==="catch"){
+  if(gid==="stroop"||gid==="catch"||gid==="calc"){
     var frac=fracOf(duration,gid==="catch"?1.15:1.0);
-    var correctTarget=gid==="stroop"?Math.max(0,Math.round(target/1000)):target;
+    var correctTarget=gid==="catch"?target:Math.max(0,Math.round(target/1000));
     var progress=Math.round(correctTarget*frac);
-    return{progress:progress,label:gid==="stroop"?progress+"問":progress+"点"};
+    return{progress:progress,label:gid==="catch"?progress+"点":progress+"問"};
+  }
+  if(gid==="whack"||gid==="target"){
+    var wfrac=fracOf(gid==="whack"?duration:p.cpuFinishOffset,1.0);
+    var wprogress=Math.round(target*wfrac);
+    return{progress:wprogress,label:wprogress+"点"};
+  }
+  if(gid==="blackjack"){
+    /* 合計は見せず、止めた/バーストだけ表示 */
+    if(elapsed<p.cpuFinishOffset)return{progress:0,label:"考え中…"};
+    return{progress:0,label:target<=500?"バースト":"止めた"};
+  }
+  if(gid==="color"){
+    var canswered=elapsed>=p.cpuFinishOffset?3
+      :Math.min(3,Math.floor(3*fracOf(p.cpuFinishOffset,1.0)));
+    return{progress:canswered,label:canswered+"/3回答"};
+  }
+  if(gid==="dodge"){
+    var surv=Math.min(elapsed,target);
+    return{progress:Math.floor(surv/100),
+      label:elapsed>=target?dodgeDetail(target):(surv/1000).toFixed(1)+"秒"};
+  }
+  if(gid==="treasure"){
+    var tfound=target>=8000;
+    var ttotalDigs=tfound?Math.round((10000-target)/100):12;
+    if(elapsed>=p.cpuFinishOffset){
+      return{progress:ttotalDigs*20,label:tfound?"発見!":"見つからず"};
+    }
+    var tdigs=Math.min(ttotalDigs,
+      Math.floor(ttotalDigs*fracOf(p.cpuFinishOffset,1.0)));
+    return{progress:tdigs*20,label:tdigs+"/12手"};
+  }
+  if(gid==="balance"){
+    var bsurv=Math.min(elapsed,target);
+    return{progress:Math.floor(bsurv/100),
+      label:elapsed>=target?balanceDetail(target):(bsurv/1000).toFixed(1)+"秒"};
+  }
+  if(gid==="kaburi"){
+    var chosen=elapsed>=p.cpuFinishOffset;
+    return{progress:chosen?1:0,label:chosen?"選択済み":"選択中…"};
+  }
+  if(gid==="count"){
+    /* 回答値は見せず、答えたラウンド数だけ表示 */
+    var answered=elapsed>=p.cpuFinishOffset?5
+      :Math.min(5,Math.floor(5*fracOf(p.cpuFinishOffset,1.0)));
+    return{progress:answered,label:answered+"/5回答"};
   }
   if(gid==="gauge"){
     var gfrac=clamp(elapsed/Math.max(1,p.cpuFinishOffset),0,1);
@@ -906,6 +1656,15 @@ function serializeRoom(room,now){
     sequence:(inGame&&gid==="memory")?room.sequence:[],
     drops:(inGame&&gid==="catch")?room.drops:[],
     zones:(inGame&&gid==="gauge")?room.zones:[],
+    countRounds:(inGame&&gid==="count")?(room.countRounds||[]):[],
+    calcQuestions:(inGame&&gid==="calc")?(room.calcQuestions||[]):[],
+    whackSpawns:(inGame&&gid==="whack")?(room.whackSpawns||[]):[],
+    colorTargets:(inGame&&gid==="color")?(room.colorTargets||[]):[],
+    dodgeObstacles:(inGame&&gid==="dodge")?(room.dodgeObstacles||[]):[],
+    targetPositions:(inGame&&gid==="target")?(room.targetPositions||[]):[],
+    treasurePos:(inGame&&gid==="treasure"&&isTreasurePos(room.treasurePos))
+      ?room.treasurePos:null,
+    balanceWind:(inGame&&gid==="balance")?(room.balanceWind||[]):[],
     phaseEndsAt:room.phaseEndsAt,gameStartsAt:room.gameStartsAt,
     serverNow:now,createdAt:room.createdAt,expiresAt:room.createdAt+ROOM_TTL_MS,
     matchNo:room.matchNo,epoch:room.epoch,
@@ -916,7 +1675,17 @@ function serializeRoom(room,now){
         progress=cp.progress;label=cp.label;
         if(gid==="flick"||gid==="stop10")submitted=now-room.gameStartsAt>=p.cpuFinishOffset;
       }
-      if(p.submitted&&p.score!==null&&!p.isCpu)progress=p.score;
+      if(p.submitted&&p.score!==null&&!p.isCpu&&gid!=="kaburi"&&gid!=="blackjack")
+        progress=p.score;
+      /* かぶり回避の数字・ブラックジャックの合計は公開まで見せない */
+      if(gid==="kaburi"&&!p.isCpu){
+        progress=p.submitted?1:0;
+        label=p.left?"離脱":p.submitted?"選択済み":"選択中…";
+      }
+      if(gid==="blackjack"&&!p.isCpu){
+        progress=0;
+        if(!p.left)label=p.progressLabel||"考え中…";
+      }
       return{id:p.id,name:p.name,isCpu:!!p.isCpu,cpuLevel:p.cpuLevel,seat:p.seat,
         ready:!!p.ready,left:!!p.left,progress:progress,progressLabel:label,
         submitted:submitted,joinedAt:p.joinedAt,
@@ -1076,7 +1845,7 @@ function applyAction(room,playerId,act,now){
     room.phase="intro";room.gameIndex=0;room.results=[];
     room.matchNo+=1;room.phaseEndsAt=now+INTRO_MS;room.gameStartsAt=0;
     room.cueAt=0;room.cueDir="";
-    room.board=[];room.questions=[];room.sequence=[];room.drops=[];room.zones=[];
+    room.board=[];room.questions=[];room.sequence=[];room.drops=[];room.zones=[];room.countRounds=[];room.calcQuestions=[];room.whackSpawns=[];room.colorTargets=[];room.dodgeObstacles=[];room.targetPositions=[];room.treasurePos=null;room.balanceWind=[];
     resetForGame(room,room.playlist[0]||"mash");
     return{ok:true,changed:true};
   }
@@ -1091,7 +1860,7 @@ function applyAction(room,playerId,act,now){
     room.players=room.players.filter(function(p){return !(p.left&&!p.isCpu);});
     room.phase="lobby";room.gameIndex=0;room.playlist=[];room.results=[];
     room.phaseEndsAt=0;room.gameStartsAt=0;room.cueAt=0;room.cueDir="";
-    room.board=[];room.questions=[];room.sequence=[];room.drops=[];room.zones=[];
+    room.board=[];room.questions=[];room.sequence=[];room.drops=[];room.zones=[];room.countRounds=[];room.calcQuestions=[];room.whackSpawns=[];room.colorTargets=[];room.dodgeObstacles=[];room.targetPositions=[];room.treasurePos=null;room.balanceWind=[];
     return{ok:true,changed:true};
   }
   if(kind==="rollDice"){
@@ -1168,6 +1937,97 @@ function applyAction(room,playerId,act,now){
     var total=rounds.reduce(function(a,b){return a+b;},0);
     return{ok:true,changed:applySubmit(room,playerId,"gauge",
       total,gaugeDetail(total,rounds),total,now)};
+  }
+  if(kind==="count"){
+    if(gid!=="count"||!room.countRounds||room.countRounds.length!==5)
+      return{ok:true,changed:false};
+    var answers=(Array.isArray(act.answers)?act.answers:[]).slice(0,5)
+      .map(function(v){return Math.round(num(v,0,100));});
+    while(answers.length<5)answers.push(0);
+    var cres2=countResult(answers,room.countRounds);
+    return{ok:true,changed:applySubmit(room,playerId,"count",
+      cres2.score,cres2.detail,5,now)};
+  }
+  if(kind==="calc"){
+    var ccorrect3=Math.round(num(act.correct,0,200));
+    var cmisses3=Math.round(num(act.misses,0,200));
+    return{ok:true,changed:applySubmit(room,playerId,"calc",
+      calcScore(ccorrect3,cmisses3),calcDetail(ccorrect3,cmisses3),ccorrect3,now)};
+  }
+  if(kind==="whack"){
+    var wmax2=room.whackSpawns&&room.whackSpawns.length
+      ?whackMaxScore(room.whackSpawns):1000;
+    var wscore2=Math.round(clamp(num(act.score,-200,1000),-200,wmax2));
+    return{ok:true,changed:applySubmit(room,playerId,"whack",
+      wscore2,whackDetail(wscore2),wscore2,now)};
+  }
+  if(kind==="blackjack"){
+    var cards=Array.isArray(act.cards)?act.cards:[];
+    var seen={},valid=cards.length>=2&&cards.length<=11;
+    cards.forEach(function(c){
+      if(!isCardCode(c)||seen[c])valid=false;
+      seen[c]=true;
+    });
+    if(!valid)return{ok:true,changed:false};
+    var btotal2=handTotal(cards).total;
+    var changedBj=applySubmit(room,playerId,"blackjack",
+      blackjackScore(btotal2),handDetail(cards),0,now);
+    if(changedBj)me.progressLabel=btotal2>21?"バースト":"止めた";
+    return{ok:true,changed:changedBj};
+  }
+  if(kind==="color"){
+    if(gid!=="color"||!room.colorTargets||room.colorTargets.length!==3)
+      return{ok:true,changed:false};
+    var canswers2=(Array.isArray(act.answers)?act.answers:[]).slice(0,3)
+      .map(function(a){
+        a=a||{};
+        return{h:Math.round(clamp(num(a.h,0,359),0,359)),
+          s:Math.round(clamp(num(a.s,0,100),0,100)),
+          l:Math.round(clamp(num(a.l,0,100),0,100))};
+      });
+    while(canswers2.length<3)canswers2.push({h:0,s:0,l:50});
+    var colres2=colorResult(canswers2,room.colorTargets);
+    var changedColor=applySubmit(room,playerId,"color",
+      colres2.score,colres2.detail,3,now);
+    if(changedColor){me.colorAnswers=canswers2;me.progressLabel="3/3回答";}
+    return{ok:true,changed:changedColor};
+  }
+  if(kind==="dodge"){
+    var survivalMs2=Math.round(num(act.survivalMs,0,30000));
+    return{ok:true,changed:applySubmit(room,playerId,"dodge",
+      survivalMs2,dodgeDetail(survivalMs2),Math.floor(survivalMs2/100),now)};
+  }
+  if(kind==="target"){
+    var allowed=[0,20,40,60,80,100];
+    var trounds2=(Array.isArray(act.rounds)?act.rounds:[]).slice(0,5)
+      .map(function(v){
+        var n=Math.round(num(v,0,100)/20)*20;
+        return allowed.indexOf(n)>=0?n:0;
+      });
+    while(trounds2.length<5)trounds2.push(0);
+    var ttotal2=trounds2.reduce(function(a,b){return a+b;},0);
+    return{ok:true,changed:applySubmit(room,playerId,"target",
+      ttotal2,targetDetail(ttotal2,trounds2),ttotal2,now)};
+  }
+  if(kind==="kaburi"){
+    var pick2=Math.round(num(act.pick,0,10));
+    if(pick2<1||pick2>10)pick2=1+Math.floor(Math.random()*10);
+    var changedKaburi=applySubmit(room,playerId,"kaburi",
+      100-pick2,pick2+"を選んだ",1,now);
+    if(changedKaburi){me.pick=pick2;me.progressLabel="選択済み";}
+    return{ok:true,changed:changedKaburi};
+  }
+  if(kind==="treasure"){
+    if(gid!=="treasure"||!isTreasurePos(room.treasurePos))
+      return{ok:true,changed:false};
+    var tres=treasureResult(act.cells,room.treasurePos);
+    return{ok:true,changed:applySubmit(room,playerId,"treasure",
+      tres.score,tres.detail,tres.moves*20+(14-tres.bestDist),now)};
+  }
+  if(kind==="balance"){
+    var bsurvivalMs2=Math.round(num(act.survivalMs,0,30000));
+    return{ok:true,changed:applySubmit(room,playerId,"balance",
+      bsurvivalMs2,balanceDetail(bsurvivalMs2),Math.floor(bsurvivalMs2/100),now)};
   }
   if(kind==="leave"){
     if(room.phase==="lobby"||room.phase==="final"){
@@ -2043,9 +2903,8 @@ function renderEntry(){
     '<div class="game-grid" style="margin-top:.5rem">'+
       GAMES.map(function(g){
         return '<button type="button" class="game-card" data-action="practice-open" data-game="'+g.id+'" aria-label="'+esc(g.title)+'の説明とためしプレイ">'+
-          '<span style="color:'+g.color+'">ミニゲーム</span>'+
-          '<div class="g-name">'+g.emoji+" "+esc(g.title)+"</div>"+
-          '<div class="g-sub">説明・ためしプレイ →</div></button>';
+          '<span class="g-icon" style="background-color:'+g.color+'" aria-hidden="true">'+g.emoji+"</span>"+
+          '<span class="g-name">'+esc(g.title)+"</span></button>";
       }).join("")+
     "</div>"+
     '<p class="small bold" style="margin-top:.75rem;text-align:center;color:rgba(255,255,255,.92)">1人でもCPUを入れて遊べます</p>'+
@@ -2287,6 +3146,17 @@ function renderResult(state){
       roomTimerHtml(state)+leaveButtonHtml()+
     "</div>"+
     '<h2 class="screen-title" style="text-align:center">'+game.emoji+" "+esc(game.title)+" 順位発表!</h2>"+
+    (game.id==="treasure"&&result&&isTreasurePos(result.treasurePos)
+      ?'<div class="card-light pop-in" style="margin-top:.75rem;text-align:center;padding:.75rem">'+
+        '<div class="xbold">💎 宝の場所: '+esc(treasurePosLabel(result.treasurePos))+"</div>"+
+        '<div class="treasure-result-grid" aria-hidden="true">'+
+          Array.from({length:64},function(_,ci){
+            var isTreasure=ci===result.treasurePos.y*8+result.treasurePos.x;
+            return '<span'+(isTreasure?' class="treasure-cell"':"")+">"+
+              (isTreasure?"💎":"")+"</span>";
+          }).join("")+
+        "</div></div>"
+      :"")+
     '<div class="stack" style="margin-top:1rem">'+
       ((result&&result.entries)||[]).map(function(e,i){
         var c=seatColor(e.seat);
@@ -2300,6 +3170,14 @@ function renderResult(state){
               esc(e.name)+(e.playerId===UI.playerId?'<span class="small">(あなた)</span>':"")+
               (e.rank===1?" 👑":"")+"</div>"+
             '<div class="small bold" style="color:#5b7a99;line-height:1.35;overflow-wrap:anywhere">'+esc(e.detail)+"</div>"+
+            (e.colorPairs
+              ?'<div class="small bold" style="margin-top:.3rem;color:#5b7a99">'+
+                e.colorPairs.map(function(pair){
+                  return '<span class="color-pair" title="左:お手本 右:回答">'+
+                    '<span style="background-color:'+hslCss(pair.target)+'"></span>'+
+                    '<span style="background-color:'+hslCss(pair.answer)+'"></span></span>';
+                }).join("")+'<span>左:お手本 右:回答</span></div>'
+              :"")+
           "</div>"+
           '<div style="text-align:right;flex-shrink:0">'+
             '<div class="bold" style="font-size:.75rem;color:#5b7a99">順位合計</div>'+
@@ -2396,7 +3274,7 @@ function renderFinal(state){
 function progressCellHtml(state,p,game){
   var c=seatColor(p.seat);
   var leader=Math.max.apply(null,[0].concat(state.players.map(function(x){return x.progress;})));
-  var isLeader=game.id!=="flick"&&game.id!=="stop10"&&leader>0&&p.progress===leader&&!p.left;
+  var isLeader=game.id!=="flick"&&game.id!=="stop10"&&game.id!=="count"&&game.id!=="blackjack"&&game.id!=="kaburi"&&game.id!=="color"&&game.id!=="treasure"&&leader>0&&p.progress===leader&&!p.left;
   var val;
   if(p.left)val="離脱";
   else if(game.id==="flick")val=(p.id===UI.playerId&&p.submitted)?(p.progressLabel||"確定"):"…";
@@ -2425,7 +3303,8 @@ function playingHtml(state,headerExtra){
            '<div class="timer-track"><div class="timer-fill" data-timer-fill></div></div>'+
            '<span class="timer-sec" data-timer-sec></span></div>')+
       '<div class="progress-row" data-progress-row style="grid-template-columns:repeat('+
-        (state.players.length<=4?Math.max(1,state.players.length):4)+',1fr)">'+
+        (state.players.length<=4?Math.max(1,state.players.length)
+          :state.players.length<=8?4:5)+',1fr)">'+
         state.players.map(function(p){return progressCellHtml(state,p,game);}).join("")+
       "</div>"+
     "</div>"+
@@ -2520,6 +3399,16 @@ function submissionToAct(sub){
     case "memory":return{kind:"memory",best:sub.best,correctInRound:sub.correctInRound,timeMs:sub.timeMs};
     case "catch":return{kind:"catch",score:sub.score,catches:sub.catches};
     case "gauge":return{kind:"gauge",rounds:sub.rounds};
+    case "count":return{kind:"count",answers:sub.answers};
+    case "calc":return{kind:"calc",correct:sub.correct,misses:sub.misses};
+    case "whack":return{kind:"whack",score:sub.score};
+    case "blackjack":return{kind:"blackjack",cards:sub.cards};
+    case "color":return{kind:"color",answers:sub.answers};
+    case "dodge":return{kind:"dodge",survivalMs:sub.survivalMs};
+    case "target":return{kind:"target",rounds:sub.rounds};
+    case "kaburi":return{kind:"kaburi",pick:sub.pick};
+    case "treasure":return{kind:"treasure",cells:sub.cells};
+    case "balance":return{kind:"balance",survivalMs:sub.survivalMs};
   }
   return{kind:"ping"};
 }
@@ -2535,6 +3424,16 @@ function mountGame(el,gameId,ctx){
     case "memory":return mountMemory(el,ctx);
     case "catch":return mountCatch(el,ctx);
     case "gauge":return mountGauge(el,ctx);
+    case "count":return mountCount(el,ctx);
+    case "calc":return mountCalc(el,ctx);
+    case "whack":return mountWhack(el,ctx);
+    case "blackjack":return mountBlackjack(el,ctx);
+    case "color":return mountColor(el,ctx);
+    case "dodge":return mountDodge(el,ctx);
+    case "target":return mountTarget(el,ctx);
+    case "kaburi":return mountKaburi(el,ctx);
+    case "treasure":return mountTreasure(el,ctx);
+    case "balance":return mountBalance(el,ctx);
   }
   return{destroy:function(){}};
 }
@@ -2995,7 +3894,8 @@ function mountStop10(el,ctx){
 /* ---------- 6. 数字さがし ---------- */
 function mountNumbers(el,ctx){
   var startAt=ctx.state.gameStartsAt;
-  var board=ctx.state.board.length===25?ctx.state.board
+  var board=ctx.state.board.length===25
+    ?ctx.state.board.map(function(n){return safeInt(n,0,99);})
     :Array.from({length:25},function(_,i){return i+1;});
   var next=1,reachMs=30000,submitted=false,finishMs=null;
   var freezeUntil=0,wrongCell=null;
@@ -3124,7 +4024,11 @@ function mountStroop(el,ctx){
 /* ---------- 8. 記憶フラッシュ ---------- */
 function mountMemory(el,ctx){
   var startAt=ctx.state.gameStartsAt;
-  var sequence=ctx.state.sequence;
+  var sequence=(Array.isArray(ctx.state.sequence)?ctx.state.sequence:[])
+    .map(function(round){
+      return (Array.isArray(round)?round:[])
+        .map(function(d){return safeInt(d,0,9);});
+    });
   var round=0,phase="watch",flashIndex=-1,inputCount=0,message="";
   var best=0,correctInRound=0,submitted=false;
   var timers=[];
@@ -3428,7 +4332,13 @@ function gaugeJudge(points){
   return "MISS";
 }
 function mountGauge(el,ctx){
-  var zones=ctx.state.zones.length===5?ctx.state.zones
+  var zones=ctx.state.zones.length===5
+    ?ctx.state.zones.map(function(z){
+        z=z||{};
+        return{center:safeFrac(z.center),
+          width:clamp(Number(z.width)||0.1,0.01,1),
+          periodMs:clamp(Number(z.periodMs)||1200,200,5000)};
+      })
     :[0,1,2,3,4].map(function(i){
       return{center:0.5,width:0.22-i*0.035,periodMs:1600-i*200};
     });
@@ -3560,6 +4470,1120 @@ function mountGauge(el,ctx){
   }};
 }
 
+
+/* ---------- 11. 個数あて ---------- */
+var COUNT_SHOW_MS=1200, COUNT_ANSWER_MS=10000, COUNT_FEEDBACK_MS=1100;
+function mountCount(el,ctx){
+  var rounds=(ctx.state.countRounds&&ctx.state.countRounds.length===5)
+    ?ctx.state.countRounds.map(function(rd){
+        rd=rd||{};
+        return{count:safeInt(rd.count,0,999),
+          dots:Array.isArray(rd.dots)?rd.dots.slice(0,200):[]};
+      })
+    :generateCountRounds();
+  var round=0,answers=[],selected=20,phase="show",submitted=false;
+  var timers=[],answerDeadline=0,answerTimer=null;
+  function later(ms,fn){var id=setTimeout(fn,ms);timers.push(id);return id;}
+  function pills(){
+    return '<div style="display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center" class="xbold">'+
+      '<span class="pill ghost">第'+(round+1)+' / 5ラウンド</span>'+
+      (phase==="answer"
+        ?'<span class="pill ghost">あと<span data-count-remain>10.0</span>秒</span>':"")+
+      "</div>";
+  }
+  function draw(){
+    var rd=rounds[round];
+    var html='<div class="game-area game-center" style="padding:.5rem">'+pills();
+    if(phase==="show"){
+      html+='<div class="stroop-mode pop-in" style="background-color:#2563eb">👀 よく見て!</div>'+
+        '<div class="count-stage" aria-label="点が表示されています">'+
+        rd.dots.map(function(d){
+          d=d||{};
+          var size=clamp(Math.round((Number(d.r)||0.02)*2*384),8,40);
+          var ci=Math.abs(Math.round(Number(d.c))||0)%COUNT_DOT_COLORS.length;
+          return '<span class="count-dot" style="left:'+(safeFrac(d.x)*100)+
+            '%;top:'+(safeFrac(d.y)*100)+
+            '%;width:'+size+'px;height:'+size+'px;background-color:'+
+            COUNT_DOT_COLORS[ci]+'"></span>';
+        }).join("")+"</div>";
+    }else if(phase==="answer"){
+      html+='<div class="stroop-mode pop-in" style="background-color:#2563eb">何個あった?</div>'+
+        '<div class="count-num-big"><span data-count-num>'+selected+'</span>'+
+        '<span style="font-size:1.875rem">個</span></div>'+
+        '<input type="range" class="count-slider" data-count-slider min="0" max="100" step="1" value="'+
+          selected+'" aria-label="個数を選ぶスライダー">'+
+        '<div class="count-steps">'+
+          [-5,-1,1,5].map(function(d){
+            return '<button type="button" data-count-step="'+d+'" aria-label="'+
+              (d>0?"+"+d:d)+'個">'+(d>0?"+"+d:d)+"</button>";
+          }).join("")+"</div>"+
+        '<button type="button" class="chunky wide" data-count-decide style="margin-top:.75rem;max-width:24rem;'+
+          chunkyStyle("#2563eb")+'">決定!</button>';
+    }else if(phase==="feedback"){
+      var ans=answers[round],err=Math.abs(ans-rd.count);
+      html+='<div class="result-card pop-in">'+
+        '<div class="xbold" style="font-size:2.25rem">正解は '+rd.count+'個</div>'+
+        '<p class="bold" style="margin:.5rem 0 0;color:#5b7a99">あなたの回答 '+ans+'個・'+
+          (err===0?"ぴったり!🎉":"誤差 "+err+"個")+"</p></div>";
+    }else{
+      var res=countResult(answers,rounds);
+      html+='<div class="result-card pop-in">'+
+        '<div class="xbold" style="font-size:2rem">合計誤差 '+res.totalError+'個</div>'+
+        '<p class="bold" style="margin:.5rem 0 0;color:#5b7a99">みんなの結果を待っています…</p></div>';
+    }
+    html+="</div>";
+    el.innerHTML=html;
+    var slider=el.querySelector("[data-count-slider]");
+    if(slider){
+      slider.addEventListener("input",function(){
+        selected=clamp(Math.round(Number(slider.value)||0),0,100);
+        var numEl=el.querySelector("[data-count-num]");
+        if(numEl)numEl.textContent=selected;
+      });
+    }
+    el.querySelectorAll("[data-count-step]").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        setSelected(selected+Number(btn.getAttribute("data-count-step")));
+      });
+    });
+    var decide=el.querySelector("[data-count-decide]");
+    if(decide)decide.addEventListener("click",function(){confirmAnswer();});
+  }
+  function setSelected(v){
+    selected=clamp(Math.round(v),0,100);
+    var numEl=el.querySelector("[data-count-num]");
+    if(numEl)numEl.textContent=selected;
+    var slider=el.querySelector("[data-count-slider]");
+    if(slider)slider.value=selected;
+  }
+  function startRound(){
+    phase="show";draw();
+    later(COUNT_SHOW_MS,function(){
+      if(submitted)return;
+      phase="answer";
+      answerDeadline=ctx.nowHost()+COUNT_ANSWER_MS;
+      draw();
+      clearInterval(answerTimer);
+      answerTimer=setInterval(function(){
+        var remain=answerDeadline-ctx.nowHost();
+        var elx=el.querySelector("[data-count-remain]");
+        if(elx)elx.textContent=Math.max(0,remain/1000).toFixed(1);
+        if(remain<=0){clearInterval(answerTimer);confirmAnswer();}
+      },100);
+      timers.push(answerTimer);
+    });
+  }
+  function confirmAnswer(){
+    if(submitted||phase!=="answer")return;
+    clearInterval(answerTimer);
+    answers[round]=selected;
+    ctx.submitProgress(answers.length,answers.length+"/5回答",true);
+    phase="feedback";draw();
+    later(COUNT_FEEDBACK_MS,function(){
+      if(submitted)return;
+      if(round+1>=rounds.length){phase="done";draw();submit();return;}
+      round++;startRound();
+    });
+  }
+  function submit(){
+    if(submitted)return;submitted=true;
+    clearInterval(answerTimer);
+    while(answers.length<rounds.length)answers.push(selected);
+    ctx.submitResult({game:"count",answers:answers.slice(0,5)});
+  }
+  ctx.submitProgress(0,"0/5回答",true);
+  startRound();
+  var timer=setInterval(function(){
+    if(ctx.nowHost()>=ctx.endsAt-50){submit();clearInterval(timer);}
+  },100);
+  return{destroy:function(){
+    clearInterval(timer);clearInterval(answerTimer);
+    timers.forEach(function(id){clearTimeout(id);clearInterval(id);});
+    submit();
+  }};
+}
+
+/* ---------- 12. 早押し計算 ---------- */
+function mountCalc(el,ctx){
+  var questions=(ctx.state.calcQuestions&&ctx.state.calcQuestions.length)
+    ?ctx.state.calcQuestions.map(function(q){
+        q=q||{};
+        return{text:String(q.text||""),
+          answer:safeInt(q.answer,-9999,9999),
+          choices:(Array.isArray(q.choices)?q.choices:[]).slice(0,4)
+            .map(function(c){return safeInt(c,-9999,9999);})};
+      }).filter(function(q){return q.choices.length===4;})
+    :generateCalcQuestions();
+  if(!questions.length)questions=generateCalcQuestions();
+  var index=0,correct=0,misses=0,submitted=false,lockUntil=0,flash=null,flashChoice=null;
+  function draw(){
+    var q=questions[index%questions.length];
+    el.innerHTML='<div class="game-area game-center" style="padding:.5rem">'+
+      '<div style="display:flex;gap:.5rem" class="xbold">'+
+        '<span class="pill ghost">正解 '+correct+'問</span>'+
+        '<span class="pill ghost">ミス '+misses+'回</span></div>'+
+      '<div class="calc-question'+(flash==="ng"?" shake-x":"")+'" style="outline:6px solid '+
+        (flash==="ok"?"#22c55e":flash==="ng"?"#ef4444":"transparent")+'">'+
+        '<span class="pop-in">'+esc(q.text)+' = ?</span></div>'+
+      '<div class="calc-btns">'+
+        q.choices.map(function(c){
+          var bg="#fff",fg="#1e3a5f";
+          if(flash==="ng"&&c===flashChoice){bg="#ef4444";fg="#fff";}
+          else if(flash==="ng"&&c===q.answer){bg="#22c55e";fg="#fff";}
+          else if(flash==="ok"&&c===flashChoice){bg="#22c55e";fg="#fff";}
+          return '<button type="button" data-calc-choice="'+c+'" aria-label="答え '+c+
+            '" style="background-color:'+bg+";color:"+fg+'">'+c+"</button>";
+        }).join("")+
+      "</div></div>";
+    el.querySelectorAll("[data-calc-choice]").forEach(function(btn){
+      btn.addEventListener("pointerdown",function(e){
+        e.preventDefault();answer(Number(btn.getAttribute("data-calc-choice")));
+      });
+      btn.addEventListener("contextmenu",function(e){e.preventDefault();});
+    });
+  }
+  function submit(){
+    if(submitted)return;submitted=true;
+    ctx.submitResult({game:"calc",correct:correct,misses:misses});
+  }
+  function answer(choice){
+    if(submitted||!questions.length)return;
+    if(ctx.nowHost()<lockUntil)return;
+    var q=questions[index%questions.length];
+    if(choice===q.answer){
+      correct++;
+      ctx.submitProgress(correct,correct+"問");
+      flash="ok";flashChoice=choice;index++;draw();
+      setTimeout(function(){flash=null;flashChoice=null;},150);
+    }else{
+      misses++;flash="ng";flashChoice=choice;
+      lockUntil=ctx.nowHost()+700;
+      draw();
+      setTimeout(function(){
+        flash=null;flashChoice=null;index++;
+        if(!submitted)draw();
+      },700);
+    }
+  }
+  var offKey=onKey(function(e){
+    var n=["1","2","3","4"].indexOf(e.key);
+    if(n<0||submitted)return;
+    var q=questions[index%questions.length];
+    if(q&&q.choices[n]!==undefined)answer(q.choices[n]);
+  });
+  draw();
+  var timer=setInterval(function(){
+    if(ctx.nowHost()>=ctx.endsAt-50){submit();clearInterval(timer);}
+  },100);
+  return{destroy:function(){clearInterval(timer);offKey();submit();}};
+}
+
+
+/* ---------- 13. もぐらたたき ---------- */
+function mountWhack(el,ctx){
+  var startAt=ctx.state.gameStartsAt;
+  var spawns=(ctx.state.whackSpawns&&ctx.state.whackSpawns.length)
+    ?ctx.state.whackSpawns:generateWhackSpawns();
+  var score=0,submitted=false,stunUntil=0,hitSet={},lastKey="";
+  el.innerHTML='<div class="game-area game-center" style="padding:.5rem">'+
+    '<div style="display:flex;gap:.5rem" class="xbold">'+
+      '<span class="pill ghost">スコア <span data-whack-score>0</span>点</span>'+
+      '<span class="pill ghost" data-whack-note>モグラを叩こう!</span></div>'+
+    '<div class="whack-grid" data-whack-grid>'+
+      [0,1,2,3,4,5,6,7,8].map(function(h){
+        return '<button type="button" class="whack-hole" data-hole="'+h+
+          '" aria-label="穴'+(h+1)+'"></button>';
+      }).join("")+
+    "</div></div>";
+  var scoreEl=el.querySelector("[data-whack-score]");
+  var noteEl=el.querySelector("[data-whack-note]");
+  var holes=Array.prototype.slice.call(el.querySelectorAll("[data-hole]"));
+  function activeSpawns(elapsed){
+    return spawns.filter(function(sp,i){
+      return elapsed>=sp.atMs&&elapsed<sp.atMs+sp.visibleMs&&!hitSet[i];
+    }).map(function(sp){return{sp:sp,index:spawns.indexOf(sp)};});
+  }
+  function draw(){
+    var elapsed=ctx.nowHost()-startAt;
+    var active=activeSpawns(elapsed);
+    var key=active.map(function(a){return a.index;}).join(",")+
+      (ctx.nowHost()<stunUntil?"|stun":"");
+    if(key===lastKey)return;
+    lastKey=key;
+    holes.forEach(function(holeEl,h){
+      var found=active.filter(function(a){return a.sp.hole===h;})[0];
+      holeEl.classList.remove("hit");
+      if(found){
+        var emoji=found.sp.kind==="gold"?"✨🐹":found.sp.kind==="bomb"?"💣":"🐹";
+        holeEl.innerHTML='<span class="mole pop-in">'+emoji+"</span>";
+        holeEl.setAttribute("aria-label",
+          found.sp.kind==="bomb"?"爆弾モグラ":found.sp.kind==="gold"?"金モグラ":"モグラ");
+      }else{
+        holeEl.innerHTML="";
+        holeEl.setAttribute("aria-label","穴"+(h+1));
+      }
+    });
+    if(noteEl)noteEl.textContent=ctx.nowHost()<stunUntil?"💥 硬直中…":"モグラを叩こう!";
+  }
+  function tap(hole){
+    if(submitted||ctx.nowHost()<stunUntil)return;
+    var elapsed=ctx.nowHost()-startAt;
+    var found=activeSpawns(elapsed).filter(function(a){return a.sp.hole===hole;})[0];
+    if(!found)return;
+    hitSet[found.index]=true;
+    if(found.sp.kind==="bomb"){
+      score-=2;
+      stunUntil=ctx.nowHost()+700;
+      if(noteEl)noteEl.textContent="💥 爆弾! -2点";
+    }else{
+      score+=found.sp.kind==="gold"?3:1;
+      if(noteEl)noteEl.textContent=found.sp.kind==="gold"?"✨ 金モグラ +3点!":"+1点";
+    }
+    if(scoreEl)scoreEl.textContent=score;
+    ctx.submitProgress(score,score+"点");
+    lastKey="";draw();
+  }
+  holes.forEach(function(holeEl){
+    holeEl.addEventListener("pointerdown",function(e){
+      e.preventDefault();tap(Number(holeEl.getAttribute("data-hole")));
+    });
+    holeEl.addEventListener("contextmenu",function(e){e.preventDefault();});
+  });
+  draw();
+  var loop=setInterval(draw,50);
+  function submit(){
+    if(submitted)return;submitted=true;
+    ctx.submitResult({game:"whack",score:score});
+  }
+  var timer=setInterval(function(){
+    if(ctx.nowHost()>=ctx.endsAt-50){submit();clearInterval(timer);clearInterval(loop);}
+  },100);
+  return{destroy:function(){clearInterval(timer);clearInterval(loop);submit();}};
+}
+
+/* ---------- 14. ブラックジャック ---------- */
+function mountBlackjack(el,ctx){
+  var deck=shuffledDeck(),hand=[deck.pop(),deck.pop()],submitted=false,done=false;
+  function draw(){
+    var ht=handTotal(hand);
+    var status=ht.total>21?"バースト!":ht.total===21?"21ぴったり!":
+      done?"止めた":"引く? 止める?";
+    el.innerHTML='<div class="game-area game-center" style="padding:.5rem">'+
+      '<div class="stroop-mode pop-in" style="background-color:'+
+        (ht.total>21?"#dc2626":ht.total===21?"#f59e0b":"#166534")+'">'+status+"</div>"+
+      '<div class="bj-hand">'+hand.map(function(code){
+        var suit=code.slice(-1),rank=code.slice(0,-1);
+        var red=suit==="H"||suit==="D";
+        return '<div class="bj-card pop-in" style="color:'+(red?"#dc2626":"#1e3a5f")+'">'+
+          '<span class="rank">'+rank+'</span><span class="suit">'+
+          BJ_SUIT_SYMBOL[suit]+"</span></div>";
+      }).join("")+"</div>"+
+      '<div class="count-num-big" style="font-size:3rem">合計 '+ht.total+
+        (ht.soft&&ht.total<21?'<span style="font-size:1.25rem">（ソフト）</span>':"")+"</div>"+
+      (done||ht.total>=21
+        ?'<p class="bold" style="color:#fff;margin-top:.75rem">みんなの結果を待っています…</p>'
+        :'<div class="bj-btns">'+
+          '<button type="button" class="chunky" data-bj-hit style="'+chunkyStyle("#16a34a")+'">🃏 引く</button>'+
+          '<button type="button" class="chunky" data-bj-stand style="'+chunkyStyle("#e11d48")+'">✋ 止める</button>'+
+          "</div>")+
+      "</div>";
+    var hit=el.querySelector("[data-bj-hit]");
+    if(hit)hit.addEventListener("click",function(){
+      if(submitted||done)return;
+      hand.push(deck.pop());
+      ctx.submitProgress(0,"考え中…",true);
+      draw();
+      if(handTotal(hand).total>=21)finish();
+    });
+    var stand=el.querySelector("[data-bj-stand]");
+    if(stand)stand.addEventListener("click",function(){finish();});
+  }
+  function finish(){
+    if(done)return;done=true;
+    draw();submit();
+  }
+  function submit(){
+    if(submitted)return;submitted=true;done=true;
+    ctx.submitResult({game:"blackjack",cards:hand.slice()});
+  }
+  ctx.submitProgress(0,"考え中…",true);
+  draw();
+  if(handTotal(hand).total>=21)finish();
+  var timer=setInterval(function(){
+    if(ctx.nowHost()>=ctx.endsAt-50){submit();clearInterval(timer);}
+  },100);
+  return{destroy:function(){clearInterval(timer);submit();}};
+}
+
+/* ---------- 15. 色再現 ---------- */
+var COLOR_SHOW_MS=3000, COLOR_ANSWER_MS=20000, COLOR_FEEDBACK_MS=1200;
+function mountColor(el,ctx){
+  var targets=(ctx.state.colorTargets&&ctx.state.colorTargets.length===3)
+    ?ctx.state.colorTargets:generateColorTargets();
+  var round=0,answers=[],current={h:180,s:60,l:50},phase="show",submitted=false;
+  var timers=[],answerDeadline=0,answerTimer=null;
+  function later(ms,fn){var id=setTimeout(fn,ms);timers.push(id);return id;}
+  function pills(){
+    return '<div style="display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center" class="xbold">'+
+      '<span class="pill ghost">第'+(round+1)+' / 3ラウンド</span>'+
+      (phase==="answer"
+        ?'<span class="pill ghost">あと<span data-color-remain>20.0</span>秒</span>':"")+
+      "</div>";
+  }
+  function sliderRow(key,label,min,max,accent){
+    return '<div class="color-slider-row"><label><span>'+label+'</span>'+
+      '<span data-color-val="'+key+'">'+current[key]+'</span></label>'+
+      '<input type="range" class="color-slider" data-color-slider="'+key+
+      '" min="'+min+'" max="'+max+'" step="1" value="'+current[key]+
+      '" aria-label="'+label+'" style="accent-color:'+accent+'"></div>';
+  }
+  function draw(){
+    var target=targets[round];
+    var html='<div class="game-area game-center" style="padding:.5rem">'+pills();
+    if(phase==="show"){
+      html+='<div class="stroop-mode pop-in" style="background-color:#db2777">🖌️ この色を覚えて!</div>'+
+        '<div class="color-swatch" style="background-color:'+hslCss(target)+
+        '" aria-label="お手本の色"></div>';
+    }else if(phase==="answer"){
+      html+='<div class="stroop-mode pop-in" style="background-color:#db2777">同じ色を作って!</div>'+
+        '<div class="color-preview" data-color-preview style="background-color:'+
+          hslCss(current)+'" aria-label="あなたの色のプレビュー"></div>'+
+        sliderRow("h","色相",0,359,"#f43f5e")+
+        sliderRow("s","鮮やかさ",0,100,"#8b5cf6")+
+        sliderRow("l","明るさ",0,100,"#f59e0b")+
+        '<button type="button" class="chunky wide" data-color-decide style="margin-top:.6rem;max-width:24rem;'+
+          chunkyStyle("#db2777")+'">決定!</button>';
+    }else if(phase==="feedback"){
+      var err=colorError(answers[round],target);
+      html+='<div class="result-card pop-in" style="width:100%;max-width:24rem">'+
+        '<div class="xbold" style="font-size:1.5rem">誤差 '+err+"</div>"+
+        '<div style="display:flex;gap:.5rem;margin-top:.6rem">'+
+          '<div style="flex:1"><div class="small bold dim">お手本</div>'+
+            '<div style="height:4.5rem;border-radius:1rem;background-color:'+hslCss(target)+'"></div></div>'+
+          '<div style="flex:1"><div class="small bold dim">あなたの色</div>'+
+            '<div style="height:4.5rem;border-radius:1rem;background-color:'+hslCss(answers[round])+'"></div></div>'+
+        "</div></div>";
+    }else{
+      var res=colorResult(answers,targets);
+      html+='<div class="result-card pop-in">'+
+        '<div class="xbold" style="font-size:2rem">合計誤差 '+res.totalError+"</div>"+
+        '<p class="bold" style="margin:.5rem 0 0;color:#5b7a99">みんなの結果を待っています…</p></div>';
+    }
+    html+="</div>";
+    el.innerHTML=html;
+    el.querySelectorAll("[data-color-slider]").forEach(function(slider){
+      slider.addEventListener("input",function(){
+        var key=slider.getAttribute("data-color-slider");
+        current[key]=Math.round(Number(slider.value)||0);
+        var valEl=el.querySelector('[data-color-val="'+key+'"]');
+        if(valEl)valEl.textContent=current[key];
+        var preview=el.querySelector("[data-color-preview]");
+        if(preview)preview.style.backgroundColor=hslCss(current);
+      });
+    });
+    var decide=el.querySelector("[data-color-decide]");
+    if(decide)decide.addEventListener("click",function(){confirmAnswer();});
+  }
+  function startRound(){
+    phase="show";draw();
+    later(COLOR_SHOW_MS,function(){
+      if(submitted)return;
+      phase="answer";
+      answerDeadline=ctx.nowHost()+COLOR_ANSWER_MS;
+      draw();
+      clearInterval(answerTimer);
+      answerTimer=setInterval(function(){
+        var remain=answerDeadline-ctx.nowHost();
+        var elx=el.querySelector("[data-color-remain]");
+        if(elx)elx.textContent=Math.max(0,remain/1000).toFixed(1);
+        if(remain<=0){clearInterval(answerTimer);confirmAnswer();}
+      },100);
+      timers.push(answerTimer);
+    });
+  }
+  function confirmAnswer(){
+    if(submitted||phase!=="answer")return;
+    clearInterval(answerTimer);
+    answers[round]={h:current.h,s:current.s,l:current.l};
+    ctx.submitProgress(answers.length,answers.length+"/3回答",true);
+    phase="feedback";draw();
+    later(COLOR_FEEDBACK_MS,function(){
+      if(submitted)return;
+      if(round+1>=targets.length){phase="done";draw();submit();return;}
+      round++;startRound();
+    });
+  }
+  function submit(){
+    if(submitted)return;submitted=true;
+    clearInterval(answerTimer);
+    while(answers.length<targets.length)
+      answers.push({h:current.h,s:current.s,l:current.l});
+    ctx.submitResult({game:"color",answers:answers.slice(0,3)});
+  }
+  ctx.submitProgress(0,"0/3回答",true);
+  startRound();
+  var timer=setInterval(function(){
+    if(ctx.nowHost()>=ctx.endsAt-50){submit();clearInterval(timer);}
+  },100);
+  return{destroy:function(){
+    clearInterval(timer);clearInterval(answerTimer);
+    timers.forEach(function(id){clearTimeout(id);clearInterval(id);});
+    submit();
+  }};
+}
+
+
+/* ---------- 16. よけまくれ ---------- */
+var DODGE_PLAYER_Y=0.92;
+function mountDodge(el,ctx){
+  var startAt=ctx.state.gameStartsAt;
+  var obstacles=(ctx.state.dodgeObstacles&&ctx.state.dodgeObstacles.length)
+    ?ctx.state.dodgeObstacles:generateDodgeObstacles();
+  var EMOJI=["🪨","💣","☄️"];
+  el.innerHTML='<div class="game-area dodge-wrap">'+
+    '<div style="display:flex;gap:.5rem;justify-content:center" class="xbold">'+
+      '<span class="pill ghost">生存 <span data-dodge-time>0.0</span>秒</span>'+
+      '<span class="pill ghost" data-dodge-note>障害物を避けよう!</span></div>'+
+    '<div class="dodge-area" data-dodge-area><canvas data-dodge-canvas></canvas></div>'+
+    "</div>";
+  var area=el.querySelector("[data-dodge-area]");
+  var canvas=el.querySelector("[data-dodge-canvas]");
+  var timeEl=el.querySelector("[data-dodge-time]");
+  var noteEl=el.querySelector("[data-dodge-note]");
+  var playerX=0.5,targetX=0.5,keys={},submitted=false,dead=false;
+  var raf=0,lastT=performance.now(),lastProgressSec=-1;
+  function measure(){
+    var w=area.clientWidth,h=area.clientHeight;
+    if(w>0&&h>0&&(canvas.width!==w||canvas.height!==h)){
+      canvas.width=w;canvas.height=h;
+    }
+    return{w:w,h:h};
+  }
+  function submit(survivalMs){
+    if(submitted)return;submitted=true;
+    ctx.submitResult({game:"dodge",
+      survivalMs:clamp(Math.round(survivalMs),0,30000)});
+  }
+  function loop(t){
+    if(submitted)return;
+    var dt=Math.min(0.05,(t-lastT)/1000);lastT=t;
+    var elapsed=ctx.nowHost()-startAt;
+    /* キャッチゲームと同じ移動速度上限で目標位置へ追従(慣性なし) */
+    var dir=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);
+    if(dir!==0)targetX=clamp(targetX+dir*BASKET_MAX_SPEED*dt,0.05,0.95);
+    var dx=targetX-playerX;
+    var maxStep=BASKET_MAX_SPEED*dt;
+    playerX+=clamp(dx,-maxStep,maxStep);
+    var size=measure(),w=size.w,h=size.h;
+    var g=canvas.getContext("2d");
+    g.clearRect(0,0,w,h);
+    g.textAlign="center";g.textBaseline="middle";
+    var hit=false;
+    obstacles.forEach(function(ob){
+      var frac=(elapsed-ob.atMs)/ob.fallMs;
+      if(frac<0||frac>1.05)return;
+      var y=-0.05+frac*(DODGE_PLAYER_Y+0.12);
+      g.font=Math.round(Math.min(w,h)*0.11)+"px sans-serif";
+      g.fillText(EMOJI[ob.variant%3],ob.x*w,y*h);
+      if(Math.abs(ob.x-playerX)<0.05&&Math.abs(y-DODGE_PLAYER_Y)<0.045)hit=true;
+    });
+    g.font=Math.round(Math.min(w,h)*0.12)+"px sans-serif";
+    g.fillText(dead?"💥":"🏃",playerX*w,DODGE_PLAYER_Y*h);
+    if(timeEl)timeEl.textContent=(Math.min(elapsed,30000)/1000).toFixed(1);
+    var sec=Math.floor(elapsed/100);
+    if(sec!==lastProgressSec){
+      lastProgressSec=sec;
+      ctx.submitProgress(sec,(Math.min(elapsed,30000)/1000).toFixed(1)+"秒");
+    }
+    if(hit){
+      dead=true;
+      if(noteEl)noteEl.textContent="💥 当たった!";
+      g.fillText("💥",playerX*w,DODGE_PLAYER_Y*h);
+      submit(elapsed);
+      return;
+    }
+    if(elapsed>=30000){
+      if(noteEl)noteEl.textContent="🎉 クリア!";
+      submit(30000);
+      return;
+    }
+    raf=requestAnimationFrame(loop);
+  }
+  function moveTo(clientX){
+    var rect=area.getBoundingClientRect();
+    if(rect.width>0)targetX=clamp((clientX-rect.left)/rect.width,0.05,0.95);
+  }
+  function onPointer(e){
+    e.preventDefault();
+    if(e.buttons!==undefined&&e.type==="pointermove"&&e.buttons===0&&e.pointerType==="mouse")return;
+    moveTo(e.clientX);
+  }
+  area.addEventListener("pointerdown",onPointer);
+  area.addEventListener("pointermove",onPointer);
+  area.addEventListener("contextmenu",function(e){e.preventDefault();});
+  var offKey=onKey(function(e){
+    if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+      keys[e.key]=true;e.preventDefault();
+    }
+  });
+  function onUp(e){delete keys[e.key];}
+  window.addEventListener("keyup",onUp);
+  raf=requestAnimationFrame(loop);
+  var timer=setInterval(function(){
+    if(ctx.nowHost()>=ctx.endsAt-50){
+      submit(ctx.nowHost()-startAt);clearInterval(timer);
+    }
+  },100);
+  return{destroy:function(){
+    cancelAnimationFrame(raf);clearInterval(timer);offKey();
+    window.removeEventListener("keyup",onUp);
+    submit(ctx.nowHost()-startAt);
+  }};
+}
+
+/* ---------- 17. ねらいうちフリック ---------- */
+var TARGET_BALL={x:0.5,y:0.88};
+var TARGET_RINGS=[
+  {dist:0.05,points:100,color:"#ef4444"},
+  {dist:0.10,points:80,color:"#f97316"},
+  {dist:0.16,points:60,color:"#facc15"},
+  {dist:0.23,points:40,color:"#4ade80"},
+  {dist:0.31,points:20,color:"#38bdf8"}
+];
+function targetPointsFor(dist){
+  for(var i=0;i<TARGET_RINGS.length;i++)
+    if(dist<=TARGET_RINGS[i].dist)return TARGET_RINGS[i].points;
+  return 0;
+}
+function mountTarget(el,ctx){
+  var positions=(ctx.state.targetPositions&&ctx.state.targetPositions.length===5)
+    ?ctx.state.targetPositions:generateTargetPositions();
+  var throwNo=0,rounds=[],submitted=false,phase="aim";
+  var drag=null,ballPos={x:TARGET_BALL.x,y:TARGET_BALL.y},timers=[];
+  function later(ms,fn){var id=setTimeout(fn,ms);timers.push(id);return id;}
+  function total(){return rounds.reduce(function(a,b){return a+b;},0);}
+  function draw(power){
+    var target=positions[throwNo]||positions[positions.length-1];
+    var rings=TARGET_RINGS.slice().reverse().map(function(ring){
+      /* リング半径はステージ高さ基準のpxで描く(判定距離と一致) */
+      return '<span class="target-ring" data-ring="'+ring.dist+'" style="left:'+
+        (safeFrac(target.x)*100)+"%;top:"+(safeFrac(target.y)*100)+"%;background-color:"+ring.color+
+        ';opacity:.85"></span>';
+    }).join("");
+    el.innerHTML='<div class="game-area game-center" style="padding:.5rem">'+
+      '<div style="display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center" class="xbold">'+
+        '<span class="pill ghost">'+(throwNo+1)+' / 5投</span>'+
+        '<span class="pill ghost">合計 '+total()+'点</span>'+
+        '<span class="pill ghost" data-target-note>'+
+          (phase==="aim"?"ボールをフリック!":phase==="fly"?"飛んでる…":"")+"</span></div>"+
+      '<div class="target-stage" data-target-stage aria-label="的とボール">'+
+        rings+
+        '<span class="target-aim" data-target-aim hidden></span>'+
+        '<span class="target-ball" data-target-ball style="left:'+(ballPos.x*100)+
+          "%;top:"+(ballPos.y*100)+'%"></span>'+
+      "</div>"+
+      '<div class="power-track" aria-label="フリックの強さ">'+
+        '<div class="power-fill" data-power-fill style="width:'+
+          Math.round((power||0)*100)+'%"></div></div>'+
+      '<p class="bold" style="margin:.35rem 0 0;color:#fff">強さゲージ</p>'+
+      "</div>";
+    sizeRings();
+    bindStage();
+  }
+  function sizeRings(){
+    var stage=el.querySelector("[data-target-stage]");
+    if(!stage)return;
+    var h=stage.clientHeight;
+    el.querySelectorAll("[data-ring]").forEach(function(ringEl){
+      var d=Number(ringEl.getAttribute("data-ring"))*2*h;
+      ringEl.style.width=d+"px";ringEl.style.height=d+"px";
+    });
+  }
+  function stagePoint(e){
+    var stage=el.querySelector("[data-target-stage]");
+    var rect=stage.getBoundingClientRect();
+    return{x:(e.clientX-rect.left)/rect.width,
+      y:(e.clientY-rect.top)/rect.height,
+      w:rect.width,h:rect.height,t:performance.now()};
+  }
+  function landingFor(d){
+    /* 変位と勢い(速度)の両方で飛び先が決まる */
+    var dx=d.cur.x-d.start.x,dy=d.cur.y-d.start.y;
+    var dt=Math.max(30,d.cur.t-d.start.t)/1000;
+    var vx=dx/dt,vy=dy/dt;
+    return{
+      x:TARGET_BALL.x+dx*1.3+vx*0.06,
+      y:TARGET_BALL.y+dy*1.3+vy*0.06
+    };
+  }
+  function bindStage(){
+    var stage=el.querySelector("[data-target-stage]");
+    if(!stage)return;
+    stage.addEventListener("pointerdown",function(e){
+      if(submitted||phase!=="aim")return;
+      e.preventDefault();
+      var pt=stagePoint(e);
+      drag={start:pt,cur:pt};
+      if(stage.setPointerCapture){
+        try{stage.setPointerCapture(e.pointerId);}catch(err){}
+      }
+    });
+    stage.addEventListener("pointermove",function(e){
+      if(!drag||phase!=="aim")return;
+      e.preventDefault();
+      drag.cur=stagePoint(e);
+      var land=landingFor(drag);
+      var power=clamp(Math.hypot(land.x-TARGET_BALL.x,land.y-TARGET_BALL.y)/0.9,0,1);
+      var fill=el.querySelector("[data-power-fill]");
+      if(fill)fill.style.width=Math.round(power*100)+"%";
+      var aim=el.querySelector("[data-target-aim]");
+      if(aim){
+        var rect=stage.getBoundingClientRect();
+        var dxPx=(drag.cur.x-drag.start.x)*rect.width;
+        var dyPx=(drag.cur.y-drag.start.y)*rect.height;
+        aim.hidden=false;
+        aim.style.left=(TARGET_BALL.x*100)+"%";
+        aim.style.top=(TARGET_BALL.y*100)+"%";
+        aim.style.width=Math.hypot(dxPx,dyPx)+"px";
+        aim.style.transform="rotate("+Math.atan2(dyPx,dxPx)+"rad)";
+      }
+    });
+    function release(e){
+      if(!drag||phase!=="aim")return;
+      e.preventDefault();
+      drag.cur=stagePoint(e);
+      var land=landingFor(drag);
+      var moved=Math.hypot(drag.cur.x-drag.start.x,drag.cur.y-drag.start.y);
+      drag=null;
+      if(moved<0.03){draw(0);return;}
+      throwBall(land);
+    }
+    stage.addEventListener("pointerup",release);
+    stage.addEventListener("pointercancel",function(){drag=null;draw(0);});
+    stage.addEventListener("contextmenu",function(e){e.preventDefault();});
+  }
+  function throwBall(land){
+    phase="fly";
+    var from={x:ballPos.x,y:ballPos.y},startT=performance.now();
+    function anim(t){
+      var frac=clamp((t-startT)/450,0,1);
+      var ease=1-Math.pow(1-frac,2);
+      ballPos={x:from.x+(land.x-from.x)*ease,
+        y:from.y+(land.y-from.y)*ease-Math.sin(frac*Math.PI)*0.05};
+      var ball=el.querySelector("[data-target-ball]");
+      if(ball){
+        ball.style.left=(ballPos.x*100)+"%";
+        ball.style.top=(ballPos.y*100)+"%";
+      }
+      if(frac<1&&!submitted){requestAnimationFrame(anim);return;}
+      ballPos={x:land.x,y:land.y};
+      var target=positions[throwNo];
+      var stage=el.querySelector("[data-target-stage]");
+      var aspect=stage&&stage.clientHeight>0
+        ?stage.clientWidth/stage.clientHeight:0.7;
+      var dist=Math.hypot((land.x-target.x)*aspect,land.y-target.y);
+      var points=targetPointsFor(dist);
+      rounds[throwNo]=points;
+      ctx.submitProgress(total(),total()+"点",true);
+      phase="result";draw(0);
+      var note=el.querySelector("[data-target-note]");
+      if(note)note.textContent=points===100?"🎯 中心! 100点":
+        points>0?points+"点!":"外れ… 0点";
+      later(1000,function(){
+        if(submitted)return;
+        if(throwNo+1>=positions.length){submit();return;}
+        throwNo++;
+        ballPos={x:TARGET_BALL.x,y:TARGET_BALL.y};
+        phase="aim";draw(0);
+      });
+    }
+    requestAnimationFrame(anim);
+  }
+  function submit(){
+    if(submitted)return;submitted=true;
+    while(rounds.length<5)rounds.push(0);
+    ctx.submitResult({game:"target",rounds:rounds.slice(0,5)});
+  }
+  draw(0);
+  var timer=setInterval(function(){
+    if(ctx.nowHost()>=ctx.endsAt-50){submit();clearInterval(timer);}
+  },100);
+  return{destroy:function(){
+    clearInterval(timer);
+    timers.forEach(function(id){clearTimeout(id);});
+    submit();
+  }};
+}
+
+/* ---------- 18. かぶり回避 ---------- */
+function mountKaburi(el,ctx){
+  var selected=0,submitted=false;
+  function draw(){
+    if(submitted){
+      el.innerHTML='<div class="game-area game-center" style="padding:.5rem">'+
+        '<div class="result-card pop-in">'+
+          '<div class="xbold" style="font-size:2.25rem">🫣 '+selected+'を選んだ</div>'+
+          '<p class="bold" style="margin:.5rem 0 0;color:#5b7a99">みんなが選び終わったら一斉公開…</p>'+
+        "</div></div>";
+      return;
+    }
+    el.innerHTML='<div class="game-area game-center" style="padding:.5rem">'+
+      '<div class="stroop-mode pop-in" style="background-color:#6d28d9">秘密に1つ選んで!</div>'+
+      '<p class="bold" style="margin:.6rem 0 0;color:#fff;text-align:center">'+
+        '小さい数字ほど強いけど、かぶると最下位</p>'+
+      '<div class="kaburi-grid">'+
+        [1,2,3,4,5,6,7,8,9,10].map(function(n){
+          return '<button type="button" data-kaburi-num="'+n+'" aria-label="数字 '+n+
+            'を選ぶ"'+(selected===n?' class="selected"':"")+">"+n+"</button>";
+        }).join("")+"</div>"+
+      '<button type="button" class="chunky wide" data-kaburi-decide style="margin-top:1rem;max-width:24rem;'+
+        chunkyStyle("#6d28d9")+'"'+(selected?"":" disabled")+">"+
+        (selected?selected+"で決定!":"数字を選んでね")+"</button>"+
+      "</div>";
+    el.querySelectorAll("[data-kaburi-num]").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        selected=Number(btn.getAttribute("data-kaburi-num"));
+        draw();
+      });
+    });
+    var decide=el.querySelector("[data-kaburi-decide]");
+    if(decide)decide.addEventListener("click",function(){
+      if(selected)submit(selected);
+    });
+  }
+  function submit(pick){
+    if(submitted)return;submitted=true;
+    selected=pick;
+    draw();
+    ctx.submitResult({game:"kaburi",pick:pick});
+  }
+  ctx.submitProgress(0,"選択中…",true);
+  draw();
+  var timer=setInterval(function(){
+    if(ctx.nowHost()>=ctx.endsAt-50){
+      /* 時間切れはランダム決定 */
+      submit(selected||1+Math.floor(Math.random()*10));
+      clearInterval(timer);
+    }
+  },100);
+  return{destroy:function(){
+    clearInterval(timer);
+    if(!submitted)submit(selected||1+Math.floor(Math.random()*10));
+  }};
+}
+
+/* ---------- 19. 宝探し ---------- */
+function mountTreasure(el,ctx){
+  var pos=isTreasurePos(ctx.state.treasurePos)
+    ?ctx.state.treasurePos:generateTreasurePos();
+  var dug=[],dugDist={},submitted=false,found=false,lastNote="マスをタップして掘ろう!";
+  function bestDist(){
+    var best=14;
+    dug.forEach(function(c){if(dugDist[c]<best)best=dugDist[c];});
+    return best;
+  }
+  function distColor(d){
+    /* 近いほど赤く、遠いほど青く */
+    var hue=Math.round((clamp(d,1,14)-1)/13*220);
+    return "hsl("+hue+",85%,52%)";
+  }
+  function draw(){
+    var cells="";
+    for(var i=0;i<64;i++){
+      var x=i%8,y=Math.floor(i/8);
+      var isTreasureCell=(x===pos.x&&y===pos.y);
+      if(dugDist[i]!==undefined){
+        if(dugDist[i]===0){
+          cells+='<button type="button" class="found pop-in" disabled '+
+            'aria-label="左から'+(x+1)+'・上から'+(y+1)+' 宝を発見">💎</button>';
+        }else{
+          cells+='<button type="button" class="dug" disabled '+
+            'style="background:'+distColor(dugDist[i])+'" '+
+            'aria-label="左から'+(x+1)+'・上から'+(y+1)+' 距離'+dugDist[i]+'">'+
+            dugDist[i]+"</button>";
+        }
+      }else if(submitted&&isTreasureCell){
+        cells+='<button type="button" class="revealed" disabled '+
+          'aria-label="宝はここでした">💎</button>';
+      }else{
+        cells+='<button type="button" data-treasure-cell="'+i+'" '+
+          (submitted?"disabled ":"")+
+          'aria-label="左から'+(x+1)+'・上から'+(y+1)+'を掘る">・</button>';
+      }
+    }
+    el.innerHTML='<div class="game-area game-center" style="padding:.5rem">'+
+      '<div style="display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center" class="xbold">'+
+        '<span class="pill ghost">掘った回数 '+dug.length+' / 12</span>'+
+        '<span class="pill ghost">最接近 '+(dug.length?bestDist():"—")+"</span>"+
+        '<span class="pill ghost" data-treasure-note>'+lastNote+"</span></div>"+
+      '<div class="treasure-grid" data-treasure-grid>'+cells+"</div>"+
+      '<div class="treasure-legend"><span>近い</span><span class="bar"></span><span>遠い</span></div>'+
+      '<p class="bold" style="margin:.45rem 0 0;color:#fff;text-align:center">数字は宝までの距離（タテ＋ヨコのマス数）</p>'+
+      "</div>";
+    el.querySelectorAll("[data-treasure-cell]").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        dig(Number(btn.getAttribute("data-treasure-cell")));
+      });
+    });
+  }
+  function dig(cell){
+    if(submitted||dugDist[cell]!==undefined||dug.length>=12)return;
+    var d=Math.abs((cell%8)-pos.x)+Math.abs(Math.floor(cell/8)-pos.y);
+    dug.push(cell);dugDist[cell]=d;
+    if(d===0){
+      found=true;
+      lastNote="💎 発見! "+dug.length+"手";
+      draw();
+      submit();
+      return;
+    }
+    lastNote="距離"+d+(d<=2?" かなり近い!":d<=4?" 近い!":d<=7?" まだ遠い…":" かなり遠い…");
+    ctx.submitProgress(dug.length*20+(14-bestDist()),dug.length+"/12手",true);
+    draw();
+    if(dug.length>=12){
+      lastNote="12回掘り終わった…宝はここ!";
+      draw();
+      submit();
+    }
+  }
+  function submit(){
+    if(submitted)return;submitted=true;
+    draw();
+    ctx.submitResult({game:"treasure",cells:dug.slice()});
+  }
+  ctx.submitProgress(0,"0/12手",true);
+  draw();
+  var timer=setInterval(function(){
+    if(ctx.nowHost()>=ctx.endsAt-50){
+      if(!found)lastNote="時間切れ…宝はここ!";
+      submit();clearInterval(timer);
+    }
+  },100);
+  return{destroy:function(){
+    clearInterval(timer);
+    submit();
+  }};
+}
+
+/* ---------- 20. バランス維持 ---------- */
+function mountBalance(el,ctx){
+  var startAt=ctx.state.gameStartsAt;
+  var wind=isBalanceWind(ctx.state.balanceWind)
+    ?ctx.state.balanceWind:generateBalanceWind();
+  el.innerHTML='<div class="game-area balance-wrap">'+
+    '<div style="display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap" class="xbold">'+
+      '<span class="pill ghost">生存 <span data-balance-time>0.0</span>秒</span>'+
+      '<span class="pill ghost" data-balance-wind>風 —</span>'+
+      '<span class="pill ghost" data-balance-note>指の位置で板が傾くよ!</span></div>'+
+    '<div class="balance-area" data-balance-area><canvas data-balance-canvas></canvas></div>'+
+    "</div>";
+  var area=el.querySelector("[data-balance-area]");
+  var canvas=el.querySelector("[data-balance-canvas]");
+  var timeEl=el.querySelector("[data-balance-time]");
+  var windEl=el.querySelector("[data-balance-wind]");
+  var noteEl=el.querySelector("[data-balance-note]");
+  var ballX=0,ballV=0,tilt=0,pointerTilt=0,hasPointer=false,keys={};
+  var submitted=false,dead=false,cleared=false,deadAt=0,fallDir=1;
+  var raf=0,lastT=performance.now(),lastProgressSec=-1,lastWindLevel=null;
+  function windAt(elapsedMs){
+    var idx=clamp(elapsedMs/500,0,59.999);
+    var i=Math.floor(idx),frac=idx-i;
+    var smooth=(1-Math.cos(frac*Math.PI))/2;
+    return wind[i]*(1-smooth)+wind[i+1]*smooth;
+  }
+  function measure(){
+    var w=area.clientWidth,h=area.clientHeight;
+    var dpr=Math.min(2,window.devicePixelRatio||1);
+    if(w>0&&h>0&&(canvas.width!==Math.round(w*dpr)||
+        canvas.height!==Math.round(h*dpr))){
+      canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+    }
+    return{w:w,h:h,dpr:dpr};
+  }
+  function submit(survivalMs){
+    if(submitted)return;submitted=true;
+    ctx.submitResult({game:"balance",
+      survivalMs:clamp(Math.round(survivalMs),0,30000)});
+  }
+  function draw(elapsed,windAccel){
+    var size=measure(),w=size.w,h=size.h;
+    if(w<=0||h<=0)return;
+    var g=canvas.getContext("2d");
+    g.setTransform(size.dpr,0,0,size.dpr,0,0);
+    g.clearRect(0,0,w,h);
+    var pivotX=w/2,pivotY=h*0.60;
+    var boardLen=Math.min(w*0.94,430),boardThick=15;
+    var angle=tilt*0.30;
+    var ballR=clamp(Math.min(w,h)*0.048,16,25);
+    /* 地面と支点 */
+    g.fillStyle="rgba(146,64,14,.28)";
+    g.beginPath();
+    g.ellipse(pivotX,h*0.92,boardLen*0.42,13,0,0,Math.PI*2);
+    g.fill();
+    g.fillStyle="#78716c";
+    g.beginPath();
+    g.moveTo(pivotX,pivotY+4);
+    g.lineTo(pivotX-34,h*0.92);
+    g.lineTo(pivotX+34,h*0.92);
+    g.closePath();g.fill();
+    g.fillStyle="#a8a29e";
+    g.beginPath();
+    g.moveTo(pivotX,pivotY+4);
+    g.lineTo(pivotX-34,h*0.92);
+    g.lineTo(pivotX,h*0.92);
+    g.closePath();g.fill();
+    /* 中央ガイド */
+    g.strokeStyle="rgba(30,58,95,.28)";
+    g.lineWidth=2;g.setLineDash([5,7]);
+    g.beginPath();g.moveTo(pivotX,h*0.10);g.lineTo(pivotX,pivotY-boardThick);
+    g.stroke();g.setLineDash([]);
+    /* 風の矢印 */
+    var windLevel=Math.round(clamp(windAccel,-1.5,1.5)/0.5);
+    if(windLevel!==0&&!dead&&!cleared){
+      var dir=windLevel>0?1:-1,count=Math.abs(windLevel);
+      g.fillStyle="rgba(2,132,199,.75)";
+      g.font="800 "+Math.round(clamp(w*0.055,17,24))+"px sans-serif";
+      g.textAlign="center";g.textBaseline="middle";
+      var arrows="";
+      for(var ai=0;ai<count;ai++)arrows+=(dir>0?"›":"‹");
+      g.fillText("💨 "+arrows,pivotX+dir*w*0.24,h*0.13);
+    }
+    /* 板 */
+    g.save();
+    g.translate(pivotX,pivotY);
+    g.rotate(angle);
+    var grad=g.createLinearGradient(0,-boardThick/2,0,boardThick/2);
+    grad.addColorStop(0,"#f59e0b");grad.addColorStop(1,"#b45309");
+    g.fillStyle=grad;
+    g.beginPath();
+    if(g.roundRect)g.roundRect(-boardLen/2,-boardThick/2,boardLen,boardThick,7);
+    else g.rect(-boardLen/2,-boardThick/2,boardLen,boardThick);
+    g.fill();
+    /* 端の危険ゾーンと中央マーク */
+    g.fillStyle="rgba(239,68,68,.85)";
+    g.fillRect(-boardLen/2,-boardThick/2,boardLen*0.07,boardThick);
+    g.fillRect(boardLen/2-boardLen*0.07,-boardThick/2,boardLen*0.07,boardThick);
+    g.fillStyle="#fff";
+    g.fillRect(-2,-boardThick/2,4,boardThick);
+    g.restore();
+    /* ボール */
+    var alongX=clamp(ballX,-1.08,1.08)*boardLen/2;
+    var localY=-(boardThick/2+ballR-2);
+    var bx=pivotX+alongX*Math.cos(angle)-localY*Math.sin(angle);
+    var by=pivotY+alongX*Math.sin(angle)+localY*Math.cos(angle);
+    if(dead){
+      var fallT=Math.min(1.2,(performance.now()-deadAt)/1000);
+      bx+=fallDir*fallT*46;
+      by+=0.5*620*fallT*fallT;
+    }
+    var danger=Math.abs(ballX)>0.78&&!dead;
+    var ballGrad=g.createRadialGradient(
+      bx-ballR*0.35,by-ballR*0.4,ballR*0.2,bx,by,ballR);
+    ballGrad.addColorStop(0,"#fff1f2");
+    ballGrad.addColorStop(0.45,danger?"#f87171":"#f472b6");
+    ballGrad.addColorStop(1,danger?"#b91c1c":"#db2777");
+    g.fillStyle=ballGrad;
+    g.beginPath();g.arc(bx,by,ballR,0,Math.PI*2);g.fill();
+    g.strokeStyle="rgba(255,255,255,.9)";g.lineWidth=2.5;g.stroke();
+    /* 顔(転がりに合わせて回る) */
+    g.save();
+    g.translate(bx,by);g.rotate(ballX*3.2);
+    g.fillStyle="#1e3a5f";
+    g.beginPath();g.arc(-ballR*0.32,-ballR*0.12,ballR*0.10,0,Math.PI*2);g.fill();
+    g.beginPath();g.arc(ballR*0.32,-ballR*0.12,ballR*0.10,0,Math.PI*2);g.fill();
+    g.strokeStyle="#1e3a5f";g.lineWidth=2;
+    g.beginPath();
+    if(dead)g.arc(0,ballR*0.48,ballR*0.26,Math.PI*1.15,Math.PI*1.85);
+    else g.arc(0,ballR*0.08,ballR*0.34,Math.PI*0.2,Math.PI*0.8);
+    g.stroke();
+    g.restore();
+  }
+  function loop(t){
+    var dt=Math.min(0.05,Math.max(0,(t-lastT)/1000));lastT=t;
+    var elapsed=Math.max(0,ctx.nowHost()-startAt);
+    var fracT=clamp(elapsed/30000,0,1);
+    var windAccel=windAt(elapsed)*(0.22+1.40*Math.pow(fracT,1.3));
+    if(!dead&&!cleared){
+      var keyDir=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);
+      var target=keyDir!==0?keyDir:(hasPointer?pointerTilt:0);
+      /* 遅延を感じないよう目標の傾きへ素早く追従 */
+      tilt+=(target-tilt)*Math.min(1,dt*20);
+      var accel=tilt*2.3+windAccel+ballX*(0.12+0.65*fracT);
+      ballV+=accel*dt;
+      ballV*=Math.exp(-0.45*dt);
+      ballX+=ballV*dt;
+      if(Math.abs(ballX)>=1){
+        dead=true;fallDir=ballX>0?1:-1;deadAt=performance.now();
+        if(noteEl)noteEl.textContent="💥 落ちた!";
+        submit(elapsed);
+      }else if(elapsed>=30000){
+        cleared=true;
+        if(noteEl)noteEl.textContent="🎉 クリア!";
+        submit(30000);
+      }
+    }else{
+      tilt+=(0-tilt)*Math.min(1,dt*4);
+    }
+    draw(elapsed,windAccel);
+    if(timeEl)timeEl.textContent=(Math.min(elapsed,30000)/1000).toFixed(1);
+    var windLevel=Math.round(clamp(windAccel,-1.5,1.5)/0.5);
+    if(windEl&&windLevel!==lastWindLevel){
+      lastWindLevel=windLevel;
+      var arrows2="";
+      for(var wi=0;wi<Math.abs(windLevel);wi++)
+        arrows2+=(windLevel>0?"→":"←");
+      windEl.textContent="風 "+(arrows2||"—");
+    }
+    var sec=Math.floor(elapsed/100);
+    if(sec!==lastProgressSec&&!submitted){
+      lastProgressSec=sec;
+      ctx.submitProgress(sec,(Math.min(elapsed,30000)/1000).toFixed(1)+"秒");
+    }
+    if(dead&&performance.now()-deadAt>1400)return;
+    if(cleared&&elapsed>31500)return;
+    raf=requestAnimationFrame(loop);
+  }
+  function setPointerTilt(clientX){
+    var rect=area.getBoundingClientRect();
+    if(rect.width<=0)return;
+    /* 指の位置が中央なら水平、左右にずらすほどその側へ傾く */
+    pointerTilt=clamp(((clientX-rect.left)/rect.width-0.5)*2/0.76,-1,1);
+    hasPointer=true;
+  }
+  area.addEventListener("pointerdown",function(e){
+    e.preventDefault();setPointerTilt(e.clientX);
+  });
+  area.addEventListener("pointermove",function(e){
+    if(e.pointerType!=="mouse"&&e.buttons===0)return;
+    e.preventDefault();setPointerTilt(e.clientX);
+  });
+  function releasePointer(e){
+    if(e.pointerType!=="mouse")hasPointer=false;
+  }
+  area.addEventListener("pointerup",releasePointer);
+  area.addEventListener("pointercancel",releasePointer);
+  area.addEventListener("pointerleave",function(){hasPointer=false;});
+  area.addEventListener("contextmenu",function(e){e.preventDefault();});
+  var offKey=onKey(function(e){
+    if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+      keys[e.key]=true;e.preventDefault();
+    }
+  });
+  function onUp(e){delete keys[e.key];}
+  window.addEventListener("keyup",onUp);
+  raf=requestAnimationFrame(loop);
+  var timer=setInterval(function(){
+    if(ctx.nowHost()>=ctx.endsAt-50){
+      submit(ctx.nowHost()-startAt);clearInterval(timer);
+    }
+  },100);
+  return{destroy:function(){
+    cancelAnimationFrame(raf);clearInterval(timer);offKey();
+    window.removeEventListener("keyup",onUp);
+    submit(ctx.nowHost()-startAt);
+  }};
+}
+
 /* ---------- 説明・ためしプレイ ---------- */
 function makePracticeState(gameId,startsAt){
   var duration=gameDuration(gameId);
@@ -3573,6 +5597,14 @@ function makePracticeState(gameId,startsAt){
     sequence:gameId==="memory"?generateSequence():[],
     drops:gameId==="catch"?generateDrops():[],
     zones:gameId==="gauge"?generateZones():[],
+    countRounds:gameId==="count"?generateCountRounds():[],
+    calcQuestions:gameId==="calc"?generateCalcQuestions():[],
+    whackSpawns:gameId==="whack"?generateWhackSpawns():[],
+    colorTargets:gameId==="color"?generateColorTargets():[],
+    dodgeObstacles:gameId==="dodge"?generateDodgeObstacles():[],
+    targetPositions:gameId==="target"?generateTargetPositions():[],
+    treasurePos:gameId==="treasure"?generateTreasurePos():null,
+    balanceWind:gameId==="balance"?generateBalanceWind():[],
     phaseEndsAt:startsAt+duration,gameStartsAt:startsAt,
     serverNow:Date.now(),createdAt:startsAt,expiresAt:startsAt+ROOM_TTL_MS,
     matchNo:1,epoch:1,
@@ -3582,7 +5614,7 @@ function makePracticeState(gameId,startsAt){
     results:[]
   };
 }
-function practiceRecordOf(sub,cueDir){
+function practiceRecordOf(sub,cueDir,state){
   switch(sub.game){
     case "flick":
       if(sub.dir===null||sub.reactionMs>3000)return{detail:"時間切れ",score:0};
@@ -3604,6 +5636,41 @@ function practiceRecordOf(sub,cueDir){
         score:memoryScore(sub.best,sub.correctInRound)};
     case "catch":
       return{detail:catchDetail(sub.score,sub.catches),score:sub.score};
+    case "count":
+      var cres=countResult(sub.answers,(state&&state.countRounds)||[]);
+      return{detail:cres.detail,score:cres.score};
+    case "calc":
+      return{detail:calcDetail(sub.correct,sub.misses),
+        score:calcScore(sub.correct,sub.misses)};
+    case "whack":
+      return{detail:whackDetail(sub.score),score:sub.score};
+    case "blackjack":
+      var btotal3=handTotal(sub.cards).total;
+      return{detail:handDetail(sub.cards),score:blackjackScore(btotal3)};
+    case "color":
+      var colres3=colorResult(sub.answers,(state&&state.colorTargets)||[]);
+      return{detail:colres3.detail,score:colres3.score};
+    case "dodge":
+      return{detail:dodgeDetail(sub.survivalMs),score:sub.survivalMs};
+    case "target":
+      var ttotal3=sub.rounds.reduce(function(a,b){return a+b;},0);
+      return{detail:targetDetail(ttotal3,sub.rounds),score:ttotal3};
+    case "kaburi":
+      /* ためしプレイではCPU5人と読み合う */
+      var others=[],counts={};
+      for(var ki=0;ki<5;ki++)others.push(kaburiCpuPick("normal",6));
+      others.concat([sub.pick]).forEach(function(n){
+        counts[n]=(counts[n]||0)+1;
+      });
+      var dup3=counts[sub.pick]>1;
+      return{detail:sub.pick+"を選んだ（"+(dup3?"かぶった!":"かぶりなし")+
+          "・他の人: "+others.join("/")+"）",
+        score:dup3?0:100-sub.pick};
+    case "treasure":
+      var tres2=treasureResult(sub.cells,state&&state.treasurePos);
+      return{detail:tres2.detail,score:tres2.score};
+    case "balance":
+      return{detail:balanceDetail(sub.survivalMs),score:sub.survivalMs};
     case "gauge":
       var rounds=sub.rounds.slice();
       while(rounds.length<5)rounds.push(0);
@@ -3733,7 +5800,7 @@ function renderPractice(){
           finishPractice(detail,score,pr.gameId==="rhythm"?1200:900);
         },
         submitResult:function(sub){
-          var r=practiceRecordOf(sub,pr.cueDir);
+          var r=practiceRecordOf(sub,pr.cueDir,pr.state);
           finishPractice(r.detail,r.score,
             (sub.game==="flick"||sub.game==="stop10")?1400:1000);
         },
@@ -3812,8 +5879,8 @@ function renderPractice(){
     '<div class="game-grid" style="margin-top:.5rem">'+
       GAMES.filter(function(g){return g.id!==pr.gameId;}).map(function(g){
         return '<button type="button" class="game-card" data-action="practice-open" data-game="'+g.id+'" aria-label="'+esc(g.title)+'の説明とためしプレイ">'+
-          '<span style="color:'+g.color+'">ミニゲーム</span>'+
-          '<div class="g-name">'+g.emoji+" "+esc(g.title)+"</div></button>";
+          '<span class="g-icon" style="background-color:'+g.color+'" aria-hidden="true">'+g.emoji+"</span>"+
+          '<span class="g-name">'+esc(g.title)+"</span></button>";
       }).join("")+
     "</div></div></div>";
   setScreen("practice-explain",sig,html,false);
@@ -4016,7 +6083,15 @@ var PartyGameExports={
   resolvePlaylist:resolvePlaylist,playlistImpossible:playlistImpossible,
   generateDrops:generateDrops,catchMaxScore:catchMaxScore,
   PartyClient:PartyClient,roomTopic:roomTopic,MAX_PLAYERS:MAX_PLAYERS,
-  rhythmBeatTimes:rhythmBeatTimes,gameDuration:gameDuration
+  rhythmBeatTimes:rhythmBeatTimes,gameDuration:gameDuration,
+  generateCountRounds:generateCountRounds,generateCalcQuestions:generateCalcQuestions,
+  countResult:countResult,generateWhackSpawns:generateWhackSpawns,
+  whackMaxScore:whackMaxScore,handTotal:handTotal,handDetail:handDetail,
+  generateColorTargets:generateColorTargets,colorResult:colorResult,
+  generateDodgeObstacles:generateDodgeObstacles,
+  generateTargetPositions:generateTargetPositions,kaburiCpuPick:kaburiCpuPick,
+  generateTreasurePos:generateTreasurePos,treasureResult:treasureResult,
+  generateBalanceWind:generateBalanceWind,balanceDetail:balanceDetail
 };
 if(typeof module!=="undefined"&&module.exports){
   module.exports=PartyGameExports;
