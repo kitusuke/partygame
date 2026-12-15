@@ -849,19 +849,24 @@ function safeFrac(v){v=Number(v);return isFinite(v)?clamp(v,-0.2,1.2):0;}
 function safeInt(v,lo,hi){v=Math.round(Number(v));return isFinite(v)?clamp(v,lo,hi):lo;}
 
 /* よけまくれ: 障害物パターンはホストが生成して全員同じ。
-   最大60秒。難易度カーブは frac^1.35 で序盤(0〜15秒)は易しめに始まり、
+   最大60秒。難易度カーブは frac^1.2 で序盤(0〜15秒)は易しめに始まり、
    落下速度と密度が段階的に上がって後半(45〜60秒)はかなり厳しくなる。
-   落下時間 2700ms→1000ms、出現間隔 平均850ms→260ms */
+   落下時間 2350ms→850ms、出現間隔 平均720ms→215ms
+   (旧: 落下2700→1000ms・間隔850→260ms・frac^1.35。各時点で約1〜2割厳しい)
+   隙間の保証: 障害物は1つずつ出現し、落下時間もほぼ同じなので到達は
+   出現間隔ぶんずれる(最短でも間隔×0.7)。1個が塞ぐ幅は判定±0.05の
+   0.10だけで、移動速度上限1.45/秒なら間隔の間に0.15以上動けるため、
+   どの時点でも避ける隙間は常に残る */
 function generateDodgeObstacles(){
   var out=[],t=700;
   while(t<59500){
     var frac=t/60000;
-    var diff=Math.pow(frac,1.35);
+    var diff=Math.pow(frac,1.2);
     out.push({atMs:Math.round(t),
       x:Math.round((0.05+Math.random()*0.90)*1000)/1000,
-      fallMs:Math.round(2700-diff*1700),
+      fallMs:Math.round(2350-diff*1500),
       variant:Math.floor(Math.random()*3)});
-    var interval=850-diff*590;
+    var interval=720-diff*505;
     t+=interval*(0.7+Math.random()*0.6);
   }
   return out;
@@ -1173,8 +1178,9 @@ function cpuPlan(gameId,level,data){
       finishOffset:Math.round(30000+Math.random()*25000)};
   }
   if(gameId==="dodge"){
-    /* 生存時間の目安 よわい15〜30秒 / ふつう28〜45秒 / つよい42〜60秒 */
-    var drange=level==="weak"?[15,30]:level==="strong"?[42,60]:[28,45];
+    /* 生存時間の目安 よわい12〜25秒 / ふつう24〜40秒 / つよい38〜56秒
+       (難易度アップに合わせて旧15〜30/28〜45/42〜60から少し下げた) */
+    var drange=level==="weak"?[12,25]:level==="strong"?[38,56]:[24,40];
     var survival=clamp(bell(drange[0],drange[1])*Math.pow(form,0.7),5,60);
     var survivalMs=Math.round(survival*1000);
     if(survivalMs>59500)survivalMs=60000;
