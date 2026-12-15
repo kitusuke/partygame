@@ -344,11 +344,12 @@ var RHYTHM_BEATS=rhythmBeatTimes();
 var RHYTHM_MAX_MISSES=4;
 var RHYTHM_DURATION=RHYTHM_BEATS[RHYTHM_BEATS.length-1]+900;
 function gameDuration(id){return id==="rhythm"?RHYTHM_DURATION:gameById(id).duration;}
+/* 判定幅: PERFECT ±70ms / GOOD ±140ms(拍間隔が短いときは間隔比でさらに狭まる) */
 function rhythmWindows(i){
   var beat=RHYTHM_BEATS[i]||0, prev=i>0?(RHYTHM_BEATS[i-1]||0):0;
   var next=RHYTHM_BEATS[i+1];
   var interval=Math.min(beat-prev, next!==undefined?next-beat:beat-prev);
-  return {perfect:Math.min(90,interval*0.19), good:Math.min(180,interval*0.38)};
+  return {perfect:Math.min(70,interval*0.15), good:Math.min(140,interval*0.30)};
 }
 
 function clamp(v,lo,hi){return Math.max(lo,Math.min(hi,v));}
@@ -534,9 +535,10 @@ function cpuPlan(gameId,level,drops){
       finishOffset:Math.round(rolls*(2200+Math.random()*2200))};
   }
   if(gameId==="rhythm"){
-    var conf=level==="weak"?{missBase:0.04,missSlope:0.25,perfectRatio:0.4}
-      :level==="strong"?{missBase:0.0035,missSlope:0.045,perfectRatio:0.72}
-      :{missBase:0.01,missSlope:0.1,perfectRatio:0.58};
+    /* 判定幅±70/±140msに合わせて成績も少し下げる(クリア率目安 よわい約2%/ふつう約50%/つよい約90%) */
+    var conf=level==="weak"?{missBase:0.045,missSlope:0.28,perfectRatio:0.35}
+      :level==="strong"?{missBase:0.006,missSlope:0.06,perfectRatio:0.65}
+      :{missBase:0.013,missSlope:0.12,perfectRatio:0.5};
     var perfectRatio=clamp(conf.perfectRatio+(form-1)*0.3,0.15,0.85);
     var misses=0,perfects=0,goods=0,reached=0,finishOffset=RHYTHM_DURATION;
     for(var i=0;i<RHYTHM_BEATS.length;i++){
@@ -586,9 +588,11 @@ function cpuPlan(gameId,level,drops){
     return{score:stroopScore(correct,tmisses),detail:stroopDetail(correct,tmisses),finishOffset:gameDuration("stroop")};
   }
   if(gameId==="memory"){
-    var mrange=level==="weak"?[4,6]:level==="strong"?[8,11]:[6,8];
-    var mcap=level==="weak"?8:level==="strong"?12:10;
-    var best=Math.round(clamp(bell(mrange[0],mrange[1])*form,2,mcap));
+    /* 到達桁数の中央値 よわい4桁(3〜5)/ふつう6桁(5〜7)/つよい8桁(7〜9)。
+       上限は番狂わせで1桁上まで。最低でも最初の3桁は完璧に再現した扱い */
+    var mrange=level==="weak"?[3,5]:level==="strong"?[7,9]:[5,7];
+    var mcap=level==="weak"?6:level==="strong"?10:8;
+    var best=Math.round(clamp(bell(mrange[0],mrange[1])*form,3,mcap));
     var correctInRound=Math.floor(((Math.random()+Math.random())/2)*(best+1));
     var mtime=Math.min(58000,best*5500+Math.random()*6000);
     return{score:memoryScore(best,correctInRound),detail:memoryDetail(best,correctInRound),finishOffset:Math.round(mtime)};
