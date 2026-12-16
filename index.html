@@ -418,7 +418,8 @@ var GAMES=[
    "お手本の色は全員同じ。色の誤差の合計が小さいほど上位"]},
  {id:"dodge",title:"よけまくれ",emoji:"💨",color:"#0f766e",duration:60000,scoreMax:60000,rules:[
    "キャラを左右に動かして、落ちてくる障害物を避けよう! PCはマウスを動かすだけで追従、スマホはドラッグ、矢印キーでもOK(速さには上限があります)",
-   "当たったら終了。最大60秒。序盤は易しめですが、進むほど落下速度と密度が上がり、後半はかなり厳しくなります。パターンは全員同じ。タブを離れている間も障害物は進みます",
+   "当たったら終了。最大60秒。序盤は易しめですが、進むほど落下速度が上がり、後半は2〜3個が同時に横並びで落ちてきます(避ける隙間はあります)。パターンは全員同じ。タブを離れている間も障害物は進みます",
+   "障害物は種類で当たり判定が違います(隕石は頭が広く尾が細め、丸太は横長、小さい石・細いトゲは狭め)。赤い枠が実際の当たり判定で、キャラの赤枠と重なると当たります",
    "生存時間が長いほど上位。60秒耐えたらクリアで最上位、クリア者は全員同順位です"]},
  {id:"target",title:"ねらいうちフリック",emoji:"🏹",color:"#be123c",duration:75000,scoreMax:500,rules:[
    "ボールをフリック(ドラッグして離す)して的に当てよう! 全5投、的の位置と風向き・強さは投ごとに変わります(全員同じ条件)",
@@ -979,25 +980,113 @@ function rgbLabel(c){
 function safeFrac(v){v=Number(v);return isFinite(v)?clamp(v,-0.2,1.2):0;}
 function safeInt(v,lo,hi){v=Math.round(Number(v));return isFinite(v)?clamp(v,lo,hi):lo;}
 
-/* よけまくれ: 障害物パターンはホストが生成して全員同じ。
+/* よけまくれ: 障害物パターンはホストが生成して全員同じ(種類も含む)。
    最大60秒。難易度カーブは frac^1.2 で序盤(0〜15秒)は易しめに始まり、
-   落下速度と密度が段階的に上がって後半(45〜60秒)はかなり厳しくなる。
-   落下時間 2350ms→850ms、出現間隔 平均720ms→215ms
-   (旧: 落下2700→1000ms・間隔850→260ms・frac^1.35。各時点で約1〜2割厳しい)
-   隙間の保証: 障害物は1つずつ出現し、落下時間もほぼ同じなので到達は
-   出現間隔ぶんずれる(最短でも間隔×0.7)。1個が塞ぐ幅は判定±0.05の
-   0.10だけで、移動速度上限1.45/秒なら間隔の間に0.15以上動けるため、
-   どの時点でも避ける隙間は常に残る */
+   落下時間は2350ms→850ms。前半30秒は1個ずつ出現し、出現間隔は
+   平均720ms→約500ms。後半は同じタイミングで複数が横並びに落ちてくる:
+   30〜45秒は2個同時が35%→80%、45秒以降はほぼ2個以上で3個同時が
+   20%→50%。複数同時の回は次の出現までの間隔を延ばす(2個で1.45倍・
+   3個で1.85倍)ので、到達間隔は後半でもおおむね0.3秒以上空く。
+   隙間の保証: 複数同時の回は「隙間の中心」gxを先に決め、障害物の中心は
+   gxからgapHalf(2個0.17・3個0.15)以上離して左右に置く。一番広い丸太でも
+   判定の半幅+キャラの半幅は0.087なので、gxの周り±0.06以上は必ず安全。
+   種類ごとの判定の広さはこの計算に織り込み済み。
+   gxは前の隙間から、到達間隔で無理なく移動できる範囲
+   (最大0.30、間隔が短いときはもっと小さく)しか動かさない。
+   30秒以降の単独出現も、前の隙間の中心±0.14には置かないので、
+   安全なレーンが途切れることはない */
+/* 当たり判定はキャラ・障害物それぞれの矩形(hx,hy=半幅・半高さ)で、
+   赤枠同士が重なったときに当たる。見た目もこの矩形に合わせて描く。
+   隕石は頭(岩)が下・尾(炎)が上の向きで落ちてきて、判定も
+   広い頭と細い尾の2つの矩形(parts)に分けて見た目に合わせる。
+   hx,hyは全体の外接サイズ(配置・見切れ防止用) */
+var DODGE_PLAYER_HX=0.025,DODGE_PLAYER_HY=0.0225;
+var DODGE_TYPES=[
+  {name:"隕石",hx:0.042,hy:0.066,parts:[
+    {dx:0,dy:0.030,hx:0.042,hy:0.034},   /* 頭: 大きく四角い判定 */
+    {dx:0,dy:-0.032,hx:0.024,hy:0.034}]},/* 尾: 細い判定 */
+  {name:"丸太",hx:0.062,hy:0.019,parts:[
+    {dx:0,dy:0,hx:0.062,hy:0.019}]},     /* 横長の判定 */
+  {name:"小石",hx:0.022,hy:0.020,parts:[
+    {dx:0,dy:0,hx:0.022,hy:0.020}]},     /* 小さい判定 */
+  {name:"トゲ",hx:0.014,hy:0.042,parts:[
+    {dx:0,dy:0,hx:0.014,hy:0.042}]}      /* 細く縦長の判定 */
+];
+function dodgeTypeOf(ob){
+  var v=ob?Math.floor(Number(ob.variant)):0;
+  if(!isFinite(v))v=0;
+  return DODGE_TYPES[((v%DODGE_TYPES.length)+DODGE_TYPES.length)%DODGE_TYPES.length];
+}
+function dodgeTypeIndex(){
+  var r=Math.random();
+  return r<0.30?0:r<0.55?1:r<0.80?2:3;
+}
 function generateDodgeObstacles(){
   var out=[],t=700;
+  var prevGapX=0.5,prevArrivalMs=null;
+  function push(atMs,x,fallMs,variant){
+    out.push({atMs:Math.round(atMs),
+      x:Math.round(x*1000)/1000,fallMs:fallMs,variant:variant});
+  }
   while(t<59500){
     var frac=t/60000;
     var diff=Math.pow(frac,1.2);
-    out.push({atMs:Math.round(t),
-      x:Math.round((0.05+Math.random()*0.90)*1000)/1000,
-      fallMs:Math.round(2350-diff*1500),
-      variant:Math.floor(Math.random()*3)});
-    var interval=720-diff*505;
+    var fallMs=Math.round(2350-diff*1500);
+    /* キャラの高さに届くおおよその時刻(隙間の移動量を決めるのに使う) */
+    var arrivalMs=t+fallMs*0.933;
+    var count=1;
+    if(t>=45000){
+      var late=(t-45000)/15000,r=Math.random();
+      var p3=0.20+0.30*late,p1=0.10*(1-late);
+      count=r<p3?3:(r<p3+p1?1:2);
+    }else if(t>=30000){
+      count=Math.random()<0.35+0.45*((t-30000)/15000)?2:1;
+    }
+    if(count===1){
+      var variant=dodgeTypeIndex();
+      var hx=DODGE_TYPES[variant].hx;
+      var lo=hx+0.005,hi=1-hx-0.005;
+      var sx=lo+Math.random()*(hi-lo);
+      if(t>=30000&&Math.abs(sx-prevGapX)<0.14){
+        sx=prevGapX+(sx<prevGapX?-1:1)*(0.14+Math.random()*0.10);
+        sx=clamp(sx,lo,hi);
+        if(Math.abs(sx-prevGapX)<0.12)
+          sx=clamp(prevGapX+(prevGapX<0.5?0.16:-0.16),lo,hi);
+      }
+      push(t,sx,fallMs,variant);
+    }else{
+      var gapHalf=count===3?0.15:0.17;
+      var maxShift=0.30;
+      if(prevArrivalMs!==null){
+        var dtSec=Math.max(0,(arrivalMs-prevArrivalMs)/1000);
+        maxShift=clamp(1.45*dtSec*0.55,0.16,0.30);
+      }
+      var gx=clamp(prevGapX+(Math.random()*2-1)*maxShift,
+        count===3?0.28:0.25,count===3?0.72:0.75);
+      prevGapX=gx;
+      /* 左右どちらに何個置くか。3個のとき2個置く側は場所のある側にする */
+      var leftCount=1,rightCount=count-1;
+      if(count===3&&(gx>0.62||(gx>=0.38&&Math.random()<0.5))){
+        leftCount=2;rightCount=1;
+      }
+      var sides=[{dir:-1,n:leftCount},{dir:1,n:rightCount}];
+      sides.forEach(function(side){
+        var offset=0;
+        for(var i=0;i<side.n;i++){
+          var v=dodgeTypeIndex();
+          var thx=DODGE_TYPES[v].hx;
+          /* gxからの距離。1個目は隙間のすぐ外、2個目はさらに外側。
+             画面端で見切れない範囲に収める(隙間側へは寄せない) */
+          offset=i===0?gapHalf+0.01+Math.random()*0.10
+            :offset+0.16+Math.random()*0.10;
+          var maxOffset=side.dir<0?gx-(thx+0.005):(1-thx-0.005)-gx;
+          var useOffset=Math.min(offset,Math.max(gapHalf+0.005,maxOffset));
+          push(t,gx+side.dir*useOffset,fallMs,v);
+        }
+      });
+    }
+    prevArrivalMs=arrivalMs;
+    var interval=(720-diff*505)*(count===3?1.85:count===2?1.45:1);
     t+=interval*(0.7+Math.random()*0.6);
   }
   return out;
@@ -1068,9 +1157,15 @@ function advanceDodge(state,obstacles,fromMs,toMs,keysDir,unattended){
       var frac=(ms-ob.atMs)/ob.fallMs;
       if(frac<0||frac>1.05)continue;
       var y=-0.05+frac*(DODGE_PLAYER_Y+0.12);
-      if(Math.abs(ob.x-state.playerX)<0.05&&
-         Math.abs(y-DODGE_PLAYER_Y)<0.045)
-        return{ms:ms,dead:true,cleared:false};
+      /* 種類ごとの判定矩形(parts)とキャラの判定矩形が重なったら当たる。
+         赤枠の表示も同じpartsを描くので、見た目と判定が一致する */
+      var parts=dodgeTypeOf(ob).parts;
+      for(var j=0;j<parts.length;j++){
+        var part=parts[j];
+        if(Math.abs(ob.x+part.dx-state.playerX)<part.hx+DODGE_PLAYER_HX&&
+           Math.abs(y+part.dy-DODGE_PLAYER_Y)<part.hy+DODGE_PLAYER_HY)
+          return{ms:ms,dead:true,cleared:false};
+      }
     }
   }
   return{ms:ms,dead:false,cleared:false};
@@ -5675,11 +5770,122 @@ function mountColor(el,ctx){
 
 /* ---------- 16. よけまくれ ---------- */
 var DODGE_PLAYER_Y=0.92;
+/* 障害物の絵は判定矩形(parts)に合わせて描き、赤枠で判定範囲を示す。
+   隕石は頭(岩)が下・尾(炎)が上の下向き。cx,cyは障害物の中心(px)、
+   w,hはプレイエリアの大きさ(px) */
+function drawDodgeObstacle(g,ob,cx,cy,w,h){
+  var type=dodgeTypeOf(ob);
+  var v=ob?Math.floor(Number(ob.variant)):0;
+  if(!isFinite(v))v=0;
+  v=((v%DODGE_TYPES.length)+DODGE_TYPES.length)%DODGE_TYPES.length;
+  g.save();
+  g.lineJoin="round";
+  if(v===0){
+    /* 隕石: 炎の尾(上)→岩の頭(下)の順に描く */
+    var tail=type.parts[1],head=type.parts[0];
+    var tailW=tail.hx*2*w,tailTop=cy+(tail.dy-tail.hy)*h;
+    var tailBot=cy+(tail.dy+tail.hy)*h;
+    /* 炎は中央の舌が一番長く、両脇は短めに */
+    function flame(tipX,tipY,baseHalf,color){
+      g.fillStyle=color;
+      g.beginPath();
+      g.moveTo(tipX,tipY);
+      g.quadraticCurveTo(tipX+baseHalf*1.15,
+        tipY+(tailBot-tipY)*0.55,tipX+baseHalf,tailBot);
+      g.lineTo(tipX-baseHalf,tailBot);
+      g.quadraticCurveTo(tipX-baseHalf*1.15,
+        tipY+(tailBot-tipY)*0.55,tipX,tipY);
+      g.fill();
+    }
+    flame(cx-tailW*0.30,tailTop+(tailBot-tailTop)*0.30,tailW*0.20,"#ea580c");
+    flame(cx+tailW*0.30,tailTop+(tailBot-tailTop)*0.30,tailW*0.20,"#ea580c");
+    flame(cx,tailTop,tailW*0.34,"#f97316");
+    flame(cx,tailTop+(tailBot-tailTop)*0.42,tailW*0.18,"#facc15");
+    g.fillStyle="#78716c";
+    g.strokeStyle="#44403c";g.lineWidth=1.5;
+    g.beginPath();
+    g.ellipse(cx,cy+head.dy*h,head.hx*w,head.hy*h,0,0,Math.PI*2);
+    g.fill();g.stroke();
+    g.fillStyle="rgba(68,64,60,.55)";
+    [[-0.35,-0.25,0.20],[0.30,0.05,0.26],[-0.05,0.45,0.16]].forEach(
+      function(c){
+        g.beginPath();
+        g.ellipse(cx+c[0]*head.hx*w*2,
+          cy+head.dy*h+c[1]*head.hy*h*2,
+          c[2]*head.hx*w,c[2]*head.hy*h,0,0,Math.PI*2);
+        g.fill();
+      });
+  }else if(v===1){
+    /* 丸太: 横長の角丸矩形+木口 */
+    var bw=type.hx*2*w,bh=type.hy*2*h,r=bh*0.38;
+    var x0=cx-bw/2,y0=cy-bh/2;
+    g.fillStyle="#8b5a2b";
+    g.strokeStyle="#5b3a1a";g.lineWidth=1.5;
+    g.beginPath();
+    g.moveTo(x0+r,y0);g.lineTo(x0+bw-r,y0);
+    g.quadraticCurveTo(x0+bw,y0,x0+bw,y0+r);
+    g.lineTo(x0+bw,y0+bh-r);
+    g.quadraticCurveTo(x0+bw,y0+bh,x0+bw-r,y0+bh);
+    g.lineTo(x0+r,y0+bh);
+    g.quadraticCurveTo(x0,y0+bh,x0,y0+bh-r);
+    g.lineTo(x0,y0+r);
+    g.quadraticCurveTo(x0,y0,x0+r,y0);
+    g.closePath();g.fill();g.stroke();
+    g.strokeStyle="rgba(91,58,26,.65)";g.lineWidth=1;
+    [-0.18,0.18].forEach(function(f){
+      g.beginPath();
+      g.moveTo(x0+bh*0.55,cy+f*bh);
+      g.lineTo(x0+bw-bh*0.25,cy+f*bh);
+      g.stroke();
+    });
+    g.fillStyle="#d6a05a";
+    g.strokeStyle="#5b3a1a";
+    g.beginPath();
+    g.ellipse(x0+bh*0.32,cy,bh*0.26,bh*0.40,0,0,Math.PI*2);
+    g.fill();g.stroke();
+    g.beginPath();
+    g.ellipse(x0+bh*0.32,cy,bh*0.12,bh*0.20,0,0,Math.PI*2);
+    g.stroke();
+  }else if(v===2){
+    /* 小石: 小さい楕円 */
+    g.fillStyle="#9ca3af";
+    g.strokeStyle="#6b7280";g.lineWidth=1.5;
+    g.beginPath();
+    g.ellipse(cx,cy,type.hx*w,type.hy*h,0,0,Math.PI*2);
+    g.fill();g.stroke();
+    g.fillStyle="rgba(255,255,255,.65)";
+    g.beginPath();
+    g.ellipse(cx-type.hx*w*0.35,cy-type.hy*h*0.40,
+      type.hx*w*0.32,type.hy*h*0.24,-0.5,0,Math.PI*2);
+    g.fill();
+  }else{
+    /* トゲ: 細く縦長、先が下向きの三角形 */
+    var sw=type.hx*2*w,sh=type.hy*2*h;
+    g.fillStyle="#475569";
+    g.strokeStyle="#1e293b";g.lineWidth=1.5;
+    g.beginPath();
+    g.moveTo(cx-sw/2,cy-sh/2);
+    g.lineTo(cx+sw/2,cy-sh/2);
+    g.lineTo(cx,cy+sh/2);
+    g.closePath();g.fill();g.stroke();
+    g.strokeStyle="rgba(226,232,240,.8)";g.lineWidth=1;
+    g.beginPath();
+    g.moveTo(cx-sw*0.18,cy-sh/2+2);
+    g.lineTo(cx,cy+sh/2-2);
+    g.stroke();
+  }
+  /* 赤枠=実際の当たり判定(partsそのまま)。邪魔にならない細さで */
+  g.strokeStyle="#ef4444";g.lineWidth=1.5;
+  type.parts.forEach(function(part){
+    g.strokeRect(cx+(part.dx-part.hx)*w,cy+(part.dy-part.hy)*h,
+      part.hx*2*w,part.hy*2*h);
+  });
+  g.restore();
+}
 function mountDodge(el,ctx){
   var startAt=ctx.state.gameStartsAt;
   var obstacles=(ctx.state.dodgeObstacles&&ctx.state.dodgeObstacles.length)
     ?ctx.state.dodgeObstacles:generateDodgeObstacles();
-  var EMOJI=["🪨","💣","☄️"];
   el.innerHTML='<div class="game-area dodge-wrap">'+
     '<div style="display:flex;gap:.5rem;justify-content:center" class="xbold">'+
       '<span class="pill ghost">生存 <span data-dodge-time>0.0</span> / 60秒</span>'+
@@ -5742,11 +5948,15 @@ function mountDodge(el,ctx){
       var frac=(simMs-ob.atMs)/ob.fallMs;
       if(frac<0||frac>1.05)return;
       var y=-0.05+frac*(DODGE_PLAYER_Y+0.12);
-      g.font=Math.round(Math.min(w,h)*0.11)+"px sans-serif";
-      g.fillText(EMOJI[ob.variant%3],ob.x*w,y*h);
+      drawDodgeObstacle(g,ob,ob.x*w,y*h,w,h);
     });
     g.font=Math.round(Math.min(w,h)*0.12)+"px sans-serif";
     g.fillText(dead?"💥":"🏃",phys.playerX*w,DODGE_PLAYER_Y*h);
+    /* キャラの当たり判定も赤枠で(障害物の赤枠と重なると当たる) */
+    g.strokeStyle="#ef4444";g.lineWidth=1.5;
+    g.strokeRect((phys.playerX-DODGE_PLAYER_HX)*w,
+      (DODGE_PLAYER_Y-DODGE_PLAYER_HY)*h,
+      DODGE_PLAYER_HX*2*w,DODGE_PLAYER_HY*2*h);
     /* 表示は0.1秒切り捨て(59.99秒で「60.0」と出さない)。
        離れている間に当たっていたら、その時点の生存時間で止まる */
     if(timeEl)timeEl.textContent=
@@ -5756,7 +5966,7 @@ function mountDodge(el,ctx){
       if(stage!==lastStage&&noteEl){
         lastStage=stage;
         noteEl.textContent=["序盤：まずは慣れよう!","少しずつ速くなる…",
-          "後半：密度アップ!","ラスト：かなり厳しい!"][stage];
+          "後半：複数が同時に落ちてくる!","ラスト：2〜3個同時!"][stage];
       }
       var sec=Math.floor(simMs/100);
       if(sec!==lastProgressSec){
@@ -6962,6 +7172,7 @@ var PartyGameExports={
   handTotal:handTotal,handDetail:handDetail,
   generateColorTargets:generateColorTargets,colorResult:colorResult,
   generateDodgeObstacles:generateDodgeObstacles,
+  DODGE_TYPES:DODGE_TYPES,drawDodgeObstacle:drawDodgeObstacle,
   generateTargetPositions:generateTargetPositions,
   generateTargetWinds:generateTargetWinds,isTargetWinds:isTargetWinds,
   targetWindOffset:targetWindOffset,kaburiCpuPick:kaburiCpuPick,
