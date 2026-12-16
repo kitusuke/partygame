@@ -235,7 +235,16 @@ label.f-label{font-weight:800;display:block;}
 /* 回答前は4択が完全に同一の見た目になるよう、フォーカス枠と押下時の変形は出さない
    (前問で押した位置の状態が次問に残って見えるのを防ぐ) */
 .calc-btns button:focus,.calc-btns button:focus-visible,.calc-btns button:active{outline:none;transform:none;}
-.whack-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;width:100%;max-width:24rem;margin-top:.75rem;}
+.whack-grid{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;width:100%;max-width:24rem;margin-top:.75rem;}
+/* 叩いた穴の位置に出るポイント増減(+1/+3/-2)。穴の中ではなく
+   グリッド上のオーバーレイに置くので、モグラの描き替えで消えない */
+.whack-delta{position:absolute;z-index:5;pointer-events:none;white-space:nowrap;
+  font-weight:800;font-size:1.55rem;line-height:1;padding:.14rem .5rem;border-radius:999px;
+  background:rgba(30,20,10,.55);text-shadow:0 2px 3px rgba(0,0,0,.65);
+  transform:translate(-50%,-50%);animation:whack-delta .7s ease-out both;}
+.whack-delta.plus{color:#86efac;}
+.whack-delta.gold{color:#fde047;font-size:1.95rem;}
+.whack-delta.minus{color:#f87171;}
 .whack-hole{position:relative;aspect-ratio:1;border-radius:999px;background:radial-gradient(ellipse at 50% 65%,#5b3a1e 55%,#8a5a2b 78%,#a9743a);box-shadow:inset 0 8px 16px rgba(0,0,0,.45),0 4px 10px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;font-size:3rem;touch-action:none;overflow:hidden;}
 .whack-hole .mole{display:block;width:88%;max-width:6.5rem;line-height:0;pointer-events:none;transform:translateY(8%);animation:mole-pop .18s ease-out both;}
 .whack-hole .mole svg{display:block;width:100%;height:auto;}
@@ -318,6 +327,7 @@ label.f-label{font-weight:800;display:block;}
 @keyframes pop-in{0%{transform:scale(.6);opacity:0;}60%{transform:scale(1.08);opacity:1;}100%{transform:scale(1);opacity:1;}}
 .pop-in{animation:pop-in .35s ease-out both;}
 @keyframes mole-pop{0%{transform:translateY(30%) scale(.75);opacity:0;}60%{transform:translateY(3%) scale(1.04);opacity:1;}100%{transform:translateY(8%) scale(1);opacity:1;}}
+@keyframes whack-delta{0%{transform:translate(-50%,-25%) scale(.8);opacity:0;}18%{transform:translate(-50%,-55%) scale(1.12);opacity:1;}38%{transform:translate(-50%,-72%) scale(1);opacity:1;}100%{transform:translate(-50%,-155%) scale(1);opacity:0;}}
 @keyframes count-pop{0%{transform:scale(1.8);opacity:0;}30%{transform:scale(1);opacity:1;}100%{transform:scale(.92);opacity:.9;}}
 .count-pop{animation:count-pop .9s ease-out both;}
 @keyframes shake-x{0%,100%{transform:translateX(0);}20%{transform:translateX(-8px);}40%{transform:translateX(8px);}60%{transform:translateX(-6px);}80%{transform:translateX(6px);}}
@@ -328,7 +338,7 @@ label.f-label{font-weight:800;display:block;}
 @keyframes confetti-fall{0%{transform:translateY(-10vh) rotate(0);opacity:1;}100%{transform:translateY(105vh) rotate(720deg);opacity:.7;}}
 @keyframes judge-pop{0%{transform:scale(1.5);opacity:0;}40%{transform:scale(1);opacity:1;}100%{transform:scale(.95);opacity:.85;}}
 @media (prefers-reduced-motion:reduce){
-  .pop-in,.count-pop,.shake-x,.dice-roll,.float-plus,.confetti span,.judge,.whack-hole .mole{animation:none;}
+  .pop-in,.count-pop,.shake-x,.dice-roll,.float-plus,.confetti span,.judge,.whack-hole .mole,.whack-delta{animation:none;}
 }
 </style>
 </head>
@@ -397,7 +407,7 @@ var GAMES=[
  {id:"whack",title:"もぐらたたき",emoji:"🔨",color:"#92400e",duration:60000,scoreMax:1000,rules:[
    "3×3の穴から出てくるモグラをタップして叩こう! 通常+1点、金色の金モグラ+3点",
    "爆弾を抱えた爆弾モグラを叩くと-2点で少し硬直します。出てくるパターンは全員同じ",
-   "制限時間60秒。前半30秒は今くらいのペース、30秒を過ぎると出現頻度がだんだん上がって終盤は同時に2〜3匹出ることもあります（消えるまでの最速は0.4秒ほど）。スコア順"]},
+   "制限時間60秒。前半30秒は今くらいのペース、30秒を過ぎると出現頻度がだんだん上がって終盤は同時に2〜3匹出ることもあります（消えるまでの最速は0.45秒ほど）。スコア順"]},
  {id:"blackjack",title:"ブラックジャック",emoji:"🃏",color:"#166534",duration:30000,scoreMax:1000,rules:[
    "カードを引くか止めるか選んで、合計を21に近づけよう! Aは1か11の有利な方、絵札は10",
    "最初に2枚配られます。21を超えたらバースト。制限時間30秒、時間切れはその時点で止めた扱い",
@@ -802,7 +812,8 @@ function calcDetail(correct,misses){return correct+"問正解（ミス"+misses+"
    出現間隔880→450msまで少しずつ詰める。30秒を過ぎたら出現間隔を
    450→175msまで詰めて終盤は同時に2〜3匹出る状態にする(同時出現は
    最大3匹まで。同じ穴は消えてから150ms空けるので重ならない)。
-   表示時間の速さは従来どおりで、最速でも400ms(0.4秒)を下限にする。
+   表示時間の速さは従来どおりで、種類を判別する時間を確保するため
+   最速でも450ms(0.45秒)を下限にし、それより短くしない。
    難易度は表示の速さではなく出現頻度と同時出現数で上げる。
    金8%・爆弾15%の割合は従来どおり */
 function generateWhackSpawns(){
@@ -810,7 +821,7 @@ function generateWhackSpawns(){
   while(t<59400){
     var frac=t/30000;
     var over=clamp((t-30000)/30000,0,1);
-    var visibleMs=Math.max(400,Math.round(t<=30000?1150-frac*500
+    var visibleMs=Math.max(450,Math.round(t<=30000?1150-frac*500
       :650-260*Math.pow(over,1.15)));
     /* 同時に出ているのが3匹いたら、1匹引っ込むまで少し待つ */
     var active=0;
@@ -5242,7 +5253,30 @@ function mountWhack(el,ctx){
     "</div></div>";
   var scoreEl=el.querySelector("[data-whack-score]");
   var noteEl=el.querySelector("[data-whack-note]");
+  var gridEl=el.querySelector("[data-whack-grid]");
   var holes=Array.prototype.slice.call(el.querySelectorAll("[data-hole]"));
+  /* ポイント増減の浮き表示。同じ穴を連続で叩いたときは横と高さを
+     ずらして、表示同士が重なって読めなくならないようにする */
+  var activeDeltas=[],deltaTimers=[];
+  function showDelta(hole,delta,kind){
+    if(!gridEl||!holes[hole])return;
+    var same=activeDeltas.filter(function(d){return d.hole===hole;}).length;
+    var xOff=[0,-28,28,-14,14][same%5];
+    var span=document.createElement("span");
+    span.className="whack-delta "+(delta<0?"minus":kind==="gold"?"gold":"plus");
+    span.textContent=(delta>0?"+":"")+delta;
+    span.setAttribute("aria-hidden","true");
+    var holeEl=holes[hole];
+    span.style.left=(holeEl.offsetLeft+holeEl.offsetWidth/2+xOff)+"px";
+    span.style.top=(holeEl.offsetTop+holeEl.offsetHeight*0.42-same*22)+"px";
+    gridEl.appendChild(span);
+    var rec={hole:hole,el:span};
+    activeDeltas.push(rec);
+    deltaTimers.push(setTimeout(function(){
+      if(span.parentNode)span.parentNode.removeChild(span);
+      activeDeltas=activeDeltas.filter(function(d){return d!==rec;});
+    },720));
+  }
   function activeSpawns(elapsed){
     var out=[];
     spawns.forEach(function(sp,i){
@@ -5280,17 +5314,18 @@ function mountWhack(el,ctx){
     var found=activeSpawns(elapsed).filter(function(a){return a.sp.hole===hole;})[0];
     if(!found)return;
     hitSet[found.index]=true;
+    var delta=found.sp.kind==="bomb"?-2:found.sp.kind==="gold"?3:1;
+    score+=delta;
     if(found.sp.kind==="bomb"){
-      score-=2;
       stunUntil=ctx.nowHost()+700;
       if(noteEl)noteEl.textContent="💥 爆弾! -2点";
     }else{
-      score+=found.sp.kind==="gold"?3:1;
       if(noteEl)noteEl.textContent=found.sp.kind==="gold"?"✨ 金モグラ +3点!":"+1点";
     }
     if(scoreEl)scoreEl.textContent=score;
     ctx.submitProgress(score,score+"点");
     draw();
+    showDelta(hole,delta,found.sp.kind);
   }
   holes.forEach(function(holeEl){
     holeEl.addEventListener("pointerdown",function(e){
@@ -5307,7 +5342,11 @@ function mountWhack(el,ctx){
   var timer=setInterval(function(){
     if(ctx.nowHost()>=ctx.endsAt-50){submit();clearInterval(timer);clearInterval(loop);}
   },100);
-  return{destroy:function(){clearInterval(timer);clearInterval(loop);submit();}};
+  return{destroy:function(){
+    clearInterval(timer);clearInterval(loop);
+    deltaTimers.forEach(clearTimeout);deltaTimers=[];
+    submit();
+  }};
 }
 
 /* ---------- 14. ブラックジャック ---------- */
