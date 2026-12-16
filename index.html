@@ -237,7 +237,7 @@ label.f-label{font-weight:800;display:block;}
 .calc-btns button:focus,.calc-btns button:focus-visible,.calc-btns button:active{outline:none;transform:none;}
 .whack-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;width:100%;max-width:24rem;margin-top:.75rem;}
 .whack-hole{position:relative;aspect-ratio:1;border-radius:999px;background:radial-gradient(ellipse at 50% 65%,#5b3a1e 55%,#8a5a2b 78%,#a9743a);box-shadow:inset 0 8px 16px rgba(0,0,0,.45),0 4px 10px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;font-size:3rem;touch-action:none;overflow:hidden;}
-.whack-hole .mole{display:block;width:88%;max-width:6.5rem;line-height:0;pointer-events:none;transform:translateY(8%);transition:transform .08s;}
+.whack-hole .mole{display:block;width:88%;max-width:6.5rem;line-height:0;pointer-events:none;transform:translateY(8%);animation:mole-pop .18s ease-out both;}
 .whack-hole .mole svg{display:block;width:100%;height:auto;}
 .whack-hole.hit{background:radial-gradient(ellipse at 50% 65%,#3f6212 55%,#65a30d 85%);}
 .bj-hand{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-top:.75rem;min-height:7rem;align-items:center;}
@@ -317,6 +317,7 @@ label.f-label{font-weight:800;display:block;}
 .confetti span{position:absolute;top:0;display:block;width:.5rem;height:.75rem;animation:confetti-fall linear infinite;}
 @keyframes pop-in{0%{transform:scale(.6);opacity:0;}60%{transform:scale(1.08);opacity:1;}100%{transform:scale(1);opacity:1;}}
 .pop-in{animation:pop-in .35s ease-out both;}
+@keyframes mole-pop{0%{transform:translateY(30%) scale(.75);opacity:0;}60%{transform:translateY(3%) scale(1.04);opacity:1;}100%{transform:translateY(8%) scale(1);opacity:1;}}
 @keyframes count-pop{0%{transform:scale(1.8);opacity:0;}30%{transform:scale(1);opacity:1;}100%{transform:scale(.92);opacity:.9;}}
 .count-pop{animation:count-pop .9s ease-out both;}
 @keyframes shake-x{0%,100%{transform:translateX(0);}20%{transform:translateX(-8px);}40%{transform:translateX(8px);}60%{transform:translateX(-6px);}80%{transform:translateX(6px);}}
@@ -327,7 +328,7 @@ label.f-label{font-weight:800;display:block;}
 @keyframes confetti-fall{0%{transform:translateY(-10vh) rotate(0);opacity:1;}100%{transform:translateY(105vh) rotate(720deg);opacity:.7;}}
 @keyframes judge-pop{0%{transform:scale(1.5);opacity:0;}40%{transform:scale(1);opacity:1;}100%{transform:scale(.95);opacity:.85;}}
 @media (prefers-reduced-motion:reduce){
-  .pop-in,.count-pop,.shake-x,.dice-roll,.float-plus,.confetti span,.judge{animation:none;}
+  .pop-in,.count-pop,.shake-x,.dice-roll,.float-plus,.confetti span,.judge,.whack-hole .mole{animation:none;}
 }
 </style>
 </head>
@@ -396,7 +397,7 @@ var GAMES=[
  {id:"whack",title:"もぐらたたき",emoji:"🔨",color:"#92400e",duration:60000,scoreMax:1000,rules:[
    "3×3の穴から出てくるモグラをタップして叩こう! 通常+1点、金色の金モグラ+3点",
    "爆弾を抱えた爆弾モグラを叩くと-2点で少し硬直します。出てくるパターンは全員同じ",
-   "制限時間60秒。前半30秒は今くらいのペース、30秒を過ぎると出現頻度と引っ込む速さがだんだん上がって、終盤はかなり忙しくなります。スコア順"]},
+   "制限時間60秒。前半30秒は今くらいのペース、30秒を過ぎると出現頻度がだんだん上がって終盤は同時に2〜3匹出ることもあります（消えるまでの最速は0.4秒ほど）。スコア順"]},
  {id:"blackjack",title:"ブラックジャック",emoji:"🃏",color:"#166534",duration:30000,scoreMax:1000,rules:[
    "カードを引くか止めるか選んで、合計を21に近づけよう! Aは1か11の有利な方、絵札は10",
    "最初に2枚配られます。21を超えたらバースト。制限時間30秒、時間切れはその時点で止めた扱い",
@@ -797,17 +798,26 @@ function calcScore(correct,misses){return correct*1000-misses*10;}
 function calcDetail(correct,misses){return correct+"問正解（ミス"+misses+"回）";}
 
 /* もぐらたたき: 出現パターンはホストが生成して全員に同期する。
-   制限60秒。前半30秒は旧仕様くらいのペースで表示1150→650ms・
-   出現間隔880→450msまで少しずつ詰め、30秒を過ぎたらさらに
-   表示650→410ms・間隔450→240msまで詰めて終盤をかなり忙しくする。
+   制限60秒。前半30秒は従来どおりのペースで表示1150→650ms・
+   出現間隔880→450msまで少しずつ詰める。30秒を過ぎたら出現間隔を
+   450→175msまで詰めて終盤は同時に2〜3匹出る状態にする(同時出現は
+   最大3匹まで。同じ穴は消えてから150ms空けるので重ならない)。
+   表示時間の速さは従来どおりで、最速でも400ms(0.4秒)を下限にする。
+   難易度は表示の速さではなく出現頻度と同時出現数で上げる。
    金8%・爆弾15%の割合は従来どおり */
 function generateWhackSpawns(){
   var spawns=[],holeFree=[0,0,0,0,0,0,0,0,0],t=600;
   while(t<59400){
     var frac=t/30000;
     var over=clamp((t-30000)/30000,0,1);
-    var visibleMs=Math.round(t<=30000?1150-frac*500
-      :650-240*Math.pow(over,1.15));
+    var visibleMs=Math.max(400,Math.round(t<=30000?1150-frac*500
+      :650-260*Math.pow(over,1.15)));
+    /* 同時に出ているのが3匹いたら、1匹引っ込むまで少し待つ */
+    var active=0;
+    for(var i=0;i<spawns.length;i++){
+      if(spawns[i].atMs<=t&&t<spawns[i].atMs+spawns[i].visibleMs)active++;
+    }
+    if(active>=3){t+=40;continue;}
     var free=[];
     for(var h=0;h<9;h++)if(holeFree[h]<=t)free.push(h);
     if(free.length){
@@ -818,15 +828,37 @@ function generateWhackSpawns(){
       holeFree[hole]=t+visibleMs+150;
     }
     var interval=t<=30000?880-frac*430
-      :450-210*Math.pow(over,1.15);
+      :450-275*Math.pow(over,1.15);
     t+=interval*(0.7+Math.random()*0.6);
   }
   return spawns;
 }
+function whackSpawnPoints(sp){
+  return sp.kind==="gold"?3:sp.kind==="mole"?1:0;
+}
 function whackMaxScore(spawns){
   return spawns.reduce(function(sum,sp){
-    return sum+(sp.kind==="gold"?3:sp.kind==="mole"?1:0);
+    return sum+whackSpawnPoints(sp);
   },0);
+}
+/* その時点までに出現したモグラから取れる点数(爆弾は避ける前提で0点) */
+function whackAvailablePoints(spawns,elapsedMs){
+  return (spawns||[]).reduce(function(sum,sp){
+    return sum+(sp.atMs<=elapsedMs?whackSpawnPoints(sp):0);
+  },0);
+}
+/* CPUの途中経過: 最終スコアの満点に対する割合を、その時点までに
+   出現したモグラから取れる点数にも同じ割合で適用する。出現ペースが
+   後半に上がる分だけ増え方も後半に少し速くなり、序盤に急増したり
+   終盤に跳ね上がったりしない。その時点で人間が取り得る点数
+   (出現済み分)を超えることもない */
+function whackCpuProgressScore(target,spawns,elapsedMs){
+  var wmax=whackMaxScore(spawns||[]);
+  if(wmax<=0)return 0;
+  var cappedTarget=clamp(Math.round(target||0),0,wmax);
+  var available=whackAvailablePoints(spawns,elapsedMs);
+  return Math.min(cappedTarget,available,
+    Math.round(available*cappedTarget/wmax));
 }
 function whackDetail(score){return score+"点";}
 
@@ -1804,10 +1836,16 @@ function cpuProgress(p,room,now){
     var progress=Math.round(correctTarget*frac);
     return{progress:progress,label:gid==="catch"?progress+"点":progress+"問"};
   }
-  if(gid==="whack"||gid==="target"){
-    var wfrac=fracOf(gid==="whack"?duration:p.cpuFinishOffset,1.0);
-    var wprogress=Math.round(target*wfrac);
+  if(gid==="whack"){
+    /* 時間に比例させず、出現済みモグラから取れる点数に最終スコアと
+       同じ割合を適用する(序盤の急増・終盤の跳ね上がり防止) */
+    var wprogress=whackCpuProgressScore(target,room.whackSpawns||[],elapsed);
     return{progress:wprogress,label:wprogress+"点"};
+  }
+  if(gid==="target"){
+    var wfrac=fracOf(p.cpuFinishOffset,1.0);
+    var tprogress=Math.round(target*wfrac);
+    return{progress:tprogress,label:tprogress+"点"};
   }
   if(gid==="blackjack"){
     /* 合計は見せず、止めた/バーストだけ表示 */
@@ -3097,6 +3135,65 @@ function destroyGameCtl(){
   if(UI.gameCtl){try{UI.gameCtl.destroy();}catch(e){}UI.gameCtl=null;}
   UI.gameKey="";
 }
+/* 同じ画面の状態更新ではDOMを作り直さず、変わった部分だけを書き換える。
+   要素を保持することで、入力欄のフォーカス・入力中の文字・選択範囲や、
+   アニメーション中の要素(pop-in等)が再描画でちらついたり
+   アニメーションが最初から再生されたりするのを防ぐ */
+function morphNode(oldNode,newNode){
+  if(oldNode.nodeType!==newNode.nodeType||oldNode.nodeName!==newNode.nodeName){
+    if(oldNode.parentNode)
+      oldNode.parentNode.replaceChild(newNode.cloneNode(true),oldNode);
+    return;
+  }
+  if(oldNode.nodeType===3||oldNode.nodeType===8){
+    if(oldNode.nodeValue!==newNode.nodeValue)
+      oldNode.nodeValue=newNode.nodeValue;
+    return;
+  }
+  if(oldNode.nodeType!==1)return;
+  var focused=document.activeElement===oldNode;
+  var isTextField=oldNode.tagName==="INPUT"||oldNode.tagName==="TEXTAREA";
+  var oldAttrs=Array.prototype.slice.call(oldNode.attributes);
+  oldAttrs.forEach(function(attr){
+    if(!newNode.hasAttribute(attr.name)){
+      /* 入力中の欄のvalue属性は触らない(文字・カーソル保持) */
+      if(attr.name==="value"&&isTextField&&focused)return;
+      oldNode.removeAttribute(attr.name);
+    }
+  });
+  Array.prototype.slice.call(newNode.attributes).forEach(function(attr){
+    if(attr.name==="value"&&isTextField){
+      if(focused)return;
+      if(oldNode.getAttribute("value")!==attr.value){
+        oldNode.setAttribute("value",attr.value);
+        oldNode.value=attr.value;
+      }
+      return;
+    }
+    if(oldNode.getAttribute(attr.name)!==attr.value)
+      oldNode.setAttribute(attr.name,attr.value);
+  });
+  if(oldNode.tagName==="OPTION"&&newNode.hasAttribute("selected")&&
+     !oldNode.selected){
+    oldNode.selected=true;
+  }
+  morphChildren(oldNode,newNode);
+}
+function morphChildren(oldEl,newEl){
+  var oldKids=Array.prototype.slice.call(oldEl.childNodes);
+  var newKids=Array.prototype.slice.call(newEl.childNodes);
+  var len=Math.max(oldKids.length,newKids.length);
+  for(var i=0;i<len;i++){
+    if(i>=newKids.length)oldEl.removeChild(oldKids[i]);
+    else if(i>=oldKids.length)oldEl.appendChild(newKids[i].cloneNode(true));
+    else morphNode(oldKids[i],newKids[i]);
+  }
+}
+function morphHtml(el,html){
+  var tpl=document.createElement("template");
+  tpl.innerHTML=html;
+  morphChildren(el,tpl.content);
+}
 function setScreen(key,sig,html,scroll){
   var screen=document.getElementById("screen");
   if(UI.screenKey!==key){
@@ -3111,7 +3208,7 @@ function setScreen(key,sig,html,scroll){
   if(sig!==UI.screenSig){
     UI.screenSig=sig;
     screen.className=scroll?"scroll":"";
-    screen.innerHTML=html;
+    morphHtml(screen,html);
     return true;
   }
   return false;
@@ -3506,7 +3603,9 @@ function renderResult(state){
         :'<p class="waiting">ホストが次へ進めます</p>')+
       '<p class="small bold" style="margin-top:.5rem;text-align:center;color:#fff">あと<span data-result-remain>45</span>秒で自動的に進みます</p>'+
     "</div></div>";
-  setScreen("result",sig,html,true);
+  /* ゲームごとに画面キーを変え、順位発表のアニメーションは1回だけ再生する。
+     同じ結果画面内の更新(離脱確認・ホスト交代等)は差分更新でちらつかせない */
+  setScreen("result-"+state.matchNo+"-"+state.gameIndex,sig,html,true);
   UI.tickFn=function(){
     var el=document.querySelector("[data-result-remain]");
     if(el&&UI.state){
@@ -3585,7 +3684,7 @@ function renderFinal(state){
          "</div>"
         :'<p class="waiting">ホストが再戦するか選んでいます…</p>')+
     "</div></div>";
-  setScreen("final",sig,html,true);
+  setScreen("final-"+state.matchNo,sig,html,true);
 }
 
 /* ---------- プレイ画面 ---------- */
@@ -3634,9 +3733,10 @@ function updatePlayingHeader(state){
   var game=gameById(state.playlist[state.gameIndex]);
   var row=document.querySelector("[data-progress-row]");
   if(row){
-    row.innerHTML=state.players.map(function(p){
+    /* 状態更新のたびにセルを作り直さず、変わった文字・色だけ書き換える */
+    morphHtml(row,state.players.map(function(p){
       return progressCellHtml(state,p,game);
-    }).join("");
+    }).join(""));
   }
   var me=meOf(state);
   var note=document.querySelector("[data-submitted-note]");
@@ -3819,7 +3919,7 @@ function dieHtml(value,rolling){
   return '<div class="die'+(rolling?" dice-roll":"")+'" aria-label="サイコロ '+value+'">'+pips+"</div>";
 }
 function mountChinchiro(el,ctx){
-  var rollingKey=0;
+  var rollingKey=0,lastSig="",holdTimer=null;
   function draw(state){
     var me=state.players.filter(function(p){return p.id===ctx.playerId;})[0]||{};
     var dice=me.dice||null;
@@ -3828,6 +3928,17 @@ function mountChinchiro(el,ctx){
     var label=dice?evalDice(dice).label:null;
     var displayLabel=(label==="役なし"&&me.submitted)?"目なし（ブタ）":label;
     var holding=me.submitted&&me.decidedAt>0&&ctx.nowHost()<me.decidedAt+CHINCHIRO_HOLD_MS;
+    /* 自分の出目など表示に関係する値が変わった時だけ描き替える。
+       状態更新のたびに描き替えるとサイコロ・役名のアニメが再生される */
+    var sig=JSON.stringify([dice,me.rollsUsed||0,!!me.submitted,ended,
+      !!holding,rollingKey]);
+    if(sig===lastSig)return;
+    lastSig=sig;
+    if(holding&&!holdTimer){
+      holdTimer=setTimeout(function(){
+        holdTimer=null;draw(ctx.state);
+      },Math.max(0,me.decidedAt+CHINCHIRO_HOLD_MS-ctx.nowHost())+30);
+    }
     el.innerHTML='<div class="game-center" style="padding:.5rem">'+
       '<div class="dice-row">'+[0,1,2].map(function(i){
         return dieHtml(dice?dice[i]:null,rollingKey>0);
@@ -3860,7 +3971,7 @@ function mountChinchiro(el,ctx){
   draw(ctx.state);
   return{
     update:function(state){ctx.state=state;draw(state);},
-    destroy:function(){}
+    destroy:function(){if(holdTimer)clearTimeout(holdTimer);}
   };
 }
 
@@ -5034,12 +5145,15 @@ function mountCalc(el,ctx){
 
 /* ---------- 13. もぐらたたき ---------- */
 /* モグラの絵(SVG)。通常=茶色、金=金色+キラキラ、爆弾モグラ=黒い体で爆弾を抱える。
+   爆弾モグラは暗い穴に沈まないよう、白い太い縁取り+明るい顔まわり・前足+
+   白く縁取った爆弾で一瞬で見分けがつくようにしている。
    穴は最大9個なので、出現のたびに描いても軽い図形だけにしている。 */
 function moleSvg(kind){
+  var bomb=kind==="bomb";
   var p=kind==="gold"
     ?{body:"#f2b705",dark:"#c07f02",muzzle:"#fde68a",belly:"#fef3c7",nose:"#f472b6",paw:"#fcd34d"}
-    :kind==="bomb"
-    ?{body:"#16161a",dark:"#050507",muzzle:"#9aa0ab",belly:"#33333c",nose:"#e11d48",paw:"#9aa0ab"}
+    :bomb
+    ?{body:"#16161a",dark:"#050507",muzzle:"#e8edf5",belly:"#454b59",nose:"#f43f5e",paw:"#fde68a"}
     :{body:"#7a5230",dark:"#5b3a1e",muzzle:"#e3c298",belly:"#d9b48f",nose:"#f2a0b5",paw:"#e8c39a"};
   var sparkle=function(x,y,s,fill){
     return '<path transform="translate('+x+" "+y+") scale("+s+')" fill="'+fill+
@@ -5047,45 +5161,53 @@ function moleSvg(kind){
   };
   var claw=function(x1,y1,x2,y2){
     return '<path d="M'+x1+" "+y1+"  "+x2+" "+y2+
-      '" stroke="#fff3d6" stroke-width="3" stroke-linecap="round" fill="none"/>';
+      '" stroke="'+(bomb?"#92400e":"#fff3d6")+
+      '" stroke-width="3" stroke-linecap="round" fill="none"/>';
   };
   var s='<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">';
-  /* 頭の毛 */
-  s+='<path d="M44 26q-2-8-8-11M50 24q0-9-4-13M56 26q3-8 9-10" stroke="'+p.dark+
-    '" stroke-width="3.5" stroke-linecap="round" fill="none"/>';
-  /* 体とおなか */
+  /* 頭の毛(爆弾は暗い穴でも見える橙色) */
+  s+='<path d="M44 26q-2-8-8-11M50 24q0-9-4-13M56 26q3-8 9-10" stroke="'+
+    (bomb?"#f59e0b":p.dark)+
+    '" stroke-width="'+(bomb?"4":"3.5")+'" stroke-linecap="round" fill="none"/>';
+  /* 体とおなか。爆弾は白い太い縁取りで穴・背景から浮き立たせる */
+  if(bomb){
+    s+='<ellipse cx="50" cy="60" rx="38" ry="40" fill="#ffffff"/>';
+  }
   s+='<ellipse cx="50" cy="60" rx="35" ry="37" fill="'+p.body+'"'+
-     (kind==="bomb"?' stroke="#4b5563" stroke-width="1.6"':"")+'/>';
+     (bomb?' stroke="#f59e0b" stroke-width="2"':"")+'/>';
   s+='<ellipse cx="50" cy="74" rx="19" ry="20" fill="'+p.belly+'"/>';
   /* ほっぺ・目・口まわり */
-  s+='<ellipse cx="26" cy="56" rx="6.5" ry="4.2" fill="#f9a8c0" opacity=".55"/>'+
-     '<ellipse cx="74" cy="56" rx="6.5" ry="4.2" fill="#f9a8c0" opacity=".55"/>';
-  var eye=kind==="bomb"?"#f8fafc":"#241812";
-  s+='<circle cx="35" cy="41" r="4.8" fill="'+eye+'"/><circle cx="65" cy="41" r="4.8" fill="'+eye+'"/>'+
-     '<circle cx="36.6" cy="39.4" r="1.6" fill="'+(kind==="bomb"?"#e11d48":"#fff")+'"/><circle cx="66.6" cy="39.4" r="1.6" fill="'+(kind==="bomb"?"#e11d48":"#fff")+'"/>';
-  if(kind==="bomb"){
-    s+='<path d="M27 32l13 5M73 32L60 37" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round"/>';
+  s+='<ellipse cx="26" cy="56" rx="6.5" ry="4.2" fill="#f9a8c0" opacity="'+(bomb?".85":".55")+'"/>'+
+     '<ellipse cx="74" cy="56" rx="6.5" ry="4.2" fill="#f9a8c0" opacity="'+(bomb?".85":".55")+'"/>';
+  var eye=bomb?"#ffffff":"#241812";
+  var eyeR=bomb?"5.6":"4.8";
+  s+='<circle cx="35" cy="41" r="'+eyeR+'" fill="'+eye+'"/><circle cx="65" cy="41" r="'+eyeR+'" fill="'+eye+'"/>'+
+     '<circle cx="36.6" cy="39.4" r="'+(bomb?"2":"1.6")+'" fill="'+(bomb?"#e11d48":"#fff")+'"/><circle cx="66.6" cy="39.4" r="'+(bomb?"2":"1.6")+'" fill="'+(bomb?"#e11d48":"#fff")+'"/>';
+  if(bomb){
+    s+='<path d="M29 32l11 4M71 32L60 36" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>';
   }
-  s+='<ellipse cx="50" cy="56" rx="15.5" ry="11.5" fill="'+p.muzzle+'"/>';
-  /* ひげ */
-  s+='<path d="M36 55l-13-3M36 60l-12 3M64 55l13-3M64 60l12 3" stroke="'+p.dark+
-    '" stroke-width="1.8" stroke-linecap="round" opacity=".65"/>';
+  s+='<ellipse cx="50" cy="56" rx="15.5" ry="11.5" fill="'+p.muzzle+'"'+
+     (bomb?' stroke="#ffffff" stroke-width="1.6"':"")+'/>';
+  /* ひげ(爆弾は黒い体でも見える白) */
+  s+='<path d="M36 55l-13-3M36 60l-12 3M64 55l13-3M64 60l12 3" stroke="'+
+    (bomb?"#ffffff":p.dark)+
+    '" stroke-width="'+(bomb?"2.2":"1.8")+'" stroke-linecap="round" opacity="'+(bomb?".9":".65")+'"/>';
   /* 鼻と前歯 */
   s+='<ellipse cx="50" cy="51" rx="8.6" ry="6.6" fill="'+p.nose+'"/>'+
      '<circle cx="46.8" cy="51.5" r="1.5" fill="#b04a63"/><circle cx="53.2" cy="51.5" r="1.5" fill="#b04a63"/>'+
      '<ellipse cx="47" cy="48" rx="2.8" ry="1.7" fill="#fff" opacity=".65"/>';
   s+='<rect x="45.2" y="60" width="9.6" height="7.5" rx="2" fill="#fff" stroke="'+p.dark+
     '" stroke-width="1.4"/><path d="M50 60v7.5" stroke="'+p.dark+'" stroke-width="1.2"/>';
-  if(kind==="bomb"){
-    /* 抱えた爆弾: 黒い球+導火線+火花 */
-    s+='<path d="M57 62q10-4 13-13" stroke="#92400e" stroke-width="3" stroke-linecap="round" fill="none"/>';
-    s+='<circle cx="50" cy="81" r="16.5" fill="#2b2f38" stroke="#9aa0ab" stroke-width="1.6"/>'+
-       '<rect x="44" y="61" width="12" height="7" rx="2" fill="#4b5563"/>'+
-       '<ellipse cx="43" cy="74" rx="5" ry="3.4" fill="#fff" opacity=".35"/>';
-    s+=sparkle(73,43,.8,"#f97316")+sparkle(73,43,.45,"#fde047");
-    /* 爆弾に添えた前足と爪 */
-    s+='<ellipse cx="31" cy="84" rx="7.5" ry="10" fill="'+p.paw+'"/>'+
-       '<ellipse cx="69" cy="84" rx="7.5" ry="10" fill="'+p.paw+'"/>';
+  if(bomb){
+    /* 抱えた爆弾: 体より明るい球を白く縁取り、体との境目をはっきりさせる */
+    s+='<path d="M57 62q10-4 13-13" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round" fill="none"/>';
+    s+='<circle cx="50" cy="81" r="16.5" fill="#3b4252" stroke="#ffffff" stroke-width="2.8"/>'+
+       '<rect x="43.5" y="60.5" width="13" height="7.5" rx="2" fill="#cbd5e1" stroke="#111827" stroke-width="1.4"/>'+
+       '<ellipse cx="42.5" cy="73.5" rx="5.5" ry="3.8" fill="#fff" opacity=".6"/>';
+    s+=sparkle(77,40,1.05,"#f97316")+sparkle(77,40,.6,"#fde047");
+    /* 爆弾に添えた明るい前足と爪 */
+    s+='<ellipse cx="31" cy="84" rx="7.5" ry="10" fill="'+p.paw+'" stroke="#b45309" stroke-width="1.4"/>'+
+       '<ellipse cx="69" cy="84" rx="7.5" ry="10" fill="'+p.paw+'" stroke="#b45309" stroke-width="1.4"/>';
     s+=claw(36,77,41,74)+claw(37,84,42,83)+claw(64,77,59,74)+claw(63,84,58,83);
   }else{
     /* 両脇の前足と大きな爪 */
@@ -5103,7 +5225,11 @@ function mountWhack(el,ctx){
   var startAt=ctx.state.gameStartsAt;
   var spawns=(ctx.state.whackSpawns&&ctx.state.whackSpawns.length)
     ?ctx.state.whackSpawns:generateWhackSpawns();
-  var score=0,submitted=false,stunUntil=0,hitSet={},lastKey="";
+  var score=0,submitted=false,stunUntil=0,hitSet={};
+  /* 穴ごとに表示中の出現番号を覚え、変わった穴だけ描き替える。
+     全穴を描き替えると表示中のモグラの要素まで作り直され、
+     出現アニメーションが再生されて2重に見えるため */
+  var shownIndex=[-1,-1,-1,-1,-1,-1,-1,-1,-1],wasStunned=false;
   el.innerHTML='<div class="game-area game-center" style="padding:.5rem">'+
     '<div style="display:flex;gap:.5rem" class="xbold">'+
       '<span class="pill ghost">スコア <span data-whack-score>0</span>点</span>'+
@@ -5118,22 +5244,25 @@ function mountWhack(el,ctx){
   var noteEl=el.querySelector("[data-whack-note]");
   var holes=Array.prototype.slice.call(el.querySelectorAll("[data-hole]"));
   function activeSpawns(elapsed){
-    return spawns.filter(function(sp,i){
-      return elapsed>=sp.atMs&&elapsed<sp.atMs+sp.visibleMs&&!hitSet[i];
-    }).map(function(sp){return{sp:sp,index:spawns.indexOf(sp)};});
+    var out=[];
+    spawns.forEach(function(sp,i){
+      if(elapsed>=sp.atMs&&elapsed<sp.atMs+sp.visibleMs&&!hitSet[i])
+        out.push({sp:sp,index:i});
+    });
+    return out;
   }
   function draw(){
     var elapsed=ctx.nowHost()-startAt;
     var active=activeSpawns(elapsed);
-    var key=active.map(function(a){return a.index;}).join(",")+
-      (ctx.nowHost()<stunUntil?"|stun":"");
-    if(key===lastKey)return;
-    lastKey=key;
     holes.forEach(function(holeEl,h){
       var found=active.filter(function(a){return a.sp.hole===h;})[0];
+      var index=found?found.index:-1;
+      /* 同じモグラが出続けている穴は一切触らない(要素もアニメも保持) */
+      if(shownIndex[h]===index)return;
+      shownIndex[h]=index;
       holeEl.classList.remove("hit");
       if(found){
-        holeEl.innerHTML='<span class="mole pop-in">'+moleSvg(found.sp.kind)+"</span>";
+        holeEl.innerHTML='<span class="mole">'+moleSvg(found.sp.kind)+"</span>";
         holeEl.setAttribute("aria-label",
           found.sp.kind==="bomb"?"爆弾モグラ":found.sp.kind==="gold"?"金モグラ":"モグラ");
       }else{
@@ -5141,7 +5270,9 @@ function mountWhack(el,ctx){
         holeEl.setAttribute("aria-label","穴"+(h+1));
       }
     });
-    if(noteEl)noteEl.textContent=ctx.nowHost()<stunUntil?"💥 硬直中…":"モグラを叩こう!";
+    var stunned=ctx.nowHost()<stunUntil;
+    if(wasStunned&&!stunned&&noteEl)noteEl.textContent="モグラを叩こう!";
+    wasStunned=stunned;
   }
   function tap(hole){
     if(submitted||ctx.nowHost()<stunUntil)return;
@@ -5159,7 +5290,7 @@ function mountWhack(el,ctx){
     }
     if(scoreEl)scoreEl.textContent=score;
     ctx.submitProgress(score,score+"点");
-    lastKey="";draw();
+    draw();
   }
   holes.forEach(function(holeEl){
     holeEl.addEventListener("pointerdown",function(e){
@@ -5182,17 +5313,19 @@ function mountWhack(el,ctx){
 /* ---------- 14. ブラックジャック ---------- */
 function mountBlackjack(el,ctx){
   var deck=shuffledDeck(),hand=[deck.pop(),deck.pop()],submitted=false,done=false;
+  /* 既に出ているカード・バナーは再描画でアニメーションを再生しない */
+  var shownCards=0,shownStatus="";
   function draw(){
     var ht=handTotal(hand);
     var status=ht.total>21?"バースト!":ht.total===21?"21ぴったり!":
       done?"止めた":"引く? 止める?";
     el.innerHTML='<div class="game-area game-center" style="padding:.5rem">'+
-      '<div class="stroop-mode pop-in" style="background-color:'+
+      '<div class="stroop-mode'+(status!==shownStatus?" pop-in":"")+'" style="background-color:'+
         (ht.total>21?"#dc2626":ht.total===21?"#f59e0b":"#166534")+'">'+status+"</div>"+
-      '<div class="bj-hand">'+hand.map(function(code){
+      '<div class="bj-hand">'+hand.map(function(code,i){
         var suit=code.slice(-1),rank=code.slice(0,-1);
         var red=suit==="H"||suit==="D";
-        return '<div class="bj-card pop-in" style="color:'+(red?"#dc2626":"#1e3a5f")+'">'+
+        return '<div class="bj-card'+(i>=shownCards?" pop-in":"")+'" style="color:'+(red?"#dc2626":"#1e3a5f")+'">'+
           '<span class="rank">'+rank+'</span><span class="suit">'+
           BJ_SUIT_SYMBOL[suit]+"</span></div>";
       }).join("")+"</div>"+
@@ -5205,6 +5338,7 @@ function mountBlackjack(el,ctx){
           '<button type="button" class="chunky" data-bj-stand style="'+chunkyStyle("#e11d48")+'">✋ 止める</button>'+
           "</div>")+
       "</div>";
+    shownCards=hand.length;shownStatus=status;
     var hit=el.querySelector("[data-bj-hit]");
     if(hit)hit.addEventListener("click",function(){
       if(submitted||done)return;
@@ -6418,7 +6552,7 @@ function joinRoom(){
   UI.joining=true;
   UI.joinStatus="通信サーバーに接続中…";
   UI.joinStartedAt=Date.now();
-  UI.screenKey="";
+  /* 画面は作り直さず差分更新する(入力欄の要素と文字を保持) */
   render();
   var client=new PartyClient({
     playerId:UI.playerId,name:name,code:code,
@@ -6432,7 +6566,7 @@ function joinRoom(){
     onJoining:function(status){
       UI.joining=!!status;
       UI.joinStatus=status||"";
-      if(!UI.state){UI.screenKey="";render();}
+      if(!UI.state)render();
     },
     onExit:function(){
       if(UI.client===client){
@@ -6563,6 +6697,11 @@ function initUI(){
     if(!el)return;
     handleAction(el.getAttribute("data-action"),el);
   });
+  /* 入力中の文字を常に保持する。再描画が起きても入力内容が戻らない */
+  document.addEventListener("input",function(e){
+    if(e.target.id==="player-name")UI.name=e.target.value;
+    else if(e.target.id==="room-code")UI.code=e.target.value;
+  });
   document.addEventListener("change",function(e){
     var el=e.target;
     if(!el.getAttribute)return;
@@ -6619,7 +6758,9 @@ var PartyGameExports={
   rhythmBeatTimes:rhythmBeatTimes,gameDuration:gameDuration,
   generateCountRounds:generateCountRounds,generateCalcQuestions:generateCalcQuestions,
   countResult:countResult,generateWhackSpawns:generateWhackSpawns,
-  whackMaxScore:whackMaxScore,handTotal:handTotal,handDetail:handDetail,
+  whackMaxScore:whackMaxScore,whackAvailablePoints:whackAvailablePoints,
+  whackCpuProgressScore:whackCpuProgressScore,moleSvg:moleSvg,
+  handTotal:handTotal,handDetail:handDetail,
   generateColorTargets:generateColorTargets,colorResult:colorResult,
   generateDodgeObstacles:generateDodgeObstacles,
   generateTargetPositions:generateTargetPositions,
