@@ -117,6 +117,13 @@ label.f-label{font-weight:800;display:block;}
 .move-btn:disabled{opacity:.3;}
 .slot-pills{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem;}
 .slot-pills span{display:inline-flex;align-items:center;gap:.25rem;border-radius:999px;padding:.25rem .65rem;font-size:.875rem;font-weight:800;color:#fff;}
+.preset-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;margin-top:.4rem;}
+.preset-btns button{border-radius:1rem;padding:.55rem .25rem;font-weight:800;color:#fff;font-size:.95rem;min-height:3.4rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;transition:transform .08s;}
+.preset-btns button:active{transform:scale(.96);}
+.preset-btns button .p-est{font-size:.75rem;font-weight:700;opacity:.92;}
+.preset-btns button.selected{outline:4px solid #facc15;outline-offset:-4px;}
+.estimate{margin:.75rem 0 0;text-align:center;font-weight:800;color:#1e3a5f;font-size:1.05rem;}
+.estimate span{font-size:.8rem;color:#5b7a99;font-weight:700;}
 .warn{background:#ef4444;color:#fff;border-radius:1rem;padding:.5rem .75rem;text-align:center;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.2);margin-bottom:.5rem;}
 .waiting{background:rgba(255,255,255,.92);border-radius:1.5rem;padding:1rem;text-align:center;font-size:1.125rem;font-weight:800;color:#1e3a5f;box-shadow:0 4px 14px rgba(0,0,0,.12);}
 .big-icon{width:5rem;height:5rem;margin:0 auto;display:flex;align-items:center;justify-content:center;border-radius:1.5rem;font-size:3rem;box-shadow:0 8px 20px rgba(0,0,0,.22);}
@@ -230,7 +237,8 @@ label.f-label{font-weight:800;display:block;}
 .calc-btns button:focus,.calc-btns button:focus-visible,.calc-btns button:active{outline:none;transform:none;}
 .whack-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;width:100%;max-width:24rem;margin-top:.75rem;}
 .whack-hole{position:relative;aspect-ratio:1;border-radius:999px;background:radial-gradient(ellipse at 50% 65%,#5b3a1e 55%,#8a5a2b 78%,#a9743a);box-shadow:inset 0 8px 16px rgba(0,0,0,.45),0 4px 10px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;font-size:3rem;touch-action:none;overflow:hidden;}
-.whack-hole .mole{display:block;transform:translateY(8%);transition:transform .08s;}
+.whack-hole .mole{display:block;width:88%;max-width:6.5rem;line-height:0;pointer-events:none;transform:translateY(8%);transition:transform .08s;}
+.whack-hole .mole svg{display:block;width:100%;height:auto;}
 .whack-hole.hit{background:radial-gradient(ellipse at 50% 65%,#3f6212 55%,#65a30d 85%);}
 .bj-hand{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-top:.75rem;min-height:7rem;align-items:center;}
 .bj-card{width:4.6rem;height:6.6rem;border-radius:.8rem;background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;}
@@ -288,13 +296,23 @@ label.f-label{font-weight:800;display:block;}
 .balance-area{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:2rem;background:linear-gradient(#7dd3fc,#e0f2fe 62%,#fef3c7);box-shadow:0 12px 30px rgba(0,0,0,.22);margin-top:.25rem;touch-action:none;}
 .balance-area canvas{position:absolute;inset:0;width:100%;height:100%;}
 .rank-row{display:flex;align-items:center;gap:.75rem;border-radius:1.5rem;background:rgba(255,255,255,.96);padding:.75rem;box-shadow:0 4px 14px rgba(0,0,0,.14);color:#1e3a5f;}
-.rank-badge{width:3rem;height:3rem;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:999px;font-size:1.25rem;font-weight:800;color:#fff;}
-.rank-bar{width:.65rem;height:2.5rem;flex-shrink:0;border-radius:999px;}
+.rank-row.rank-1{background:linear-gradient(90deg,#fef3c7,#fde68a);}
+.rank-row.rank-2{background:linear-gradient(90deg,#f1f5f9,#cbd5e1);}
+.rank-row.rank-3{background:linear-gradient(90deg,#ffedd5,#f5c795);}
+.rank-row.me{box-shadow:0 0 0 3px #0284c7,0 4px 14px rgba(0,0,0,.14);}
+.rank-badge{width:3rem;height:3rem;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:999px;font-size:1.375rem;font-weight:800;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 2px rgba(255,255,255,.65),0 2px 6px rgba(0,0,0,.18);}
+.rank-badge.small{width:2rem;height:2rem;display:inline-flex;font-size:1rem;vertical-align:middle;margin-right:.4rem;}
 .final-table-wrap{position:relative;margin-top:1rem;overflow-x:auto;border-radius:1.5rem;background:rgba(255,255,255,.96);box-shadow:0 10px 25px rgba(0,0,0,.2);}
 .final-table{width:100%;text-align:center;font-weight:700;color:#1e3a5f;border-collapse:collapse;}
 .final-table th{background:#e0f2fe;font-size:.875rem;padding:.5rem .25rem;}
 .final-table td{padding:.5rem .15rem;}
-.final-table tr.winner{background:#fef3c7;}
+.final-table tr.rank-1{background:linear-gradient(90deg,#fef3c7,#fde68a);}
+.final-table tr.rank-2{background:linear-gradient(90deg,#f1f5f9,#cbd5e1);}
+.final-table tr.rank-3{background:linear-gradient(90deg,#ffedd5,#f5c795);}
+.final-table tr.rank-other{background:#f8fafc;}
+.final-table tr.me td{box-shadow:inset 0 2px 0 #0284c7,inset 0 -2px 0 #0284c7;}
+.final-table tr.me td:first-child{box-shadow:inset 4px 0 0 #0284c7,inset 0 2px 0 #0284c7,inset 0 -2px 0 #0284c7;}
+.final-table tr.me td:last-child{box-shadow:inset -4px 0 0 #0284c7,inset 0 2px 0 #0284c7,inset 0 -2px 0 #0284c7;}
 .confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
 .confetti span{position:absolute;top:0;display:block;width:.5rem;height:.75rem;animation:confetti-fall linear infinite;}
 @keyframes pop-in{0%{transform:scale(.6);opacity:0;}60%{transform:scale(1.08);opacity:1;}100%{transform:scale(1);opacity:1;}}
@@ -375,10 +393,10 @@ var GAMES=[
    "計算問題が4択で出ます。正しい答えをタップ! 正解したらすぐ次の問題へ",
    "間違えると赤く光って0.7秒ロックしてから次へ。問題は進むほど少し難しくなります",
    "制限時間20秒。正解数が多いほど上位、同数ならミスが少ない順。問題の並びは全員同じ"]},
- {id:"whack",title:"もぐらたたき",emoji:"🔨",color:"#92400e",duration:25000,scoreMax:1000,rules:[
-   "3×3の穴から出てくるモグラをタップして叩こう! 通常+1点、金モグラ+3点",
-   "爆弾モグラ💣を叩くと-2点で少し硬直します。出てくるパターンは全員同じ",
-   "制限時間25秒。進むほど速く・多く出てきます。スコア順"]},
+ {id:"whack",title:"もぐらたたき",emoji:"🔨",color:"#92400e",duration:60000,scoreMax:1000,rules:[
+   "3×3の穴から出てくるモグラをタップして叩こう! 通常+1点、金色の金モグラ+3点",
+   "爆弾を抱えた爆弾モグラを叩くと-2点で少し硬直します。出てくるパターンは全員同じ",
+   "制限時間60秒。前半30秒は今くらいのペース、30秒を過ぎると出現頻度と引っ込む速さがだんだん上がって、終盤はかなり忙しくなります。スコア順"]},
  {id:"blackjack",title:"ブラックジャック",emoji:"🃏",color:"#166534",duration:30000,scoreMax:1000,rules:[
    "カードを引くか止めるか選んで、合計を21に近づけよう! Aは1か11の有利な方、絵札は10",
    "最初に2枚配られます。21を超えたらバースト。制限時間30秒、時間切れはその時点で止めた扱い",
@@ -390,7 +408,7 @@ var GAMES=[
  {id:"dodge",title:"よけまくれ",emoji:"💨",color:"#0f766e",duration:60000,scoreMax:60000,rules:[
    "キャラを左右に動かして、落ちてくる障害物を避けよう! PCはマウスを動かすだけで追従、スマホはドラッグ、矢印キーでもOK(速さには上限があります)",
    "当たったら終了。最大60秒。序盤は易しめですが、進むほど落下速度と密度が上がり、後半はかなり厳しくなります。パターンは全員同じ",
-   "生存時間が長いほど上位。60秒耐えたらクリア!"]},
+   "生存時間が長いほど上位。60秒耐えたらクリアで最上位、クリア者は全員同順位です"]},
  {id:"target",title:"ねらいうちフリック",emoji:"🏹",color:"#be123c",duration:75000,scoreMax:500,rules:[
    "ボールをフリック(ドラッグして離す)して的に当てよう! 全5投、的の位置と風向き・強さは投ごとに変わります(全員同じ条件)",
    "投げる前に表示される風(矢印と強さ1〜5)の方向へボールが流されます。風を読んで狙いをずらそう!",
@@ -404,10 +422,10 @@ var GAMES=[
    "8×8のマス目のどこかに宝💎が1つ隠れています。宝の場所は全員同じ!",
    "マスをタップして掘ると、宝までの距離(タテ+ヨコのマス数)が数字と色で出ます。近いほど赤く、遠いほど青く",
    "掘れるのは最大12回、制限時間60秒。少ない手数で見つけるほど上位。見つけられない人は最接近距離が小さい順"]},
- {id:"balance",title:"バランス維持",emoji:"🏄",color:"#0284c7",duration:30000,scoreMax:30000,rules:[
+ {id:"balance",title:"バランス維持",emoji:"🏄",color:"#0284c7",duration:60000,scoreMax:60000,rules:[
    "傾く板の上のボールを落とさないように! 指を置いた位置で板が傾きます(中央で水平、左右にずらすほど傾く。PCはマウス・矢印キーでもOK)",
-   "風の揺れがだんだん強くなります。揺れのパターンは全員同じ条件です",
-   "ボールが板の端から落ちたら終了。最大30秒、生存時間が長いほど上位。30秒耐えたらクリア!"]}
+   "風の揺れがだんだん強くなります。前半30秒はこれまでどおり、30秒を過ぎるとさらに強くなって後半はかなり厳しくなります。揺れのパターンは全員同じ条件です",
+   "ボールが板の端から落ちたら終了。最大60秒、生存時間が長いほど上位。60秒耐えたらクリアで最上位、クリア者は全員同順位です"]}
 ];
 var GAME_IDS=GAMES.map(function(g){return g.id;});
 var GAME_BY_ID={}; GAMES.forEach(function(g){GAME_BY_ID[g.id]=g;});
@@ -433,7 +451,7 @@ var RANKING_TEXT={
  target:"5投の合計点が高い順（500点満点。中心100点、距離に応じて1点刻みで減点、外周・外れ0点。投ごとの風を読み切れるかがカギ）。",
  kaburi:"誰ともかぶらなかった人の中で数字が小さい順。かぶった人は全員最下位（参加人数と同じ順位）で同順位です。",
  treasure:"宝を発見した人を手数が少ない順。見つけられなかった人はその下で、最接近距離が小さい順です。同点は同順位です。",
- balance:"生存時間が長い順。30秒耐えたらクリアで最上位、同タイムは同順位です。"
+ balance:"生存時間が長い順。60秒耐えたらクリアで最上位（クリア者は全員同順位）、同タイムは同順位です。"
 };
 var PLAYER_COLORS=[
  {main:"#ef4444",soft:"#fee2e2",dark:"#b91c1c"},
@@ -448,6 +466,18 @@ var PLAYER_COLORS=[
  {main:"#d946ef",soft:"#fae8ff",dark:"#a21caf"}
 ];
 function seatColor(seat){var n=PLAYER_COLORS.length;return PLAYER_COLORS[((seat%n)+n)%n];}
+/* プレイヤー色の上に書く数字の文字色: 白と黒でコントラストが高い方を選ぶ */
+function readableTextOn(hex){
+  var m=/^#([0-9a-f]{6})$/i.exec(String(hex||""));
+  if(!m)return"#fff";
+  var n=parseInt(m[1],16);
+  var rgb=[(n>>16)&255,(n>>8)&255,n&255].map(function(v){
+    v=v/255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);
+  });
+  var lum=0.2126*rgb[0]+0.7152*rgb[1]+0.0722*rgb[2];
+  var onWhite=1.05/(lum+0.05),onBlack=(lum+0.05)/0.05;
+  return onBlack>=onWhite?"#000":"#fff";
+}
 var CPU_LEVEL_LABEL={weak:"よわい",normal:"ふつう",strong:"つよい"};
 var CPU_NAMES=["ピョン","モグ","バク","ポコ","チロ","ノコ","ペケ","ムギ","サク","トト"];
 var MAX_PLAYERS=10;
@@ -519,6 +549,54 @@ function resolvePlaylist(slots,maxRepeat){
 }
 function playlistImpossible(gameCount,maxRepeat){
   return maxRepeat>0&&gameCount>GAME_IDS.length*maxRepeat;
+}
+
+/* 所要時間の目安(秒/ゲーム): プレイ時間の目安に、説明・準備・
+   カウントダウン・結果表示の余裕(約18秒)を足した現実的な値。
+   制限時間いっぱいまでかからないゲームは短めに見積もっている */
+var GAME_EST_SECONDS={
+  mash:28, chinchiro:36, rhythm:43, flick:25, stop10:29,
+  numbers:40, stroop:38, memory:53, catch:43, gauge:60,
+  count:68, calc:38, whack:78, blackjack:33, color:78,
+  dodge:46, target:68, kaburi:26, treasure:56, balance:56
+};
+var EST_VALUES=GAME_IDS.map(function(id){return GAME_EST_SECONDS[id]||45;});
+var EST_AVG=EST_VALUES.reduce(function(a,b){return a+b;},0)/EST_VALUES.length;
+var EST_SD=Math.sqrt(EST_VALUES.reduce(function(a,b){
+  return a+(b-EST_AVG)*(b-EST_AVG);
+},0)/EST_VALUES.length);
+function fmtMinutes(sec,roundFn){
+  var m=roundFn(sec/60*2)/2;
+  return m%1===0?String(m):m.toFixed(1);
+}
+/* スロット構成から試合全体の所要時間目安を出す。
+   ランダム枠は全ゲームの平均±ばらつきで幅を持たせる */
+function estimateLabel(slots){
+  var fixed=0,randomCount=0;
+  slots.forEach(function(slot){
+    if(slot&&GAME_EST_SECONDS[slot])fixed+=GAME_EST_SECONDS[slot];
+    else randomCount++;
+  });
+  if(!randomCount)return "約"+fmtMinutes(fixed,Math.round)+"分";
+  var mean=fixed+randomCount*EST_AVG;
+  var spread=Math.sqrt(randomCount)*EST_SD;
+  var lo=fmtMinutes(Math.max(30,mean-spread),Math.floor);
+  var hi=fmtMinutes(mean+spread,Math.ceil);
+  if(lo===hi)hi=fmtMinutes(mean+spread+30,Math.ceil);
+  return "約"+lo+"〜"+hi+"分";
+}
+
+/* プリセット: 押すとゲーム数とスロットが一括で入る(後は自由に差し替え可) */
+var PRESETS=[
+  {id:"quick",name:"さくっと4",emoji:"⚡",color:"#06b6d4",
+   slots:["mash","flick","stop10","kaburi"]},
+  {id:"standard",name:"定番6",emoji:"⭐",color:"#ec4899",
+   slots:["mash","numbers","stroop","catch","chinchiro","gauge"]},
+  {id:"slow",name:"じっくり6",emoji:"🐢",color:"#8b5cf6",
+   slots:["memory","count","color","target","dodge","treasure"]}
+];
+function presetById(id){
+  return PRESETS.filter(function(p){return p.id===id;})[0]||null;
 }
 
 /* ================= 各ゲームの判定・生成 ================= */
@@ -718,12 +796,18 @@ function generateCalcQuestions(){
 function calcScore(correct,misses){return correct*1000-misses*10;}
 function calcDetail(correct,misses){return correct+"問正解（ミス"+misses+"回）";}
 
-/* もぐらたたき: 出現パターンはホストが生成して全員に同期する */
+/* もぐらたたき: 出現パターンはホストが生成して全員に同期する。
+   制限60秒。前半30秒は旧仕様くらいのペースで表示1150→650ms・
+   出現間隔880→450msまで少しずつ詰め、30秒を過ぎたらさらに
+   表示650→410ms・間隔450→240msまで詰めて終盤をかなり忙しくする。
+   金8%・爆弾15%の割合は従来どおり */
 function generateWhackSpawns(){
   var spawns=[],holeFree=[0,0,0,0,0,0,0,0,0],t=600;
-  while(t<24200){
-    var frac=t/25000;
-    var visibleMs=Math.round(1150-frac*500);
+  while(t<59400){
+    var frac=t/30000;
+    var over=clamp((t-30000)/30000,0,1);
+    var visibleMs=Math.round(t<=30000?1150-frac*500
+      :650-240*Math.pow(over,1.15));
     var free=[];
     for(var h=0;h<9;h++)if(holeFree[h]<=t)free.push(h);
     if(free.length){
@@ -733,7 +817,8 @@ function generateWhackSpawns(){
       spawns.push({atMs:Math.round(t),hole:hole,kind:kind,visibleMs:visibleMs});
       holeFree[hole]=t+visibleMs+150;
     }
-    var interval=880-frac*430;
+    var interval=t<=30000?880-frac*430
+      :450-210*Math.pow(over,1.15);
     t+=interval*(0.7+Math.random()*0.6);
   }
   return spawns;
@@ -871,9 +956,19 @@ function generateDodgeObstacles(){
   }
   return out;
 }
+var DODGE_LIMIT_MS=60000;
+/* 生存時間の正規化と表示を一本化する(バランス維持と同じ): 上限60秒に
+   達した人だけが「60秒クリア!」でスコアも60000にそろい同順位になる。
+   未クリアの表示は0.1秒切り捨て(59.99秒でも「59.9秒生存」)なので、
+   「60.0秒生存なのにクリアでない・順位が下」というずれは起きない */
+function dodgeScoreMs(survivalMs){
+  var ms=Math.round(Number(survivalMs));
+  return isFinite(ms)?clamp(ms,0,DODGE_LIMIT_MS):0;
+}
 function dodgeDetail(survivalMs){
-  return survivalMs>=60000?"60秒クリア!":
-    (survivalMs/1000).toFixed(1)+"秒生存";
+  var ms=dodgeScoreMs(survivalMs);
+  return ms>=DODGE_LIMIT_MS?"60秒クリア!":
+    (Math.floor(ms/100)/10).toFixed(1)+"秒生存";
 }
 
 /* ねらいうちフリック: 的の位置はホストが生成して全員同じ */
@@ -986,22 +1081,32 @@ function treasureResult(cells,pos){
 }
 
 /* バランス維持: 風の揺れパターンはホストが生成して全員同じ条件。
-   0.5秒ごとの風の向き・強さ(-1〜1)を61点分持つ */
+   0.5秒ごとの風の向き・強さ(-1〜1)を60秒ぶん121点持つ */
+var BALANCE_LIMIT_MS=60000;
 function generateBalanceWind(){
   var wind=[],v=0;
-  for(var i=0;i<61;i++){
+  for(var i=0;i<121;i++){
     v=clamp(v*0.82+normalRandom(0,0.42),-1,1);
     wind.push(Math.round(v*1000)/1000);
   }
   return wind;
 }
 function isBalanceWind(v){
-  return Array.isArray(v)&&v.length>=61&&
+  return Array.isArray(v)&&v.length>=121&&
     v.every(function(n){return typeof n==="number"&&isFinite(n);});
 }
+/* 生存時間の正規化と表示を一本化する: 上限60秒に達した人だけが
+   「60秒クリア!」でスコアも60000にそろい同順位になる。未クリアの
+   表示は0.1秒切り捨て(59.99秒でも「59.9秒生存」)なので、
+   「60.0秒生存なのにクリアでない・順位が下」というずれは起きない */
+function balanceScoreMs(survivalMs){
+  var ms=Math.round(Number(survivalMs));
+  return isFinite(ms)?clamp(ms,0,BALANCE_LIMIT_MS):0;
+}
 function balanceDetail(survivalMs){
-  return survivalMs>=30000?"30秒クリア!":
-    (survivalMs/1000).toFixed(1)+"秒生存";
+  var ms=balanceScoreMs(survivalMs);
+  return ms>=BALANCE_LIMIT_MS?"60秒クリア!":
+    (Math.floor(ms/100)/10).toFixed(1)+"秒生存";
 }
 
 /* ================= CPU =================
@@ -1182,8 +1287,8 @@ function cpuPlan(gameId,level,data){
        (難易度アップに合わせて旧15〜30/28〜45/42〜60から少し下げた) */
     var drange=level==="weak"?[12,25]:level==="strong"?[38,56]:[24,40];
     var survival=clamp(bell(drange[0],drange[1])*Math.pow(form,0.7),5,60);
-    var survivalMs=Math.round(survival*1000);
-    if(survivalMs>59500)survivalMs=60000;
+    /* 60秒に届いたときだけクリア(手前でクリアへ丸め上げない) */
+    var survivalMs=dodgeScoreMs(survival*1000);
     return{score:survivalMs,detail:dodgeDetail(survivalMs),finishOffset:survivalMs};
   }
   if(gameId==="target"){
@@ -1243,11 +1348,11 @@ function cpuPlan(gameId,level,data){
       finishOffset:Math.round(moves*(2400+Math.random()*1800))};
   }
   if(gameId==="balance"){
-    /* 生存時間の目安 よわい10〜17秒 / ふつう16〜24秒 / つよい22〜30秒 */
-    var brange2=level==="weak"?[10,17]:level==="strong"?[22,30]:[16,24];
-    var bsurvival=clamp(bell(brange2[0],brange2[1])*Math.pow(form,0.7),3,30);
-    var bsurvivalMs=Math.round(bsurvival*1000);
-    if(bsurvivalMs>29500)bsurvivalMs=30000;
+    /* 生存時間の目安 よわい15〜30秒 / ふつう25〜42秒 / つよい38〜58秒。
+       60秒に届いたときだけクリア(手前でクリアへ丸め上げない) */
+    var brange2=level==="weak"?[15,30]:level==="strong"?[38,58]:[25,42];
+    var bsurvival=clamp(bell(brange2[0],brange2[1])*Math.pow(form,0.7),5,60);
+    var bsurvivalMs=balanceScoreMs(bsurvival*1000);
     return{score:bsurvivalMs,detail:balanceDetail(bsurvivalMs),
       finishOffset:bsurvivalMs};
   }
@@ -1412,6 +1517,10 @@ function computeEntries(room){
         detail:kpick+"を選んだ（"+(dup?"かぶった!":"かぶりなし")+"）"};
     }
     if(p.isCpu){
+      if(gid==="balance"){
+        var bcpuMs=balanceScoreMs(p.cpuScore);
+        return{p:p,score:bcpuMs,detail:balanceDetail(bcpuMs)};
+      }
       if(gid==="catch"&&room.drops.length>0){
         var maxScore=catchMaxScore(room.drops);
         if((p.cpuScore||0)>maxScore){
@@ -1422,7 +1531,13 @@ function computeEntries(room){
       }
       return{p:p,score:p.cpuScore||0,detail:p.cpuDetail};
     }
-    if(p.submitted&&p.score!==null)return{p:p,score:p.score,detail:p.scoreDetail};
+    if(p.submitted&&p.score!==null){
+      if(gid==="balance"){
+        var bsubMs=balanceScoreMs(p.score);
+        return{p:p,score:bsubMs,detail:balanceDetail(bsubMs)};
+      }
+      return{p:p,score:p.score,detail:p.scoreDetail};
+    }
     if(gid==="chinchiro"&&p.dice)
       return{p:p,score:evalDice(p.dice).value,detail:diceDetail(p.dice)};
     if(gid==="stop10"&&!p.left)
@@ -1440,7 +1555,7 @@ function computeEntries(room){
       return{p:p,score:ws,detail:whackDetail(ws)};
     }
     if(gid==="dodge"&&!p.left&&p.progress>0){
-      var survMs=Math.min(60000,Math.round(p.progress)*100);
+      var survMs=dodgeScoreMs(Math.round(p.progress)*100);
       return{p:p,score:survMs,detail:dodgeDetail(survMs)};
     }
     if(gid==="treasure"&&!p.left){
@@ -1451,7 +1566,7 @@ function computeEntries(room){
         detail:"見つからず…最接近"+tbest+"（宝: "+treasurePosLabel(room.treasurePos)+"）"};
     }
     if(gid==="balance"&&!p.left&&p.progress>0){
-      var bsurvMs=Math.min(30000,Math.round(p.progress)*100);
+      var bsurvMs=balanceScoreMs(Math.round(p.progress)*100);
       return{p:p,score:bsurvMs,detail:balanceDetail(bsurvMs)};
     }
     if(gid==="target"&&!p.left){
@@ -1707,7 +1822,8 @@ function cpuProgress(p,room,now){
   if(gid==="dodge"){
     var surv=Math.min(elapsed,target);
     return{progress:Math.floor(surv/100),
-      label:elapsed>=target?dodgeDetail(target):(surv/1000).toFixed(1)+"秒"};
+      label:elapsed>=target?dodgeDetail(target):
+        (Math.floor(Math.min(surv,DODGE_LIMIT_MS)/100)/10).toFixed(1)+"秒"};
   }
   if(gid==="treasure"){
     var tfound=target>=8000;
@@ -1722,7 +1838,8 @@ function cpuProgress(p,room,now){
   if(gid==="balance"){
     var bsurv=Math.min(elapsed,target);
     return{progress:Math.floor(bsurv/100),
-      label:elapsed>=target?balanceDetail(target):(bsurv/1000).toFixed(1)+"秒"};
+      label:elapsed>=target?balanceDetail(target)
+        :(Math.floor(bsurv/100)/10).toFixed(1)+"秒"};
   }
   if(gid==="kaburi"){
     var chosen=elapsed>=p.cpuFinishOffset;
@@ -2115,7 +2232,7 @@ function applyAction(room,playerId,act,now){
     return{ok:true,changed:changedColor};
   }
   if(kind==="dodge"){
-    var survivalMs2=Math.round(num(act.survivalMs,0,60000));
+    var survivalMs2=dodgeScoreMs(num(act.survivalMs,0,DODGE_LIMIT_MS));
     return{ok:true,changed:applySubmit(room,playerId,"dodge",
       survivalMs2,dodgeDetail(survivalMs2),Math.floor(survivalMs2/100),now)};
   }
@@ -2143,7 +2260,7 @@ function applyAction(room,playerId,act,now){
       tres.score,tres.detail,tres.moves*20+(14-tres.bestDist),now)};
   }
   if(kind==="balance"){
-    var bsurvivalMs2=Math.round(num(act.survivalMs,0,30000));
+    var bsurvivalMs2=balanceScoreMs(num(act.survivalMs,0,BALANCE_LIMIT_MS));
     return{ok:true,changed:applySubmit(room,playerId,"balance",
       bsurvivalMs2,balanceDetail(bsurvivalMs2),Math.floor(bsurvivalMs2/100),now)};
   }
@@ -3131,8 +3248,23 @@ function gameSettingsHtml(state,isHost){
   }else{
     html+='<span class="xbold">全'+count+"ゲーム</span>";
   }
-  html+="</div>"+
-    '<div class="settings-head" style="margin-top:.75rem">'+
+  html+="</div>";
+  if(isHost){
+    html+='<div class="small xbold" style="margin-top:.75rem;color:#5b7a99">プリセット（押すと一括で入ります）</div>'+
+      '<div class="preset-btns">'+
+      PRESETS.map(function(p){
+        var selected=slots.length===p.slots.length&&
+          p.slots.every(function(s,i){return slots[i]===s;});
+        var names=p.slots.map(function(s){return gameById(s).title;}).join("、");
+        return '<button type="button" class="'+(selected?"selected":"")+
+          '" style="background-color:'+p.color+'" data-action="preset" data-preset="'+p.id+
+          '" aria-pressed="'+selected+'" title="'+esc(names)+
+          '" aria-label="プリセット'+esc(p.name)+'（'+esc(names)+'）を適用">'+
+          "<span>"+p.emoji+" "+esc(p.name)+"</span>"+
+          '<span class="p-est">'+estimateLabel(p.slots)+"</span></button>";
+      }).join("")+"</div>";
+  }
+  html+='<div class="settings-head" style="margin-top:.75rem">'+
       '<span class="xbold" style="white-space:nowrap">同じゲームの最大重複数</span>';
   if(isHost){
     html+='<select class="select" data-change="max-repeat" aria-label="同じゲームの最大重複数">'+
@@ -3162,8 +3294,7 @@ function gameSettingsHtml(state,isHost){
           '<button type="button" class="move-btn" aria-label="第'+(i+1)+'ゲームを下へ" data-action="move-slot" data-index="'+i+'" data-dir="1" '+(i===slots.length-1?"disabled":"")+">↓</button>"+
         "</div>";
       }).join("")+
-    "</div>"+
-    '<p class="small bold" style="margin:.5rem 0 0;color:#5b7a99">ランダムのままなら抽選で決まります(直前と同じゲームは連続しません)。最大重複数は指定・抽選の両方に効きます。</p>';
+    "</div>";
   }else{
     html+='<div class="slot-pills">'+
       slots.map(function(slot,i){
@@ -3171,6 +3302,11 @@ function gameSettingsHtml(state,isHost){
         return '<span style="background-color:'+(def?def.color:"#94a3b8")+'">'+
           (i+1)+". "+(def?def.emoji+" "+esc(def.title):"🔀 ランダム")+"</span>";
       }).join("")+"</div>";
+  }
+  html+='<p class="estimate">⏱ 所要時間の目安: '+estimateLabel(slots)+
+    '<span>（全'+count+"ゲーム・説明や結果表示込み）</span></p>";
+  if(isHost){
+    html+='<p class="small bold" style="margin:.5rem 0 0;color:#5b7a99">ランダムのままなら抽選で決まります(直前と同じゲームは連続しません)。最大重複数は指定・抽選の両方に効きます。</p>';
   }
   html+="</div>";
   return html;
@@ -3337,15 +3473,17 @@ function renderResult(state){
       ((result&&result.entries)||[]).map(function(e,i){
         var c=seatColor(e.seat);
         var total=totals.filter(function(t){return t.playerId===e.playerId;})[0];
-        var badgeColor=e.rank===1?"#f59e0b":e.rank===2?"#94a3b8":e.rank===3?"#d97706":"#64748b";
-        return '<div class="rank-row pop-in" style="animation-delay:'+(i*0.15)+'s">'+
-          '<span class="rank-badge" style="background-color:'+badgeColor+'">'+e.rank+"位</span>"+
-          '<span class="rank-bar" style="background-color:'+c.main+'"></span>'+
+        var rankClass="rank-"+(e.rank<=3?e.rank:"other")+
+          (e.playerId===UI.playerId?" me":"");
+        return '<div class="rank-row '+rankClass+' pop-in" style="animation-delay:'+(i*0.15)+'s">'+
+          '<span class="rank-badge" role="img" aria-label="'+e.rank+'位" '+
+            'style="background-color:'+c.main+';color:'+readableTextOn(c.main)+'">'+
+            e.rank+"</span>"+
           '<div style="flex:1;min-width:0">'+
             '<div class="xbold" style="font-size:1.125rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+
               esc(e.name)+(e.playerId===UI.playerId?'<span class="small">(あなた)</span>':"")+
               (e.rank===1?" 👑":"")+"</div>"+
-            '<div class="small bold" style="color:#5b7a99;line-height:1.35;overflow-wrap:anywhere">'+esc(e.detail)+"</div>"+
+            '<div class="small bold" style="color:#3d546e;line-height:1.35;overflow-wrap:anywhere">'+esc(e.detail)+"</div>"+
             (e.colorPairs
               ?'<div class="small bold" style="margin-top:.3rem;color:#5b7a99">'+
                 e.colorPairs.map(function(pair){
@@ -3356,7 +3494,7 @@ function renderResult(state){
               :"")+
           "</div>"+
           '<div style="text-align:right;flex-shrink:0">'+
-            '<div class="bold" style="font-size:.75rem;color:#5b7a99">順位合計</div>'+
+            '<div class="bold" style="font-size:.75rem;color:#3d546e">順位合計</div>'+
             '<div class="xbold" style="font-size:1.5rem">'+(total?total.total:"-")+"</div>"+
           "</div></div>";
       }).join("")+
@@ -3418,10 +3556,14 @@ function renderFinal(state){
       }).join("")+
       '<th style="padding-right:.5rem">合計</th></tr></thead><tbody>'+
       totals.map(function(t){
-        return '<tr class="'+(t.finalRank===1?"winner":"")+'">'+
+        return '<tr class="rank-'+(t.finalRank<=3?t.finalRank:"other")+
+          (t.playerId===UI.playerId?" me":"")+'">'+
           '<td style="text-align:left;padding-left:.5rem;max-width:9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+
-            '<span style="display:inline-block;width:.75rem;height:.75rem;border-radius:999px;vertical-align:middle;margin-right:.35rem;background-color:'+seatColor(t.seat).main+'"></span>'+
-            '<span class="xbold">'+t.finalRank+"位 "+esc(t.name)+"</span>"+
+            '<span class="rank-badge small" role="img" aria-label="'+t.finalRank+'位" '+
+              'style="background-color:'+seatColor(t.seat).main+
+              ';color:'+readableTextOn(seatColor(t.seat).main)+'">'+
+              t.finalRank+"</span>"+
+            '<span class="xbold">'+esc(t.name)+"</span>"+
             (t.playerId===UI.playerId?'<span style="font-size:.75rem">(あなた)</span>':"")+
           "</td>"+
           t.ranks.map(function(r){
@@ -4891,6 +5033,72 @@ function mountCalc(el,ctx){
 
 
 /* ---------- 13. もぐらたたき ---------- */
+/* モグラの絵(SVG)。通常=茶色、金=金色+キラキラ、爆弾モグラ=黒い体で爆弾を抱える。
+   穴は最大9個なので、出現のたびに描いても軽い図形だけにしている。 */
+function moleSvg(kind){
+  var p=kind==="gold"
+    ?{body:"#f2b705",dark:"#c07f02",muzzle:"#fde68a",belly:"#fef3c7",nose:"#f472b6",paw:"#fcd34d"}
+    :kind==="bomb"
+    ?{body:"#16161a",dark:"#050507",muzzle:"#9aa0ab",belly:"#33333c",nose:"#e11d48",paw:"#9aa0ab"}
+    :{body:"#7a5230",dark:"#5b3a1e",muzzle:"#e3c298",belly:"#d9b48f",nose:"#f2a0b5",paw:"#e8c39a"};
+  var sparkle=function(x,y,s,fill){
+    return '<path transform="translate('+x+" "+y+") scale("+s+')" fill="'+fill+
+      '" d="M0-9 2.2-2.2 9 0 2.2 2.2 0 9-2.2 2.2-9 0-2.2-2.2Z"/>';
+  };
+  var claw=function(x1,y1,x2,y2){
+    return '<path d="M'+x1+" "+y1+"  "+x2+" "+y2+
+      '" stroke="#fff3d6" stroke-width="3" stroke-linecap="round" fill="none"/>';
+  };
+  var s='<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">';
+  /* 頭の毛 */
+  s+='<path d="M44 26q-2-8-8-11M50 24q0-9-4-13M56 26q3-8 9-10" stroke="'+p.dark+
+    '" stroke-width="3.5" stroke-linecap="round" fill="none"/>';
+  /* 体とおなか */
+  s+='<ellipse cx="50" cy="60" rx="35" ry="37" fill="'+p.body+'"'+
+     (kind==="bomb"?' stroke="#4b5563" stroke-width="1.6"':"")+'/>';
+  s+='<ellipse cx="50" cy="74" rx="19" ry="20" fill="'+p.belly+'"/>';
+  /* ほっぺ・目・口まわり */
+  s+='<ellipse cx="26" cy="56" rx="6.5" ry="4.2" fill="#f9a8c0" opacity=".55"/>'+
+     '<ellipse cx="74" cy="56" rx="6.5" ry="4.2" fill="#f9a8c0" opacity=".55"/>';
+  var eye=kind==="bomb"?"#f8fafc":"#241812";
+  s+='<circle cx="35" cy="41" r="4.8" fill="'+eye+'"/><circle cx="65" cy="41" r="4.8" fill="'+eye+'"/>'+
+     '<circle cx="36.6" cy="39.4" r="1.6" fill="'+(kind==="bomb"?"#e11d48":"#fff")+'"/><circle cx="66.6" cy="39.4" r="1.6" fill="'+(kind==="bomb"?"#e11d48":"#fff")+'"/>';
+  if(kind==="bomb"){
+    s+='<path d="M27 32l13 5M73 32L60 37" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round"/>';
+  }
+  s+='<ellipse cx="50" cy="56" rx="15.5" ry="11.5" fill="'+p.muzzle+'"/>';
+  /* ひげ */
+  s+='<path d="M36 55l-13-3M36 60l-12 3M64 55l13-3M64 60l12 3" stroke="'+p.dark+
+    '" stroke-width="1.8" stroke-linecap="round" opacity=".65"/>';
+  /* 鼻と前歯 */
+  s+='<ellipse cx="50" cy="51" rx="8.6" ry="6.6" fill="'+p.nose+'"/>'+
+     '<circle cx="46.8" cy="51.5" r="1.5" fill="#b04a63"/><circle cx="53.2" cy="51.5" r="1.5" fill="#b04a63"/>'+
+     '<ellipse cx="47" cy="48" rx="2.8" ry="1.7" fill="#fff" opacity=".65"/>';
+  s+='<rect x="45.2" y="60" width="9.6" height="7.5" rx="2" fill="#fff" stroke="'+p.dark+
+    '" stroke-width="1.4"/><path d="M50 60v7.5" stroke="'+p.dark+'" stroke-width="1.2"/>';
+  if(kind==="bomb"){
+    /* 抱えた爆弾: 黒い球+導火線+火花 */
+    s+='<path d="M57 62q10-4 13-13" stroke="#92400e" stroke-width="3" stroke-linecap="round" fill="none"/>';
+    s+='<circle cx="50" cy="81" r="16.5" fill="#2b2f38" stroke="#9aa0ab" stroke-width="1.6"/>'+
+       '<rect x="44" y="61" width="12" height="7" rx="2" fill="#4b5563"/>'+
+       '<ellipse cx="43" cy="74" rx="5" ry="3.4" fill="#fff" opacity=".35"/>';
+    s+=sparkle(73,43,.8,"#f97316")+sparkle(73,43,.45,"#fde047");
+    /* 爆弾に添えた前足と爪 */
+    s+='<ellipse cx="31" cy="84" rx="7.5" ry="10" fill="'+p.paw+'"/>'+
+       '<ellipse cx="69" cy="84" rx="7.5" ry="10" fill="'+p.paw+'"/>';
+    s+=claw(36,77,41,74)+claw(37,84,42,83)+claw(64,77,59,74)+claw(63,84,58,83);
+  }else{
+    /* 両脇の前足と大きな爪 */
+    s+='<ellipse cx="18" cy="78" rx="9" ry="13" fill="'+p.paw+'"/>'+
+       '<ellipse cx="82" cy="78" rx="9" ry="13" fill="'+p.paw+'"/>';
+    s+=claw(12,88,7,95)+claw(19,90,17,98)+claw(26,88,27,96)+
+       claw(88,88,93,95)+claw(81,90,83,98)+claw(74,88,73,96);
+  }
+  if(kind==="gold"){
+    s+=sparkle(13,24,1,"#fff3b0")+sparkle(88,30,.8,"#fff3b0")+sparkle(82,12,.6,"#fde68a");
+  }
+  return s+"</svg>";
+}
 function mountWhack(el,ctx){
   var startAt=ctx.state.gameStartsAt;
   var spawns=(ctx.state.whackSpawns&&ctx.state.whackSpawns.length)
@@ -4925,8 +5133,7 @@ function mountWhack(el,ctx){
       var found=active.filter(function(a){return a.sp.hole===h;})[0];
       holeEl.classList.remove("hit");
       if(found){
-        var emoji=found.sp.kind==="gold"?"✨🐹":found.sp.kind==="bomb"?"💣":"🐹";
-        holeEl.innerHTML='<span class="mole pop-in">'+emoji+"</span>";
+        holeEl.innerHTML='<span class="mole pop-in">'+moleSvg(found.sp.kind)+"</span>";
         holeEl.setAttribute("aria-label",
           found.sp.kind==="bomb"?"爆弾モグラ":found.sp.kind==="gold"?"金モグラ":"モグラ");
       }else{
@@ -5190,8 +5397,11 @@ function mountDodge(el,ctx){
   }
   function submit(survivalMs){
     if(submitted)return;submitted=true;
-    ctx.submitResult({game:"dodge",
-      survivalMs:clamp(Math.round(survivalMs),0,60000)});
+    var ms=dodgeScoreMs(survivalMs);
+    /* 提出が届かなくてもクリアが分かるよう、進捗も上限で送っておく */
+    if(ms>=DODGE_LIMIT_MS)
+      ctx.submitProgress(DODGE_LIMIT_MS/100,"60秒クリア!",true);
+    ctx.submitResult({game:"dodge",survivalMs:ms});
   }
   function loop(t){
     if(submitted)return;
@@ -5218,7 +5428,9 @@ function mountDodge(el,ctx){
     });
     g.font=Math.round(Math.min(w,h)*0.12)+"px sans-serif";
     g.fillText(dead?"💥":"🏃",playerX*w,DODGE_PLAYER_Y*h);
-    if(timeEl)timeEl.textContent=(Math.min(elapsed,60000)/1000).toFixed(1);
+    /* 表示は0.1秒切り捨て(59.99秒で「60.0」と出さない) */
+    if(timeEl)timeEl.textContent=
+      (Math.floor(Math.min(elapsed,DODGE_LIMIT_MS)/100)/10).toFixed(1);
     var stage=elapsed<15000?0:elapsed<30000?1:elapsed<45000?2:3;
     if(stage!==lastStage&&noteEl){
       lastStage=stage;
@@ -5228,18 +5440,20 @@ function mountDodge(el,ctx){
     var sec=Math.floor(elapsed/100);
     if(sec!==lastProgressSec){
       lastProgressSec=sec;
-      ctx.submitProgress(sec,(Math.min(elapsed,60000)/1000).toFixed(1)+"秒");
+      ctx.submitProgress(sec,
+        (Math.floor(Math.min(elapsed,DODGE_LIMIT_MS)/100)/10).toFixed(1)+"秒");
+    }
+    if(elapsed>=DODGE_LIMIT_MS){
+      /* 上限まで耐えたらクリア優先(全員60000で同順位) */
+      if(noteEl)noteEl.textContent="🎉 60秒クリア!";
+      submit(DODGE_LIMIT_MS);
+      return;
     }
     if(hit){
       dead=true;
       if(noteEl)noteEl.textContent="💥 当たった!";
       g.fillText("💥",playerX*w,DODGE_PLAYER_Y*h);
       submit(elapsed);
-      return;
-    }
-    if(elapsed>=60000){
-      if(noteEl)noteEl.textContent="🎉 60秒クリア!";
-      submit(60000);
       return;
     }
     raf=requestAnimationFrame(loop);
@@ -5268,13 +5482,19 @@ function mountDodge(el,ctx){
   raf=requestAnimationFrame(loop);
   var timer=setInterval(function(){
     if(ctx.nowHost()>=ctx.endsAt-50){
-      submit(ctx.nowHost()-startAt);clearInterval(timer);
+      /* 終了直前まで当たっていなければクリアとして提出する。
+         ここで経過時間(59.95秒台)を送ると「60.0秒生存」で
+         クリア者より下の順位になるバグの原因だった */
+      submit(dead?ctx.nowHost()-startAt:DODGE_LIMIT_MS);
+      clearInterval(timer);
     }
   },100);
   return{destroy:function(){
     cancelAnimationFrame(raf);clearInterval(timer);offKey();
     window.removeEventListener("keyup",onUp);
-    submit(ctx.nowHost()-startAt);
+    var elapsed2=ctx.nowHost()-startAt;
+    submit(!dead&&elapsed2>=DODGE_LIMIT_MS-50
+      ?DODGE_LIMIT_MS:elapsed2);
   }};
 }
 
@@ -5631,7 +5851,7 @@ function mountBalance(el,ctx){
     ?ctx.state.balanceWind:generateBalanceWind();
   el.innerHTML='<div class="game-area balance-wrap">'+
     '<div style="display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap" class="xbold">'+
-      '<span class="pill ghost">生存 <span data-balance-time>0.0</span>秒</span>'+
+      '<span class="pill ghost">生存 <span data-balance-time>0.0</span> / 60秒</span>'+
       '<span class="pill ghost" data-balance-wind>風 —</span>'+
       '<span class="pill ghost" data-balance-note>指の位置で板が傾くよ!</span></div>'+
     '<div class="balance-area" data-balance-area><canvas data-balance-canvas></canvas></div>'+
@@ -5644,8 +5864,9 @@ function mountBalance(el,ctx){
   var ballX=0,ballV=0,tilt=0,pointerTilt=0,hasPointer=false,keys={};
   var submitted=false,dead=false,cleared=false,deadAt=0,fallDir=1;
   var raf=0,lastT=performance.now(),lastProgressSec=-1,lastWindLevel=null;
+  var lastStage=-1;
   function windAt(elapsedMs){
-    var idx=clamp(elapsedMs/500,0,59.999);
+    var idx=clamp(elapsedMs/500,0,119.999);
     var i=Math.floor(idx),frac=idx-i;
     var smooth=(1-Math.cos(frac*Math.PI))/2;
     return wind[i]*(1-smooth)+wind[i+1]*smooth;
@@ -5661,8 +5882,11 @@ function mountBalance(el,ctx){
   }
   function submit(survivalMs){
     if(submitted)return;submitted=true;
-    ctx.submitResult({game:"balance",
-      survivalMs:clamp(Math.round(survivalMs),0,30000)});
+    var ms=balanceScoreMs(survivalMs);
+    /* 提出が届かなくてもクリアが分かるよう、進捗も上限で送っておく */
+    if(ms>=BALANCE_LIMIT_MS)
+      ctx.submitProgress(BALANCE_LIMIT_MS/100,"60秒クリア!",true);
+    ctx.submitResult({game:"balance",survivalMs:ms});
   }
   function draw(elapsed,windAccel){
     var size=measure(),w=size.w,h=size.h;
@@ -5760,31 +5984,52 @@ function mountBalance(el,ctx){
   function loop(t){
     var dt=Math.min(0.05,Math.max(0,(t-lastT)/1000));lastT=t;
     var elapsed=Math.max(0,ctx.nowHost()-startAt);
+    /* 前半30秒は従来の難易度カーブそのまま。30秒を過ぎたら風の倍率と
+       ボールの不安定さをさらに上げ続け、60秒時点でかなり厳しくする
+       (風倍率1.62→2.45 / 不安定さ0.77→1.20、30秒地点で連続) */
     var fracT=clamp(elapsed/30000,0,1);
-    var windAccel=windAt(elapsed)*(0.22+1.40*Math.pow(fracT,1.3));
+    var overT=clamp((elapsed-30000)/30000,0,1);
+    var windFactor=elapsed<=30000
+      ?0.22+1.40*Math.pow(fracT,1.3)
+      :1.62+0.83*Math.pow(overT,1.25);
+    var instability=elapsed<=30000
+      ?0.12+0.65*fracT
+      :0.77+0.43*Math.pow(overT,1.2);
+    var windAccel=windAt(elapsed)*windFactor;
     if(!dead&&!cleared){
       var keyDir=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);
       var target=keyDir!==0?keyDir:(hasPointer?pointerTilt:0);
       /* 遅延を感じないよう目標の傾きへ素早く追従 */
       tilt+=(target-tilt)*Math.min(1,dt*20);
-      var accel=tilt*2.3+windAccel+ballX*(0.12+0.65*fracT);
+      var accel=tilt*2.3+windAccel+ballX*instability;
       ballV+=accel*dt;
       ballV*=Math.exp(-0.45*dt);
       ballX+=ballV*dt;
-      if(Math.abs(ballX)>=1){
+      if(elapsed>=BALANCE_LIMIT_MS){
+        /* 上限まで耐えたらクリア優先(全員60000で同順位) */
+        cleared=true;
+        if(noteEl)noteEl.textContent="🎉 60秒クリア!";
+        submit(BALANCE_LIMIT_MS);
+      }else if(Math.abs(ballX)>=1){
         dead=true;fallDir=ballX>0?1:-1;deadAt=performance.now();
         if(noteEl)noteEl.textContent="💥 落ちた!";
         submit(elapsed);
-      }else if(elapsed>=30000){
-        cleared=true;
-        if(noteEl)noteEl.textContent="🎉 クリア!";
-        submit(30000);
       }
     }else{
       tilt+=(0-tilt)*Math.min(1,dt*4);
     }
+    if(!dead&&!cleared){
+      var stage=elapsed<30000?0:elapsed<45000?1:2;
+      if(stage!==lastStage){
+        lastStage=stage;
+        if(noteEl&&stage===1)noteEl.textContent="🌪️ 後半:風が強くなる!";
+        else if(noteEl&&stage===2)noteEl.textContent="🌪️ ラスト:かなり厳しい!";
+      }
+    }
     draw(elapsed,windAccel);
-    if(timeEl)timeEl.textContent=(Math.min(elapsed,30000)/1000).toFixed(1);
+    /* 表示は0.1秒切り捨て(59.99秒で「60.0」と出さない) */
+    if(timeEl)timeEl.textContent=
+      (Math.floor(Math.min(elapsed,BALANCE_LIMIT_MS)/100)/10).toFixed(1);
     var windLevel=Math.round(clamp(windAccel,-1.5,1.5)/0.5);
     if(windEl&&windLevel!==lastWindLevel){
       lastWindLevel=windLevel;
@@ -5796,10 +6041,11 @@ function mountBalance(el,ctx){
     var sec=Math.floor(elapsed/100);
     if(sec!==lastProgressSec&&!submitted){
       lastProgressSec=sec;
-      ctx.submitProgress(sec,(Math.min(elapsed,30000)/1000).toFixed(1)+"秒");
+      ctx.submitProgress(sec,
+        (Math.floor(Math.min(elapsed,BALANCE_LIMIT_MS)/100)/10).toFixed(1)+"秒");
     }
     if(dead&&performance.now()-deadAt>1400)return;
-    if(cleared&&elapsed>31500)return;
+    if(cleared&&elapsed>BALANCE_LIMIT_MS+1500)return;
     raf=requestAnimationFrame(loop);
   }
   function setPointerTilt(clientX){
@@ -5833,13 +6079,19 @@ function mountBalance(el,ctx){
   raf=requestAnimationFrame(loop);
   var timer=setInterval(function(){
     if(ctx.nowHost()>=ctx.endsAt-50){
-      submit(ctx.nowHost()-startAt);clearInterval(timer);
+      /* 終了直前まで落ちていなければクリアとして提出する。
+         ここで経過時間(59.95秒台)を送ると「60.0秒生存」で
+         クリア者より下の順位になるバグの原因だった */
+      submit(dead?ctx.nowHost()-startAt:BALANCE_LIMIT_MS);
+      clearInterval(timer);
     }
   },100);
   return{destroy:function(){
     cancelAnimationFrame(raf);clearInterval(timer);offKey();
     window.removeEventListener("keyup",onUp);
-    submit(ctx.nowHost()-startAt);
+    var elapsed2=ctx.nowHost()-startAt;
+    submit(!dead&&elapsed2>=BALANCE_LIMIT_MS-50
+      ?BALANCE_LIMIT_MS:elapsed2);
   }};
 }
 
@@ -5911,7 +6163,8 @@ function practiceRecordOf(sub,cueDir,state){
       var colres3=colorResult(sub.answers,(state&&state.colorTargets)||[]);
       return{detail:colres3.detail,score:colres3.score};
     case "dodge":
-      return{detail:dodgeDetail(sub.survivalMs),score:sub.survivalMs};
+      var dms=dodgeScoreMs(sub.survivalMs);
+      return{detail:dodgeDetail(dms),score:dms};
     case "target":
       var ttotal3=sub.rounds.reduce(function(a,b){return a+b;},0);
       return{detail:targetDetail(ttotal3,sub.rounds),score:ttotal3};
@@ -5930,7 +6183,8 @@ function practiceRecordOf(sub,cueDir,state){
       var tres2=treasureResult(sub.cells,state&&state.treasurePos);
       return{detail:tres2.detail,score:tres2.score};
     case "balance":
-      return{detail:balanceDetail(sub.survivalMs),score:sub.survivalMs};
+      var bms=balanceScoreMs(sub.survivalMs);
+      return{detail:balanceDetail(bms),score:bms};
     case "gauge":
       var rounds=sub.rounds.slice();
       while(rounds.length<5)rounds.push(0);
@@ -6108,7 +6362,7 @@ function renderPractice(){
         '<span class="big-icon" style="background-color:'+game.color+'" aria-hidden="true">'+game.emoji+"</span>"+
         '<h2 style="margin:.5rem 0 0;font-size:1.875rem;font-weight:800;color:#fff;text-shadow:0 3px 0 rgba(30,58,95,.4)">'+
           game.emoji+" "+esc(game.title)+"</h2>"+
-        (best?'<p class="xbold" style="margin:.25rem 0 0"><span style="display:inline-flex;align-items:center;gap:.25rem;border-radius:999px;background:#f59e0b;color:#fff;padding:.25rem .75rem;box-shadow:0 3px 10px rgba(0,0,0,.2)">👑 自己ベスト: '+esc(best.detail)+"</span></p>":"")+
+        (best?'<p class="xbold" style="margin:.25rem 0 0"><span style="display:inline-flex;align-items:center;gap:.25rem;border-radius:999px;background:#f59e0b;color:#fff;padding:.25rem .75rem;box-shadow:0 3px 10px rgba(0,0,0,.2)">👑 自己ベスト: '+esc(game.id==="balance"?balanceDetail(best.score):best.detail)+"</span></p>":"")+
       "</div>";
   if(pr.phase==="record"&&pr.record){
     html+='<div class="card pop-in" style="margin-top:1rem;text-align:center">'+
@@ -6255,6 +6509,16 @@ function handleAction(action,el){
         while(n.slots.length<n.gameCount)n.slots.push(null);
       });
       break;
+    case "preset":{
+      var preset=presetById(el.getAttribute("data-preset"));
+      if(preset){
+        updateSettings(function(n){
+          n.gameCount=preset.slots.length;
+          n.slots=preset.slots.slice();
+        });
+      }
+      break;
+    }
     case "move-slot":{
       var i=Number(el.getAttribute("data-index"));
       var dir=Number(el.getAttribute("data-dir"));
@@ -6349,6 +6613,7 @@ var PartyGameExports={
   joinRoomEngine:joinRoomEngine,applyAction:applyAction,tickRoom:tickRoom,
   serializeRoom:serializeRoom,computeEntries:computeEntries,
   resolvePlaylist:resolvePlaylist,playlistImpossible:playlistImpossible,
+  PRESETS:PRESETS,estimateLabel:estimateLabel,GAME_EST_SECONDS:GAME_EST_SECONDS,
   generateDrops:generateDrops,catchMaxScore:catchMaxScore,
   PartyClient:PartyClient,roomTopic:roomTopic,MAX_PLAYERS:MAX_PLAYERS,
   rhythmBeatTimes:rhythmBeatTimes,gameDuration:gameDuration,
@@ -6361,7 +6626,10 @@ var PartyGameExports={
   generateTargetWinds:generateTargetWinds,isTargetWinds:isTargetWinds,
   targetWindOffset:targetWindOffset,kaburiCpuPick:kaburiCpuPick,
   generateTreasurePos:generateTreasurePos,treasureResult:treasureResult,
-  generateBalanceWind:generateBalanceWind,balanceDetail:balanceDetail
+  generateBalanceWind:generateBalanceWind,balanceDetail:balanceDetail,
+  balanceScoreMs:balanceScoreMs,isBalanceWind:isBalanceWind,
+  BALANCE_LIMIT_MS:BALANCE_LIMIT_MS,seatColor:seatColor,
+  readableTextOn:readableTextOn
 };
 if(typeof module!=="undefined"&&module.exports){
   module.exports=PartyGameExports;
