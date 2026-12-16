@@ -388,10 +388,10 @@ var GAMES=[
    "数字の並びが1つずつ表示されるので覚えて、同じ順番に入力!",
    "3桁から始まり、成功するたび1桁長くなります。1回でも間違えたら終了",
    "制限時間60秒。完璧に再現できた桁数、次に失敗した桁で当てた文字数が多いほど上位"]},
- {id:"catch",title:"キャッチゲーム",emoji:"🧺",color:"#65a30d",duration:25000,scoreMax:1000,rules:[
+ {id:"catch",title:"キャッチゲーム",emoji:"🧺",color:"#65a30d",duration:35000,scoreMax:1000,rules:[
    "落ちてくる果物をかごでキャッチ! ドラッグ/マウス/矢印キーで左右移動(かごの速さには上限があります)",
    "果物+1点、星⭐+3点。爆弾💣は-2点で少し硬直するので避けて",
-   "制限時間25秒。だんだん速く・多く落ちてきます。スコア順"]},
+   "制限時間35秒。前半25秒はだんだん速く・多く落ちてきて、残り10秒はさらに落下が少し速くなります。スコア順"]},
  {id:"gauge",title:"ゲージぴったり止め",emoji:"🎯",color:"#0891b2",duration:50000,scoreMax:500,rules:[
    "高速で往復するマーカーを、目標ゾーンの中心で止めよう!",
    "全5ラウンド。進むほど速くなり、ゾーンも狭くなります(各8秒)",
@@ -418,7 +418,7 @@ var GAMES=[
    "お手本の色は全員同じ。色の誤差の合計が小さいほど上位"]},
  {id:"dodge",title:"よけまくれ",emoji:"💨",color:"#0f766e",duration:60000,scoreMax:60000,rules:[
    "キャラを左右に動かして、落ちてくる障害物を避けよう! PCはマウスを動かすだけで追従、スマホはドラッグ、矢印キーでもOK(速さには上限があります)",
-   "当たったら終了。最大60秒。序盤は易しめですが、進むほど落下速度と密度が上がり、後半はかなり厳しくなります。パターンは全員同じ",
+   "当たったら終了。最大60秒。序盤は易しめですが、進むほど落下速度と密度が上がり、後半はかなり厳しくなります。パターンは全員同じ。タブを離れている間も障害物は進みます",
    "生存時間が長いほど上位。60秒耐えたらクリアで最上位、クリア者は全員同順位です"]},
  {id:"target",title:"ねらいうちフリック",emoji:"🏹",color:"#be123c",duration:75000,scoreMax:500,rules:[
    "ボールをフリック(ドラッグして離す)して的に当てよう! 全5投、的の位置と風向き・強さは投ごとに変わります(全員同じ条件)",
@@ -435,7 +435,7 @@ var GAMES=[
    "掘れるのは最大12回、制限時間60秒。少ない手数で見つけるほど上位。見つけられない人は最接近距離が小さい順"]},
  {id:"balance",title:"バランス維持",emoji:"🏄",color:"#0284c7",duration:60000,scoreMax:60000,rules:[
    "傾く板の上のボールを落とさないように! 指を置いた位置で板が傾きます(中央で水平、左右にずらすほど傾く。PCはマウス・矢印キーでもOK)",
-   "風の揺れがだんだん強くなります。前半30秒はこれまでどおり、30秒を過ぎるとさらに強くなって後半はかなり厳しくなります。揺れのパターンは全員同じ条件です",
+   "風の揺れがだんだん強くなります。前半30秒はこれまでどおり、30秒を過ぎるとさらに強くなって後半はかなり厳しくなります。揺れのパターンは全員同じ条件です。タブを離れている間も風は進みます",
    "ボールが板の端から落ちたら終了。最大60秒、生存時間が長いほど上位。60秒耐えたらクリアで最上位、クリア者は全員同順位です"]}
 ];
 var GAME_IDS=GAMES.map(function(g){return g.id;});
@@ -567,7 +567,7 @@ function playlistImpossible(gameCount,maxRepeat){
    制限時間いっぱいまでかからないゲームは短めに見積もっている */
 var GAME_EST_SECONDS={
   mash:28, chinchiro:36, rhythm:43, flick:25, stop10:29,
-  numbers:40, stroop:38, memory:53, catch:43, gauge:60,
+  numbers:40, stroop:38, memory:53, catch:53, gauge:60,
   count:68, calc:38, whack:78, blackjack:33, color:78,
   dodge:46, target:68, kaburi:26, treasure:56, balance:56
 };
@@ -686,9 +686,12 @@ function memoryDetail(best,correctInRound){
   if(best>=15)return "15桁 全ラウンド完璧";
   return best+"桁＋"+correctInRound+"文字";
 }
+/* キャッチは35秒。前半25秒は従来の出現ペースのまま、残り10秒も
+   出現間隔は25秒時点のペースを保ち、落下だけ少し速くする(catchFallMs)。
+   最後の出現は、かごに届く時刻が35秒以内に収まる範囲まで */
 function generateDrops(){
   var drops=[],t=500;
-  while(t<24000){
+  while(t<34100){
     var r=Math.random();
     drops.push({
       atMs:Math.round(t),
@@ -696,7 +699,7 @@ function generateDrops(){
       kind:r<0.08?"star":r<0.31?"bomb":"fruit",
       variant:Math.floor(Math.random()*6)
     });
-    var interval=900-(t/25000)*450;
+    var interval=900-(Math.min(t,25000)/25000)*450;
     t+=interval*(0.75+Math.random()*0.5);
   }
   return drops;
@@ -1014,6 +1017,65 @@ function dodgeDetail(survivalMs){
     (Math.floor(ms/100)/10).toFixed(1)+"秒生存";
 }
 
+/* 耐える系(よけまくれ・バランス維持)の不正対策:
+   ゲーム内時間は実時間で進む。タブを裏に回す・ブラウザを閉じるなどして
+   フレームが止まっていた間も、復帰時にその時間ぶんを細かいステップで
+   まとめてシミュレーションする。空白がSURVIVAL_GAP_MSを超えたら
+   無操作(無防備)として扱い、風・障害物の判定をそのまま受ける。
+   これをしないと、dtの上限や経過時間だけが進んで、風や障害物を
+   受けないまま生存・クリアできてしまう */
+var SURVIVAL_GAP_MS=250;
+var SURVIVAL_STEP_MS=1000/120;
+/* 自分の進捗(0.1秒単位で同期されている生存時間)をmsで返す。
+   再入室時に、離脱時点の進捗からシミュレーションを再開するために使う */
+function mySurvivalProgressMs(ctx,limitMs){
+  var players=(ctx.state&&ctx.state.players)||[];
+  for(var i=0;i<players.length;i++){
+    if(players[i].id===ctx.playerId)
+      return clamp(Math.round((players[i].progress||0)*100),0,limitMs);
+  }
+  return 0;
+}
+function mySubmitted(ctx){
+  var players=(ctx.state&&ctx.state.players)||[];
+  for(var i=0;i<players.length;i++)
+    if(players[i].id===ctx.playerId)return !!players[i].submitted;
+  return false;
+}
+/* よけまくれをfromMsからtoMsまで進める。state={playerX,targetX}を更新し、
+   {ms,dead,cleared}を返す。unattendedならその場に立ち止まったまま判定を受ける。
+   通常フレーム(空白50ms以下・操作中)は1ステップで従来どおりの動きになる */
+function advanceDodge(state,obstacles,fromMs,toMs,keysDir,unattended){
+  var ms=clamp(fromMs,0,DODGE_LIMIT_MS);
+  var target=clamp(toMs,ms,DODGE_LIMIT_MS);
+  if(unattended)state.targetX=state.playerX;
+  while(ms<target){
+    var remain=target-ms;
+    var step=(!unattended&&remain<=50)?remain
+      :Math.min(remain,SURVIVAL_STEP_MS);
+    var dt=step/1000;
+    if(!unattended){
+      if(keysDir!==0)
+        state.targetX=clamp(state.targetX+keysDir*BASKET_MAX_SPEED*dt,0.05,0.95);
+      var dx=state.targetX-state.playerX;
+      var maxStep=BASKET_MAX_SPEED*dt;
+      state.playerX+=clamp(dx,-maxStep,maxStep);
+    }
+    ms+=step;
+    if(ms>=DODGE_LIMIT_MS)return{ms:ms,dead:false,cleared:true};
+    for(var i=0;i<obstacles.length;i++){
+      var ob=obstacles[i];
+      var frac=(ms-ob.atMs)/ob.fallMs;
+      if(frac<0||frac>1.05)continue;
+      var y=-0.05+frac*(DODGE_PLAYER_Y+0.12);
+      if(Math.abs(ob.x-state.playerX)<0.05&&
+         Math.abs(y-DODGE_PLAYER_Y)<0.045)
+        return{ms:ms,dead:true,cleared:false};
+    }
+  }
+  return{ms:ms,dead:false,cleared:false};
+}
+
 /* ねらいうちフリック: 的の位置はホストが生成して全員同じ */
 function generateTargetPositions(){
   var out=[];
@@ -1150,6 +1212,59 @@ function balanceDetail(survivalMs){
   var ms=balanceScoreMs(survivalMs);
   return ms>=BALANCE_LIMIT_MS?"60秒クリア!":
     (Math.floor(ms/100)/10).toFixed(1)+"秒生存";
+}
+/* 風の補間(0.5秒ごとの値を滑らかにつなぐ) */
+function balanceWindAt(wind,elapsedMs){
+  var idx=clamp(elapsedMs/500,0,119.999);
+  var i=Math.floor(idx),frac=idx-i;
+  var smooth=(1-Math.cos(frac*Math.PI))/2;
+  return wind[i]*(1-smooth)+wind[i+1]*smooth;
+}
+/* 難易度カーブ: 前半30秒は従来どおり、30秒を過ぎたら風の倍率と
+   ボールの不安定さをさらに上げ続け、60秒時点でかなり厳しくする
+   (風倍率1.62→2.45 / 不安定さ0.77→1.20、30秒地点で連続) */
+function balanceDifficulty(elapsedMs){
+  var fracT=clamp(elapsedMs/30000,0,1);
+  var overT=clamp((elapsedMs-30000)/30000,0,1);
+  return{
+    windFactor:elapsedMs<=30000
+      ?0.22+1.40*Math.pow(fracT,1.3)
+      :1.62+0.83*Math.pow(overT,1.25),
+    instability:elapsedMs<=30000
+      ?0.12+0.65*fracT
+      :0.77+0.43*Math.pow(overT,1.2)
+  };
+}
+function balanceWindAccel(wind,elapsedMs){
+  return balanceWindAt(wind,elapsedMs)*
+    balanceDifficulty(elapsedMs).windFactor;
+}
+/* バランス維持をfromMsからtoMsまで進める。state={ballX,ballV,tilt}を更新し、
+   {ms,dead,cleared}を返す。unattendedなら板は水平に戻ろうとするだけで
+   風をそのまま受ける。通常フレーム(空白50ms以下・操作中)は1ステップで
+   従来どおりの物理になる */
+function advanceBalance(state,wind,fromMs,toMs,targetTilt,unattended){
+  var ms=clamp(fromMs,0,BALANCE_LIMIT_MS);
+  var target=clamp(toMs,ms,BALANCE_LIMIT_MS);
+  while(ms<target){
+    var remain=target-ms;
+    var step=(!unattended&&remain<=50)?remain
+      :Math.min(remain,SURVIVAL_STEP_MS);
+    var dt=step/1000;
+    ms+=step;
+    var diff=balanceDifficulty(ms);
+    var windAccel=balanceWindAt(wind,ms)*diff.windFactor;
+    /* 遅延を感じないよう目標の傾きへ素早く追従 */
+    state.tilt+=((unattended?0:targetTilt)-state.tilt)*
+      Math.min(1,dt*20);
+    var accel=state.tilt*2.3+windAccel+state.ballX*diff.instability;
+    state.ballV+=accel*dt;
+    state.ballV*=Math.exp(-0.45*dt);
+    state.ballX+=state.ballV*dt;
+    if(ms>=BALANCE_LIMIT_MS)return{ms:ms,dead:false,cleared:true};
+    if(Math.abs(state.ballX)>=1)return{ms:ms,dead:true,cleared:false};
+  }
+  return{ms:ms,dead:false,cleared:false};
 }
 
 /* ================= CPU =================
@@ -2077,6 +2192,12 @@ function applyAction(room,playerId,act,now){
     if(room.phase==="playing"&&!me.submitted&&
        act.game===room.matchNo+"-"+room.gameIndex){
       var pr=num(act.progress,0,10000);
+      /* 耐える系の進捗は生存時間(0.1秒単位)。実時間の経過を超えた
+         進捗は受け付けない(未提出時の順位付けに使われるため) */
+      if(gid==="dodge"||gid==="balance"){
+        var maxPr=Math.floor(Math.max(0,now-room.gameStartsAt)/100)+10;
+        pr=Math.min(pr,600,maxPr);
+      }
       var label=String(act.label||"").slice(0,30);
       if(pr!==me.progress||label!==me.progressLabel){
         me.progress=pr;me.progressLabel=label;
@@ -2281,7 +2402,10 @@ function applyAction(room,playerId,act,now){
     return{ok:true,changed:changedColor};
   }
   if(kind==="dodge"){
-    var survivalMs2=dodgeScoreMs(num(act.survivalMs,0,DODGE_LIMIT_MS));
+    /* 実時間の経過を超えた生存時間は受け付けない(開始直後のクリア提出など) */
+    var maxSurvD=clamp(now-room.gameStartsAt+1000,0,DODGE_LIMIT_MS);
+    var survivalMs2=Math.min(
+      dodgeScoreMs(num(act.survivalMs,0,DODGE_LIMIT_MS)),maxSurvD);
     return{ok:true,changed:applySubmit(room,playerId,"dodge",
       survivalMs2,dodgeDetail(survivalMs2),Math.floor(survivalMs2/100),now)};
   }
@@ -2309,7 +2433,9 @@ function applyAction(room,playerId,act,now){
       tres.score,tres.detail,tres.moves*20+(14-tres.bestDist),now)};
   }
   if(kind==="balance"){
-    var bsurvivalMs2=balanceScoreMs(num(act.survivalMs,0,BALANCE_LIMIT_MS));
+    var maxSurvB=clamp(now-room.gameStartsAt+1000,0,BALANCE_LIMIT_MS);
+    var bsurvivalMs2=Math.min(
+      balanceScoreMs(num(act.survivalMs,0,BALANCE_LIMIT_MS)),maxSurvB);
     return{ok:true,changed:applySubmit(room,playerId,"balance",
       bsurvivalMs2,balanceDetail(bsurvivalMs2),Math.floor(bsurvivalMs2/100),now)};
   }
@@ -4605,7 +4731,12 @@ var BASKET_MAX_SPEED=1.45;
 /* キャッチ判定は、果物がかごの開口部を上から通過する瞬間だけ成立させる。
    落下中の一定区間で判定すると、横からかごをぶつけて拾えてしまう */
 var CATCH_FRAC=0.98;
-function catchFallMs(atMs){return (2200-(atMs/25000)*900)/1.2;}
+/* 落下時間: 前半25秒は従来どおり(1833ms→1083ms)。残り10秒は
+   さらに少し速くして、35秒付近では875msほどになる(25秒時点で連続) */
+function catchFallMs(atMs){
+  if(atMs<=25000)return (2200-(atMs/25000)*900)/1.2;
+  return (1300-Math.min(10000,atMs-25000)/10000*250)/1.2;
+}
 function mountCatch(el,ctx){
   var startAt=ctx.state.gameStartsAt;
   var drops=ctx.state.drops;
@@ -5559,8 +5690,12 @@ function mountDodge(el,ctx){
   var canvas=el.querySelector("[data-dodge-canvas]");
   var timeEl=el.querySelector("[data-dodge-time]");
   var noteEl=el.querySelector("[data-dodge-note]");
-  var playerX=0.5,targetX=0.5,keys={},submitted=false,dead=false;
-  var raf=0,lastT=performance.now(),lastProgressSec=-1,lastStage=-1;
+  var phys={playerX:0.5,targetX:0.5};
+  var keys={},submitted=false,dead=false,cleared=false;
+  var raf=0,lastProgressSec=-1,lastStage=-1;
+  /* simMs: 障害物の判定を済ませたゲーム内時刻。実時間の経過とずれたら
+     catchUpで空白ぶんをまとめて進める(タブ非表示・再入室対策) */
+  var simMs=0;
   function measure(){
     var w=area.clientWidth,h=area.clientHeight;
     if(w>0&&h>0&&(canvas.width!==w||canvas.height!==h)){
@@ -5576,64 +5711,66 @@ function mountDodge(el,ctx){
       ctx.submitProgress(DODGE_LIMIT_MS/100,"60秒クリア!",true);
     ctx.submitResult({game:"dodge",survivalMs:ms});
   }
-  function loop(t){
-    if(submitted)return;
-    var dt=Math.min(0.05,(t-lastT)/1000);lastT=t;
-    var elapsed=ctx.nowHost()-startAt;
-    /* キャッチゲームと同じ移動速度上限で目標位置へ追従(慣性なし) */
+  /* 実時間の経過(toMs)まで判定を進める。空白が大きい間は無操作として
+     その場に立ち止まったまま障害物の判定を受ける */
+  function catchUp(toMs){
+    if(dead||cleared||submitted)return;
+    var unattended=toMs-simMs>SURVIVAL_GAP_MS;
+    if(unattended)keys={};
     var dir=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);
-    if(dir!==0)targetX=clamp(targetX+dir*BASKET_MAX_SPEED*dt,0.05,0.95);
-    var dx=targetX-playerX;
-    var maxStep=BASKET_MAX_SPEED*dt;
-    playerX+=clamp(dx,-maxStep,maxStep);
+    var res=advanceDodge(phys,obstacles,simMs,toMs,dir,unattended);
+    simMs=res.ms;
+    if(res.cleared){
+      /* 上限まで耐えたらクリア優先(全員60000で同順位) */
+      cleared=true;
+      if(noteEl)noteEl.textContent="🎉 60秒クリア!";
+      submit(DODGE_LIMIT_MS);
+    }else if(res.dead){
+      dead=true;
+      if(noteEl)noteEl.textContent="💥 当たった!";
+      submit(simMs);
+    }
+  }
+  function loop(){
+    var elapsed=Math.max(0,ctx.nowHost()-startAt);
+    catchUp(elapsed);
     var size=measure(),w=size.w,h=size.h;
     var g=canvas.getContext("2d");
     g.clearRect(0,0,w,h);
     g.textAlign="center";g.textBaseline="middle";
-    var hit=false;
     obstacles.forEach(function(ob){
-      var frac=(elapsed-ob.atMs)/ob.fallMs;
+      var frac=(simMs-ob.atMs)/ob.fallMs;
       if(frac<0||frac>1.05)return;
       var y=-0.05+frac*(DODGE_PLAYER_Y+0.12);
       g.font=Math.round(Math.min(w,h)*0.11)+"px sans-serif";
       g.fillText(EMOJI[ob.variant%3],ob.x*w,y*h);
-      if(Math.abs(ob.x-playerX)<0.05&&Math.abs(y-DODGE_PLAYER_Y)<0.045)hit=true;
     });
     g.font=Math.round(Math.min(w,h)*0.12)+"px sans-serif";
-    g.fillText(dead?"💥":"🏃",playerX*w,DODGE_PLAYER_Y*h);
-    /* 表示は0.1秒切り捨て(59.99秒で「60.0」と出さない) */
+    g.fillText(dead?"💥":"🏃",phys.playerX*w,DODGE_PLAYER_Y*h);
+    /* 表示は0.1秒切り捨て(59.99秒で「60.0」と出さない)。
+       離れている間に当たっていたら、その時点の生存時間で止まる */
     if(timeEl)timeEl.textContent=
-      (Math.floor(Math.min(elapsed,DODGE_LIMIT_MS)/100)/10).toFixed(1);
-    var stage=elapsed<15000?0:elapsed<30000?1:elapsed<45000?2:3;
-    if(stage!==lastStage&&noteEl){
-      lastStage=stage;
-      noteEl.textContent=["序盤：まずは慣れよう!","少しずつ速くなる…",
-        "後半：密度アップ!","ラスト：かなり厳しい!"][stage];
+      (Math.floor(Math.min(simMs,DODGE_LIMIT_MS)/100)/10).toFixed(1);
+    if(!dead&&!cleared){
+      var stage=simMs<15000?0:simMs<30000?1:simMs<45000?2:3;
+      if(stage!==lastStage&&noteEl){
+        lastStage=stage;
+        noteEl.textContent=["序盤：まずは慣れよう!","少しずつ速くなる…",
+          "後半：密度アップ!","ラスト：かなり厳しい!"][stage];
+      }
+      var sec=Math.floor(simMs/100);
+      if(sec!==lastProgressSec){
+        lastProgressSec=sec;
+        ctx.submitProgress(sec,
+          (Math.floor(Math.min(simMs,DODGE_LIMIT_MS)/100)/10).toFixed(1)+"秒");
+      }
     }
-    var sec=Math.floor(elapsed/100);
-    if(sec!==lastProgressSec){
-      lastProgressSec=sec;
-      ctx.submitProgress(sec,
-        (Math.floor(Math.min(elapsed,DODGE_LIMIT_MS)/100)/10).toFixed(1)+"秒");
-    }
-    if(elapsed>=DODGE_LIMIT_MS){
-      /* 上限まで耐えたらクリア優先(全員60000で同順位) */
-      if(noteEl)noteEl.textContent="🎉 60秒クリア!";
-      submit(DODGE_LIMIT_MS);
-      return;
-    }
-    if(hit){
-      dead=true;
-      if(noteEl)noteEl.textContent="💥 当たった!";
-      g.fillText("💥",playerX*w,DODGE_PLAYER_Y*h);
-      submit(elapsed);
-      return;
-    }
+    if(dead||cleared)return;
     raf=requestAnimationFrame(loop);
   }
   function moveTo(clientX){
     var rect=area.getBoundingClientRect();
-    if(rect.width>0)targetX=clamp((clientX-rect.left)/rect.width,0.05,0.95);
+    if(rect.width>0)phys.targetX=clamp((clientX-rect.left)/rect.width,0.05,0.95);
   }
   function onPointer(e){
     /* PCはクリック不要: マウスを動かすだけで追従(移動は速度上限つきで
@@ -5652,22 +5789,39 @@ function mountDodge(el,ctx){
   });
   function onUp(e){delete keys[e.key];}
   window.addEventListener("keyup",onUp);
+  /* 再入室・遅れて表示された場合: 離脱時点の進捗から、離れていた時間を
+     無操作でシミュレーションしてから始める(閉じていた時間がそのまま
+     生存時間に加算されない)。既に提出済みならその結果を表示する */
+  var mountElapsed=ctx.nowHost()-startAt;
+  var progressMs=mySurvivalProgressMs(ctx,DODGE_LIMIT_MS);
+  if(mySubmitted(ctx)){
+    submitted=true;simMs=progressMs;
+    if(progressMs>=DODGE_LIMIT_MS){cleared=true;
+      if(noteEl)noteEl.textContent="🎉 60秒クリア!";}
+    else{dead=true;if(noteEl)noteEl.textContent="💥 当たった!";}
+  }else if(mountElapsed>1000&&mountElapsed>progressMs+1000){
+    simMs=progressMs;
+    catchUp(mountElapsed);
+  }
   raf=requestAnimationFrame(loop);
   var timer=setInterval(function(){
+    var elapsed=ctx.nowHost()-startAt;
+    /* タブが裏でもタイマーは間引かれながら動くので、空白ができたら
+       無操作のまま判定を進めておく(復帰時のcatchUpでも同じ結果) */
+    if(elapsed-simMs>SURVIVAL_GAP_MS)catchUp(elapsed);
     if(ctx.nowHost()>=ctx.endsAt-50){
-      /* 終了直前まで当たっていなければクリアとして提出する。
+      /* 終了直前まで判定を進め、生きていればクリアとして提出する。
          ここで経過時間(59.95秒台)を送ると「60.0秒生存」で
          クリア者より下の順位になるバグの原因だった */
-      submit(dead?ctx.nowHost()-startAt:DODGE_LIMIT_MS);
+      catchUp(DODGE_LIMIT_MS);
       clearInterval(timer);
     }
   },100);
   return{destroy:function(){
     cancelAnimationFrame(raf);clearInterval(timer);offKey();
     window.removeEventListener("keyup",onUp);
-    var elapsed2=ctx.nowHost()-startAt;
-    submit(!dead&&elapsed2>=DODGE_LIMIT_MS-50
-      ?DODGE_LIMIT_MS:elapsed2);
+    catchUp(Math.max(0,ctx.nowHost()-startAt));
+    if(!submitted)submit(simMs);
   }};
 }
 
@@ -6034,16 +6188,14 @@ function mountBalance(el,ctx){
   var timeEl=el.querySelector("[data-balance-time]");
   var windEl=el.querySelector("[data-balance-wind]");
   var noteEl=el.querySelector("[data-balance-note]");
-  var ballX=0,ballV=0,tilt=0,pointerTilt=0,hasPointer=false,keys={};
+  var phys={ballX:0,ballV:0,tilt:0};
+  var pointerTilt=0,hasPointer=false,keys={};
   var submitted=false,dead=false,cleared=false,deadAt=0,fallDir=1;
   var raf=0,lastT=performance.now(),lastProgressSec=-1,lastWindLevel=null;
   var lastStage=-1;
-  function windAt(elapsedMs){
-    var idx=clamp(elapsedMs/500,0,119.999);
-    var i=Math.floor(idx),frac=idx-i;
-    var smooth=(1-Math.cos(frac*Math.PI))/2;
-    return wind[i]*(1-smooth)+wind[i+1]*smooth;
-  }
+  /* simMs: 物理を進めたゲーム内時刻。実時間の経過とずれたら
+     catchUpで空白ぶんをまとめて進める(タブ非表示・再入室対策) */
+  var simMs=0;
   function measure(){
     var w=area.clientWidth,h=area.clientHeight;
     var dpr=Math.min(2,window.devicePixelRatio||1);
@@ -6061,6 +6213,27 @@ function mountBalance(el,ctx){
       ctx.submitProgress(BALANCE_LIMIT_MS/100,"60秒クリア!",true);
     ctx.submitResult({game:"balance",survivalMs:ms});
   }
+  /* 実時間の経過(toMs)まで物理を進める。空白が大きい間は無操作として
+     板は水平に戻り、風をそのまま受ける */
+  function catchUp(toMs){
+    if(dead||cleared||submitted)return;
+    var unattended=toMs-simMs>SURVIVAL_GAP_MS;
+    if(unattended){keys={};hasPointer=false;}
+    var keyDir=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);
+    var target=keyDir!==0?keyDir:(hasPointer?pointerTilt:0);
+    var res=advanceBalance(phys,wind,simMs,toMs,target,unattended);
+    simMs=res.ms;
+    if(res.cleared){
+      /* 上限まで耐えたらクリア優先(全員60000で同順位) */
+      cleared=true;
+      if(noteEl)noteEl.textContent="🎉 60秒クリア!";
+      submit(BALANCE_LIMIT_MS);
+    }else if(res.dead){
+      dead=true;fallDir=phys.ballX>0?1:-1;deadAt=performance.now();
+      if(noteEl)noteEl.textContent="💥 落ちた!";
+      submit(simMs);
+    }
+  }
   function draw(elapsed,windAccel){
     var size=measure(),w=size.w,h=size.h;
     if(w<=0||h<=0)return;
@@ -6069,7 +6242,7 @@ function mountBalance(el,ctx){
     g.clearRect(0,0,w,h);
     var pivotX=w/2,pivotY=h*0.60;
     var boardLen=Math.min(w*0.94,430),boardThick=15;
-    var angle=tilt*0.30;
+    var angle=phys.tilt*0.30;
     var ballR=clamp(Math.min(w,h)*0.048,16,25);
     /* 地面と支点 */
     g.fillStyle="rgba(146,64,14,.28)";
@@ -6123,7 +6296,7 @@ function mountBalance(el,ctx){
     g.fillRect(-2,-boardThick/2,4,boardThick);
     g.restore();
     /* ボール */
-    var alongX=clamp(ballX,-1.08,1.08)*boardLen/2;
+    var alongX=clamp(phys.ballX,-1.08,1.08)*boardLen/2;
     var localY=-(boardThick/2+ballR-2);
     var bx=pivotX+alongX*Math.cos(angle)-localY*Math.sin(angle);
     var by=pivotY+alongX*Math.sin(angle)+localY*Math.cos(angle);
@@ -6132,7 +6305,7 @@ function mountBalance(el,ctx){
       bx+=fallDir*fallT*46;
       by+=0.5*620*fallT*fallT;
     }
-    var danger=Math.abs(ballX)>0.78&&!dead;
+    var danger=Math.abs(phys.ballX)>0.78&&!dead;
     var ballGrad=g.createRadialGradient(
       bx-ballR*0.35,by-ballR*0.4,ballR*0.2,bx,by,ballR);
     ballGrad.addColorStop(0,"#fff1f2");
@@ -6143,7 +6316,7 @@ function mountBalance(el,ctx){
     g.strokeStyle="rgba(255,255,255,.9)";g.lineWidth=2.5;g.stroke();
     /* 顔(転がりに合わせて回る) */
     g.save();
-    g.translate(bx,by);g.rotate(ballX*3.2);
+    g.translate(bx,by);g.rotate(phys.ballX*3.2);
     g.fillStyle="#1e3a5f";
     g.beginPath();g.arc(-ballR*0.32,-ballR*0.12,ballR*0.10,0,Math.PI*2);g.fill();
     g.beginPath();g.arc(ballR*0.32,-ballR*0.12,ballR*0.10,0,Math.PI*2);g.fill();
@@ -6157,52 +6330,22 @@ function mountBalance(el,ctx){
   function loop(t){
     var dt=Math.min(0.05,Math.max(0,(t-lastT)/1000));lastT=t;
     var elapsed=Math.max(0,ctx.nowHost()-startAt);
-    /* 前半30秒は従来の難易度カーブそのまま。30秒を過ぎたら風の倍率と
-       ボールの不安定さをさらに上げ続け、60秒時点でかなり厳しくする
-       (風倍率1.62→2.45 / 不安定さ0.77→1.20、30秒地点で連続) */
-    var fracT=clamp(elapsed/30000,0,1);
-    var overT=clamp((elapsed-30000)/30000,0,1);
-    var windFactor=elapsed<=30000
-      ?0.22+1.40*Math.pow(fracT,1.3)
-      :1.62+0.83*Math.pow(overT,1.25);
-    var instability=elapsed<=30000
-      ?0.12+0.65*fracT
-      :0.77+0.43*Math.pow(overT,1.2);
-    var windAccel=windAt(elapsed)*windFactor;
+    catchUp(elapsed);
+    if(dead||cleared)phys.tilt+=(0-phys.tilt)*Math.min(1,dt*4);
+    var windAccel=balanceWindAccel(wind,Math.min(simMs,BALANCE_LIMIT_MS));
     if(!dead&&!cleared){
-      var keyDir=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);
-      var target=keyDir!==0?keyDir:(hasPointer?pointerTilt:0);
-      /* 遅延を感じないよう目標の傾きへ素早く追従 */
-      tilt+=(target-tilt)*Math.min(1,dt*20);
-      var accel=tilt*2.3+windAccel+ballX*instability;
-      ballV+=accel*dt;
-      ballV*=Math.exp(-0.45*dt);
-      ballX+=ballV*dt;
-      if(elapsed>=BALANCE_LIMIT_MS){
-        /* 上限まで耐えたらクリア優先(全員60000で同順位) */
-        cleared=true;
-        if(noteEl)noteEl.textContent="🎉 60秒クリア!";
-        submit(BALANCE_LIMIT_MS);
-      }else if(Math.abs(ballX)>=1){
-        dead=true;fallDir=ballX>0?1:-1;deadAt=performance.now();
-        if(noteEl)noteEl.textContent="💥 落ちた!";
-        submit(elapsed);
-      }
-    }else{
-      tilt+=(0-tilt)*Math.min(1,dt*4);
-    }
-    if(!dead&&!cleared){
-      var stage=elapsed<30000?0:elapsed<45000?1:2;
+      var stage=simMs<30000?0:simMs<45000?1:2;
       if(stage!==lastStage){
         lastStage=stage;
         if(noteEl&&stage===1)noteEl.textContent="🌪️ 後半:風が強くなる!";
         else if(noteEl&&stage===2)noteEl.textContent="🌪️ ラスト:かなり厳しい!";
       }
     }
-    draw(elapsed,windAccel);
-    /* 表示は0.1秒切り捨て(59.99秒で「60.0」と出さない) */
+    draw(simMs,windAccel);
+    /* 表示は0.1秒切り捨て(59.99秒で「60.0」と出さない)。
+       離れている間に落ちていたら、その時点の生存時間で止まる */
     if(timeEl)timeEl.textContent=
-      (Math.floor(Math.min(elapsed,BALANCE_LIMIT_MS)/100)/10).toFixed(1);
+      (Math.floor(Math.min(simMs,BALANCE_LIMIT_MS)/100)/10).toFixed(1);
     var windLevel=Math.round(clamp(windAccel,-1.5,1.5)/0.5);
     if(windEl&&windLevel!==lastWindLevel){
       lastWindLevel=windLevel;
@@ -6211,11 +6354,11 @@ function mountBalance(el,ctx){
         arrows2+=(windLevel>0?"→":"←");
       windEl.textContent="風 "+(arrows2||"—");
     }
-    var sec=Math.floor(elapsed/100);
+    var sec=Math.floor(simMs/100);
     if(sec!==lastProgressSec&&!submitted){
       lastProgressSec=sec;
       ctx.submitProgress(sec,
-        (Math.floor(Math.min(elapsed,BALANCE_LIMIT_MS)/100)/10).toFixed(1)+"秒");
+        (Math.floor(Math.min(simMs,BALANCE_LIMIT_MS)/100)/10).toFixed(1)+"秒");
     }
     if(dead&&performance.now()-deadAt>1400)return;
     if(cleared&&elapsed>BALANCE_LIMIT_MS+1500)return;
@@ -6249,22 +6392,39 @@ function mountBalance(el,ctx){
   });
   function onUp(e){delete keys[e.key];}
   window.addEventListener("keyup",onUp);
+  /* 再入室・遅れて表示された場合: 離脱時点の進捗から、離れていた時間を
+     無操作でシミュレーションしてから始める(閉じていた時間がそのまま
+     生存時間に加算されない)。既に提出済みならその結果を表示する */
+  var mountElapsed=ctx.nowHost()-startAt;
+  var progressMs=mySurvivalProgressMs(ctx,BALANCE_LIMIT_MS);
+  if(mySubmitted(ctx)){
+    submitted=true;simMs=progressMs;deadAt=performance.now();
+    if(progressMs>=BALANCE_LIMIT_MS){cleared=true;
+      if(noteEl)noteEl.textContent="🎉 60秒クリア!";}
+    else{dead=true;if(noteEl)noteEl.textContent="💥 落ちた!";}
+  }else if(mountElapsed>1000&&mountElapsed>progressMs+1000){
+    simMs=progressMs;
+    catchUp(mountElapsed);
+  }
   raf=requestAnimationFrame(loop);
   var timer=setInterval(function(){
+    var elapsed=ctx.nowHost()-startAt;
+    /* タブが裏でもタイマーは間引かれながら動くので、空白ができたら
+       無操作のまま物理を進めておく(復帰時のcatchUpでも同じ結果) */
+    if(elapsed-simMs>SURVIVAL_GAP_MS)catchUp(elapsed);
     if(ctx.nowHost()>=ctx.endsAt-50){
-      /* 終了直前まで落ちていなければクリアとして提出する。
+      /* 終了直前まで物理を進め、生きていればクリアとして提出する。
          ここで経過時間(59.95秒台)を送ると「60.0秒生存」で
          クリア者より下の順位になるバグの原因だった */
-      submit(dead?ctx.nowHost()-startAt:BALANCE_LIMIT_MS);
+      catchUp(BALANCE_LIMIT_MS);
       clearInterval(timer);
     }
   },100);
   return{destroy:function(){
     cancelAnimationFrame(raf);clearInterval(timer);offKey();
     window.removeEventListener("keyup",onUp);
-    var elapsed2=ctx.nowHost()-startAt;
-    submit(!dead&&elapsed2>=BALANCE_LIMIT_MS-50
-      ?BALANCE_LIMIT_MS:elapsed2);
+    catchUp(Math.max(0,ctx.nowHost()-startAt));
+    if(!submitted)submit(simMs);
   }};
 }
 
@@ -6808,6 +6968,8 @@ var PartyGameExports={
   generateTreasurePos:generateTreasurePos,treasureResult:treasureResult,
   generateBalanceWind:generateBalanceWind,balanceDetail:balanceDetail,
   balanceScoreMs:balanceScoreMs,isBalanceWind:isBalanceWind,
+  advanceBalance:advanceBalance,advanceDodge:advanceDodge,
+  catchFallMs:catchFallMs,
   BALANCE_LIMIT_MS:BALANCE_LIMIT_MS,seatColor:seatColor,
   readableTextOn:readableTextOn
 };
