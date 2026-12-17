@@ -392,6 +392,24 @@ button.exclude-chip:active{transform:scale(.97);}
 .watch-edge.right{right:0;}
 .watch-edge:active span{background:rgba(14,165,233,.75);}
 .spectate-img{width:min(92vw,420px);max-height:52vh;object-fit:contain;border-radius:1rem;border:3px solid rgba(255,255,255,.65);background:rgba(255,255,255,.15);}
+.spectate-screen{width:min(92vw,420px);height:min(44vh,460px);display:flex;flex-direction:column;overflow:hidden;border-radius:1rem;border:3px solid rgba(255,255,255,.65);background:rgba(255,255,255,.15);pointer-events:none;position:relative;}
+.spectate-screen>*{flex:1;min-height:0;}
+.spectate-screen img{max-width:100%;}
+/* CPU観戦: 実際の画面が無いので、ゲームの色と進捗で画面らしく再現する */
+.cpu-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.55rem;padding:1rem;text-align:center;color:#fff;height:100%;box-sizing:border-box;text-shadow:0 2px 6px rgba(0,0,0,.35);}
+.cpu-screen .cpu-game{font-weight:900;font-size:1.05rem;background:rgba(15,23,42,.35);border-radius:999px;padding:.3rem .9rem;}
+.cpu-avatar{width:4.4rem;height:4.4rem;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:2.5rem;box-shadow:0 8px 20px rgba(0,0,0,.3);border:3px solid rgba(255,255,255,.8);}
+.cpu-who{font-weight:900;font-size:1.1rem;}
+.cpu-progress-label{font-weight:900;font-size:2.1rem;line-height:1.15;word-break:break-word;}
+.cpu-segments{display:flex;gap:.35rem;flex-wrap:wrap;justify-content:center;max-width:19rem;}
+.cpu-segments span{width:1.9rem;height:1.9rem;border-radius:.55rem;background:rgba(15,23,42,.35);display:flex;align-items:center;justify-content:center;font-size:1.05rem;opacity:.55;}
+.cpu-segments span.on{background:#fff;opacity:1;}
+.cpu-numgrid{display:grid;grid-template-columns:repeat(5,2.1rem);gap:.3rem;justify-content:center;}
+.cpu-numgrid span{height:2.1rem;border-radius:.55rem;background:rgba(15,23,42,.35);display:flex;align-items:center;justify-content:center;font-weight:900;opacity:.6;}
+.cpu-numgrid span.on{background:#fff;color:#166534;opacity:1;text-shadow:none;}
+.cpu-bar{width:min(16rem,82%);height:.95rem;border-radius:999px;background:rgba(15,23,42,.4);overflow:hidden;}
+.cpu-bar i{display:block;height:100%;background:#fff;border-radius:999px;}
+.cpu-meta{font-weight:800;font-size:.95rem;background:rgba(15,23,42,.35);border-radius:999px;padding:.3rem .9rem;}
 </style>
 </head>
 <body class="party-bg">
@@ -1370,8 +1388,8 @@ function generateTargetPositions(){
   return out;
 }
 /* ねらいうちフリックの風: 投ごとに風向き(8方向)と強さ(1〜5)。
-   ホストが生成して全員同じ条件。強さ1につきステージ高さの1.2%流される
-   (最大でも外周半径0.31の約2割で、狙いを少しずらせば調整できる範囲) */
+   ホストが生成して全員同じ条件。強さ1につきステージ高さの1.8%流される
+   (最大でも外周半径0.31の約3割で、表示を見て狙いをずらせば調整できる範囲) */
 var TARGET_WIND_DIRS=[
   {dx:1,dy:0,arrow:"→",label:"右"},
   {dx:0.707,dy:0.707,arrow:"↘",label:"右下"},
@@ -1382,7 +1400,7 @@ var TARGET_WIND_DIRS=[
   {dx:0,dy:-1,arrow:"↑",label:"上"},
   {dx:0.707,dy:-0.707,arrow:"↗",label:"右上"}
 ];
-var TARGET_WIND_PER_LEVEL=0.012;
+var TARGET_WIND_PER_LEVEL=0.018;
 function generateTargetWinds(){
   var out=[];
   for(var i=0;i<5;i++){
@@ -4856,11 +4874,11 @@ function cpuPlan(gameId,level,data){
         trounds[tidx]+=tstep;tdiff-=tstep;
       }
     }
-    /* 風の読み: つよいほど風を織り込んで狙いをずらす(よわい3割/ふつう6割5分/
+    /* 風の読み: つよいほど風を織り込んで狙いをずらす(よわい4割/ふつう7割/
        つよいほぼ読み切り)。読み切れなかった分のずれだけ各投が少し下がり、
        合計点の分布は従来と同程度に保たれる */
     var twinds=isTargetWinds(data)?data:generateTargetWinds();
-    var windRead=level==="weak"?0.3:level==="strong"?0.95:0.65;
+    var windRead=level==="weak"?0.4:level==="strong"?0.95:0.7;
     trounds=trounds.map(function(pts,i){
       var drift=(1-windRead)*twinds[i].power*TARGET_WIND_PER_LEVEL;
       var penalty=Math.round(drift/0.31*100*0.4);
@@ -5168,7 +5186,29 @@ function requestRole(room,me,wantSpectator){
     me.ready=false;
     return{ok:true,changed:true};
   }
-  /* 試合中: 今のゲームの役割は変えず、次のゲームから切り替える */
+  /* 説明・準備OKの段階(イントロ)はカウントダウン前なので、
+     そのゲームからすぐ参加/観戦に切り替えられる */
+  if(room.phase==="intro"){
+    if(me.spectator===wantSpectator){
+      if(me.pendingSpectator===null)return{ok:true,changed:false};
+      me.pendingSpectator=null;
+      return{ok:true,changed:true};
+    }
+    if(!wantSpectator&&activePlayers(room).length>=MAX_PLAYERS)
+      return{ok:false,error:"プレイヤー枠がいっぱいです(最大"+MAX_PLAYERS+"人)。枠が空いたらプレイヤーになれます。"};
+    me.spectator=wantSpectator;
+    me.pendingSpectator=null;
+    me.left=false;
+    initPlayerForGame(room,me,currentGameId(room),null);
+    if(wantSpectator){
+      me.ready=true;me.submitted=true;me.progressLabel="👀観戦中";
+    }else if(currentGameId(room)==="kaburi"){
+      /* かぶり回避のCPUの数字は人数で決まるので引き直す */
+      replanCpus(room,"kaburi",activePlayers(room).length);
+    }
+    return{ok:true,changed:true};
+  }
+  /* カウントダウン以降: 今のゲームの役割は変えず、次のゲームから切り替える */
   if(wantSpectator===me.spectator){
     if(me.pendingSpectator===null)return{ok:true,changed:false};
     me.pendingSpectator=null;
@@ -5275,6 +5315,13 @@ function resetForGame(room,gameId){
     :gameId==="origami"?room.origamiQuestions:drops;
   room.players.forEach(function(p){
     var plan=p.isCpu?cpuPlan(gameId,p.cpuLevel,planData):null;
+    initPlayerForGame(room,p,gameId,plan);
+  });
+}
+/* 1人分のゲーム開始状態。イントロ中に観戦から参加した人にも使う */
+function initPlayerForGame(room,p,gameId,plan){
+    var slideBoard=room.slideBoard||[],dialStages=room.dialStages||[];
+    var raceCourse=room.raceCourse||null;
     p.ready=p.isCpu||!!p.left||!!p.spectator;
     p.submitted=!!p.left||!!p.spectator;
     p.score=p.left?0:null;
@@ -5310,7 +5357,6 @@ function resetForGame(room,gameId){
     p.cpuScore=plan?plan.score:null;
     p.cpuDetail=plan?plan.detail:"";
     p.cpuFinishOffset=plan?plan.finishOffset:0;
-  });
 }
 function replanCpus(room,gameId,data){
   room.players.forEach(function(p){
@@ -5804,18 +5850,148 @@ function tickRoom(room,now){
   return before!==room.phase+"|"+room.gameIndex+"|"+room.phaseEndsAt;
 }
 
+/* CPUの進み方を実際のプレイに合わせるための道具。
+   最終結果(cpuScore/cpuFinishOffset)は先に決まっているが、途中経過は
+   「答えた・掘った・止めた」といった出来事の時刻列として再現する。
+   時刻列はプレイヤーIDと試合番号から決まる擬似乱数で毎回同じ列を
+   作り直すので、状態を送るたびに進捗が前後したり跳ねたりしない。
+   間隔にはばらつきと、たまの停滞(ミス・考え込み)を入れ、ゲームに
+   よって序盤/後半のペース差(trend)も付ける */
+function cpuRng(seed){
+  var a=(seed>>>0)||1;
+  return function(){
+    a|=0;a=a+0x6D2B79F5|0;
+    var t=Math.imul(a^a>>>15,1|a);
+    t=t+Math.imul(t^t>>>7,61|t)^t;
+    return((t^t>>>14)>>>0)/4294967296;
+  };
+}
+/* count個の出来事が起きる時刻(ms、昇順)。spanの中で全部起きる。
+   opts: minW(間隔の下限の目安、平均間隔=1として), stallP/stallMul
+   (停滞の確率と倍率), trend(正で後半ほど間隔が長く=疲れ・難化、
+   負で後半ほど短く=加速), endFrac(最後の出来事の位置、既定は
+   spanの少し手前で、終わったあとはそのまま止まる) */
+function cpuEventTimes(seed,count,span,opts){
+  opts=opts||{};
+  if(count<=0||span<=0)return[];
+  var rng=cpuRng(seed);
+  var minW=opts.minW!=null?opts.minW:0.45;
+  var maxW=opts.maxW!=null?opts.maxW:1.35;
+  var stallP=opts.stallP!=null?opts.stallP:0.10;
+  var stallMul=opts.stallMul!=null?opts.stallMul:2.4;
+  var trend=opts.trend||0;
+  var endFrac=opts.endFrac!=null?opts.endFrac:0.90+rng()*0.09;
+  var weights=[],sum=0;
+  for(var i=0;i<count;i++){
+    var w=minW+rng()*(maxW-minW);
+    /* 最初の出来事までは停滞を乗せない(開始直後の間延び防止) */
+    if(i>0&&rng()<stallP)w*=stallMul*(0.8+rng()*0.7);
+    if(count>1)w*=1+trend*(i/(count-1)-0.5);
+    weights.push(w);sum+=w;
+  }
+  var times=[],cum=0;
+  for(var j=0;j<count;j++){
+    cum+=weights[j];
+    times.push(Math.round(span*endFrac*cum/sum));
+  }
+  return times;
+}
+function cpuCountAt(times,elapsed){
+  var n=0;
+  while(n<times.length&&times[n]<=elapsed)n++;
+  return n;
+}
+/* 合計total点をn回に分ける(1回cap点まで)。各回の点はばらつく */
+function cpuChunks(seed,total,n,cap){
+  if(n<=0)return[];
+  var rng=cpuRng(seed),weights=[],sum=0;
+  for(var i=0;i<n;i++){var w=0.55+rng()*0.95;weights.push(w);sum+=w;}
+  var chunks=weights.map(function(w){return total*w/sum;});
+  /* capを超えた分を、超えていない回へ回す */
+  for(var iter=0;iter<20;iter++){
+    var excess=0,room=0;
+    chunks.forEach(function(v){if(v>cap)excess+=v-cap;});
+    if(excess<=0.001)break;
+    chunks=chunks.map(function(v){return Math.min(v,cap);});
+    chunks.forEach(function(v){room+=cap-v;});
+    if(room<=0.001)break;
+    chunks=chunks.map(function(v){
+      return v+excess*(cap-v)/room;
+    });
+  }
+  var rounded=chunks.map(function(v){return clamp(Math.round(v),0,cap);});
+  var diff=total-rounded.reduce(function(a,b){return a+b;},0);
+  var guard=0;
+  while(diff!==0&&guard++<1000){
+    var idx=Math.floor(rng()*n),step=diff>0?1:-1;
+    if(rounded[idx]+step>=0&&rounded[idx]+step<=cap){
+      rounded[idx]+=step;diff-=step;
+    }
+  }
+  return rounded;
+}
+/* 区間ごとの所要時間を、重みと下限(floors)でspanに配分する。
+   戻り値は各区間の終了時刻(昇順、最後はspan) */
+function cpuAllocate(seed,weights,floors,span){
+  var n=weights.length,ends=[],i;
+  if(!n)return ends;
+  var floorSum=floors.reduce(function(a,b){return a+b;},0);
+  var alloc=floors.slice();
+  var rest=Math.max(0,span-floorSum);
+  var wsum=weights.reduce(function(a,b){return a+b;},0)||1;
+  for(i=0;i<n;i++)alloc[i]+=rest*weights[i]/wsum;
+  var cum=0;
+  for(i=0;i<n;i++){cum+=alloc[i];ends.push(Math.round(cum));}
+  ends[n-1]=Math.round(span);
+  return ends;
+}
+/* 出現物(キャッチの落下物・もぐら)から、合計がちょうどtarget点に
+   なる分だけ「取れた」ことにする。1点物と3点物の組み合わせで
+   合計を合わせ、取る物は擬似乱数で散らす。取れる時刻は出現+
+   反応時間なので、その時点で到達可能な点数を超えない */
+function cpuPickItems(seed,items,target,minGap){
+  var rng=cpuRng(seed);
+  var ones=items.filter(function(it){return it.points===1;});
+  var threes=items.filter(function(it){return it.points===3;});
+  function shuffle(arr){
+    var a=arr.slice();
+    for(var i=a.length-1;i>0;i--){
+      var j=Math.floor(rng()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;
+    }
+    return a;
+  }
+  var maxThree=Math.min(threes.length,Math.floor(target/3));
+  var minThree=Math.max(0,Math.ceil((target-ones.length)/3));
+  var threeCount=clamp(Math.round(maxThree*(0.5+rng()*0.5)),
+    Math.min(minThree,maxThree),maxThree);
+  var oneCount=clamp(target-threeCount*3,0,ones.length);
+  /* 同時に2つ取ることはできないので、取る物の間隔を空ける。
+     足りなければ間隔を緩めて補う */
+  var pool=shuffle(items.slice());
+  var picked=[],need={1:oneCount,3:threeCount};
+  var gaps=[minGap||0,(minGap||0)*0.6,0];
+  gaps.forEach(function(gap){
+    pool.forEach(function(it){
+      if(need[it.points]<=0||picked.indexOf(it)>=0)return;
+      var ok=picked.every(function(p){return Math.abs(p.at-it.at)>=gap;});
+      if(ok){picked.push(it);need[it.points]--;}
+    });
+  });
+  return picked.sort(function(a,b){return a.at-b.at;});
+}
+
 /* CPUの途中経過(プレイ中のみ表示用) */
 function cpuProgress(p,room,now){
-  var elapsed=now-room.gameStartsAt,gid=currentGameId(room);
+  var elapsed=Math.max(0,now-room.gameStartsAt),gid=currentGameId(room);
   var target=(gid==="catch"&&room.drops.length>0)
     ?Math.min(p.cpuScore||0,catchMaxScore(room.drops)):(p.cpuScore||0);
   var seed=0;
-  for(var ci=0;ci<p.id.length;ci++)seed=(seed*31+p.id.charCodeAt(ci))%997;
-  seed=(seed+room.gameIndex*37+room.matchNo*101)%997;
-  var wobble=0.8+(seed%46)/100;
-  function fracOf(span,baseExp){
-    return Math.pow(clamp(elapsed/Math.max(1,span),0,1),baseExp*wobble);
-  }
+  for(var ci=0;ci<p.id.length;ci++)
+    seed=(Math.imul(seed,31)+p.id.charCodeAt(ci))|0;
+  for(var gi=0;gi<gid.length;gi++)
+    seed=(Math.imul(seed,31)+gid.charCodeAt(gi))|0;
+  seed=(seed+room.gameIndex*1000003+room.matchNo*1013904223)|0;
+  var finish=p.cpuFinishOffset||0;
   if(gid==="chinchiro"){
     if(elapsed>=p.cpuFinishOffset)return{progress:target,label:p.cpuDetail};
     return{progress:0,label:"考え中…"};
@@ -5825,28 +6001,82 @@ function cpuProgress(p,room,now){
     return{progress:0,label:elapsed>=p.cpuFinishOffset?"止めた!":""};
   }
   if(gid==="numbers"){
+    /* 数字を1つ見つけるたびに進む。見つけにくい数字では停滞する。
+       未完の人は最後の数字を探したまま時間切れになるので、
+       到達は制限時間の少し手前で止まる */
     var finished=target>=9000000;
     var reachedTarget=finished?25:Math.floor(target/100000);
-    var span=finished?p.cpuFinishOffset:28000;
-    var reached=Math.min(reachedTarget,Math.floor(reachedTarget*fracOf(span,0.75)));
+    var span=finished?finish:duration;
+    var ntimes=cpuEventTimes(seed,reachedTarget,span,
+      {minW:0.4,stallP:0.14,stallMul:2.6,trend:0.25,
+       endFrac:finished?1:0.86+((seed>>>8)%10)/100});
+    var reached=cpuCountAt(ntimes,elapsed);
     return{progress:reached,
-      label:(finished&&elapsed>=p.cpuFinishOffset)?"完走!":reached+"まで"};
+      label:(finished&&elapsed>=finish)?"完走!":reached+"まで"};
   }
-  if(gid==="stroop"||gid==="catch"||gid==="calc"){
-    var frac=fracOf(duration,gid==="catch"?1.15:1.0);
-    var correctTarget=gid==="catch"?target:Math.max(0,Math.round(target/1000));
-    var progress=Math.round(correctTarget*frac);
-    return{progress:progress,label:gid==="catch"?progress+"点":progress+"問"};
+  if(gid==="stroop"||gid==="calc"){
+    /* 正解とミスを合わせた回答の列を作り、正解のときだけ進む。
+       ミスの直後は立て直しで少し間が空く */
+    var correctTarget=Math.max(0,Math.round(target/1000));
+    var missTarget=clamp(Math.round((correctTarget*1000-target)/10),0,20);
+    var answerTimes=cpuEventTimes(seed,correctTarget+missTarget,duration,
+      {minW:gid==="calc"?0.5:0.42,stallP:0.08,stallMul:2.0,trend:0.15});
+    var arng=cpuRng(seed^0x5eed);
+    var order=[];
+    for(var ai=0;ai<correctTarget;ai++)order.push(1);
+    for(var aj=0;aj<missTarget;aj++)order.push(0);
+    for(var ak=order.length-1;ak>0;ak--){
+      var swap=Math.floor(arng()*(ak+1)),tmp=order[ak];
+      order[ak]=order[ak===swap?ak:swap];order[swap]=tmp;
+    }
+    var progress=0,answered=cpuCountAt(answerTimes,elapsed);
+    for(var am=0;am<answered;am++)progress+=order[am];
+    return{progress:progress,label:progress+"問"};
+  }
+  if(gid==="catch"){
+    /* 落下物がかごの高さに届いた瞬間に点が入る。取る物は最終点数と
+       合う分だけ選び、爆弾は避ける */
+    var drops=room.drops||[];
+    var items=drops.filter(function(d){return d.kind!=="bomb";})
+      .map(function(d){
+        return{at:Math.ceil(d.atMs+catchFallMs(d.atMs)),
+          points:d.kind==="star"?3:1};
+      });
+    var picked=cpuPickItems(seed,items,target,220);
+    var cprogress=0;
+    picked.forEach(function(it){if(it.at<=elapsed)cprogress+=it.points;});
+    return{progress:cprogress,label:cprogress+"点"};
   }
   if(gid==="whack"){
-    /* 時間に比例させず、出現済みモグラから取れる点数に最終スコアと
-       同じ割合を適用する(序盤の急増・終盤の跳ね上がり防止) */
-    var wprogress=whackCpuProgressScore(target,room.whackSpawns||[],elapsed);
+    /* 出現したモグラを反応時間のあとに叩く。金は3点、爆弾は避ける。
+       出現ペースが後半に上がる分、増え方も後半に速くなる */
+    var spawns=room.whackSpawns||[];
+    var wrng=cpuRng(seed^0x9a7c);
+    var witems=spawns.filter(function(sp){return sp.kind!=="bomb";})
+      .map(function(sp){
+        return{at:Math.round(sp.atMs+180+wrng()*220),
+          until:sp.atMs+sp.visibleMs,
+          points:whackSpawnPoints(sp)};
+      });
+    var wpicked=cpuPickItems(seed,witems,
+      Math.min(target,whackMaxScore(spawns)),240);
+    /* 続けて叩くにも最低限の間隔がいる(引っ込む前まで) */
+    var prevHitAt=-1000;
+    wpicked.forEach(function(it){
+      it.at=Math.min(it.until,Math.max(it.at,prevHitAt+170));
+      prevHitAt=it.at;
+    });
+    var wprogress=0;
+    wpicked.forEach(function(it){if(it.at<=elapsed)wprogress+=it.points;});
     return{progress:wprogress,label:wprogress+"点"};
   }
   if(gid==="target"){
-    var wfrac=fracOf(p.cpuFinishOffset,1.0);
-    var tprogress=Math.round(target*wfrac);
+    /* 5投だけ。狙って放つたびに、その投の点がまとめて入る */
+    var shotTimes=cpuEventTimes(seed,5,finish||duration,
+      {minW:0.55,stallP:0.12,stallMul:1.9,endFrac:1});
+    var shotPoints=cpuChunks(seed^0x7a9e,target,5,100);
+    var shots=cpuCountAt(shotTimes,elapsed),tprogress=0;
+    for(var ti=0;ti<shots;ti++)tprogress+=shotPoints[ti];
     return{progress:tprogress,label:tprogress+"点"};
   }
   if(gid==="blackjack"){
@@ -5855,8 +6085,10 @@ function cpuProgress(p,room,now){
     return{progress:0,label:target<=500?"バースト":"止めた"};
   }
   if(gid==="color"){
-    var canswered=elapsed>=p.cpuFinishOffset?3
-      :Math.min(3,Math.floor(3*fracOf(p.cpuFinishOffset,1.0)));
+    /* 1色ずつ調整して回答する。色によってかかる時間が違う */
+    var colorTimes=cpuEventTimes(seed,3,finish||duration,
+      {minW:0.6,stallP:0.15,stallMul:1.8,endFrac:1});
+    var canswered=cpuCountAt(colorTimes,elapsed);
     return{progress:canswered,label:canswered+"/3回答"};
   }
   if(gid==="dodge"){
@@ -5866,13 +6098,15 @@ function cpuProgress(p,room,now){
         (Math.floor(Math.min(surv,DODGE_LIMIT_MS)/100)/10).toFixed(1)+"秒"};
   }
   if(gid==="treasure"){
+    /* 1手掘るたびに進む。ヒントを見て考える間は停滞する */
     var tfound=target>=8000;
     var ttotalDigs=tfound?Math.round((10000-target)/100):12;
-    if(elapsed>=p.cpuFinishOffset){
+    if(elapsed>=finish){
       return{progress:ttotalDigs*20,label:tfound?"発見!":"見つからず"};
     }
-    var tdigs=Math.min(ttotalDigs,
-      Math.floor(ttotalDigs*fracOf(p.cpuFinishOffset,1.0)));
+    var digTimes=cpuEventTimes(seed,ttotalDigs,finish||duration,
+      {minW:0.5,stallP:0.16,stallMul:2.2,endFrac:1});
+    var tdigs=cpuCountAt(digTimes,elapsed);
     return{progress:tdigs*20,label:tdigs+"/12手"};
   }
   if(gid==="balance"){
@@ -5886,30 +6120,100 @@ function cpuProgress(p,room,now){
     return{progress:chosen?1:0,label:chosen?"選択済み":"選択中…"};
   }
   if(gid==="count"){
-    /* 回答値は見せず、答えたラウンド数だけ表示 */
-    var answered=elapsed>=p.cpuFinishOffset?5
-      :Math.min(5,Math.floor(5*fracOf(p.cpuFinishOffset,1.0)));
+    /* 回答値は見せず、答えたラウンド数だけ表示。
+       後半のラウンドほど数が多く、数えるのに時間がかかる */
+    var countTimes=cpuEventTimes(seed,5,finish||duration,
+      {minW:0.55,stallP:0.12,stallMul:1.9,trend:0.45,endFrac:1});
+    var answered=cpuCountAt(countTimes,elapsed);
     return{progress:answered,label:answered+"/5回答"};
   }
   if(gid==="gauge"){
-    var gfrac=clamp(elapsed/Math.max(1,p.cpuFinishOffset),0,1);
-    var roundsDone=Math.min(5,Math.floor(gfrac*5+0.35));
-    var gprogress=Math.round(target*roundsDone/5);
+    /* 5ラウンド。止めた瞬間にそのラウンドの点が入り、
+       ラウンドごとに点もかかる時間もばらつく */
+    var gaugeTimes=cpuEventTimes(seed,5,finish||duration,
+      {minW:0.5,stallP:0.14,stallMul:2.0,trend:0.3,endFrac:1});
+    var gaugePoints=cpuChunks(seed^0x6a09,target,5,100);
+    var roundsDone=cpuCountAt(gaugeTimes,elapsed),gprogress=0;
+    for(var gai=0;gai<roundsDone;gai++)gprogress+=gaugePoints[gai];
     return{progress:gprogress,label:gprogress+"点"};
   }
   if(gid==="memory"){
+    /* 実際のラウンド進行を再現する: 3桁から1桁ずつ増え、各ラウンド
+       「覚える時間→入力する時間」で進み、入力中は文字数が増える。
+       最後のラウンド(best+1桁)で correct 文字まで入れて終わる */
     var best=Math.floor(target/1000000);
     var correct=Math.floor((target%1000000)/10000);
-    var rawReached=Math.min(best,Math.floor(best*fracOf(p.cpuFinishOffset,0.7)));
-    var mReached=rawReached<3?0:rawReached;
-    var done=elapsed>=p.cpuFinishOffset;
-    return{progress:mReached*100+(done?correct:0),
-      label:done?p.cpuDetail:mReached+"桁＋0文字"};
+    if(elapsed>=finish){
+      return{progress:best*100+correct,label:p.cpuDetail};
+    }
+    var mrng=cpuRng(seed^0x3e57);
+    var rounds=[];
+    for(var len=3;len<=best+1;len++){
+      var perDigit=Math.max(450,700-(len-3)*30);
+      var watchMs=700+len*perDigit+250;
+      var chars=len<=best?len:correct;
+      var inputMs=chars*(380+mrng()*260)+(len>best?900:500);
+      rounds.push({len:len,watch:watchMs,input:inputMs,chars:chars});
+    }
+    var totalMs=rounds.reduce(function(a,r){return a+r.watch+r.input;},0);
+    var scale=(finish||duration)/Math.max(1,totalMs);
+    var cursor=0,mBest=0,mChars=0;
+    for(var ri=0;ri<rounds.length;ri++){
+      var round=rounds[ri];
+      var watchEnd=cursor+round.watch*scale;
+      var inputEnd=watchEnd+round.input*scale;
+      if(elapsed<watchEnd){
+        mBest=round.len-1<3?0:round.len-1;mChars=0;break;
+      }
+      if(elapsed<inputEnd){
+        mBest=round.len-1<3?0:round.len-1;
+        var frac=(elapsed-watchEnd)/Math.max(1,round.input*scale);
+        mChars=Math.min(round.chars,
+          Math.floor(frac*(round.chars+0.9)));
+        break;
+      }
+      cursor=inputEnd;
+      if(round.len<=best){mBest=round.len;mChars=0;}
+      else{mBest=best;mChars=correct;}
+    }
+    return{progress:mBest*100+mChars,
+      label:mBest+"桁＋"+mChars+"文字"};
   }
   if(gid==="rhythm"){
+    /* 拍ごとに判定が付く。PERFECT100点・GOOD60点・ミス0点で、
+       最終点数と拍数から内訳を復元して拍の列に散らす。
+       テンポが上がる後半ほどミスが出やすい */
     var beatsElapsed=RHYTHM_BEATS.filter(function(t){return t<=elapsed;}).length;
-    var rprogress=Math.round(target*fracOf(p.cpuFinishOffset,1.0));
-    return{progress:rprogress,label:elapsed>=p.cpuFinishOffset?"終了":"♪"+beatsElapsed+"拍"};
+    var judged=RHYTHM_BEATS.filter(function(t){return t<finish;}).length;
+    if(finish>=RHYTHM_DURATION)judged=RHYTHM_BEATS.length;
+    judged=Math.max(1,Math.min(RHYTHM_BEATS.length,judged));
+    var perfects=0,goods=0,misses=0,found=false;
+    for(var mi=0;mi<=RHYTHM_MAX_MISSES&&!found;mi++){
+      var rest=judged-mi;
+      var pCount=(target-60*rest)/40;
+      if(rest>=0&&pCount>=0&&pCount<=rest&&
+         Math.abs(pCount-Math.round(pCount))<0.001){
+        perfects=Math.round(pCount);goods=rest-perfects;misses=mi;
+        found=true;
+      }
+    }
+    if(!found){perfects=0;goods=judged;misses=0;}
+    var rrng=cpuRng(seed^0x1297);
+    var kinds=[];
+    for(var ki=0;ki<perfects;ki++)kinds.push(100);
+    for(var kj=0;kj<goods;kj++)kinds.push(60);
+    for(var kk=0;kk<misses;kk++)kinds.push(0);
+    /* 後半ほどミス・GOODが寄るよう、重み付きで並べ替える */
+    var scored=kinds.map(function(v,idx){
+      var bias=v===0?0.35:v===60?0.15:0;
+      return{v:v,key:rrng()+bias*(idx/Math.max(1,kinds.length))};
+    }).sort(function(a,b){return a.key-b.key;});
+    var rprogress=0;
+    var upto=Math.min(beatsElapsed,judged);
+    for(var bi=0;bi<upto;bi++)rprogress+=scored[bi].v;
+    if(elapsed>=finish)rprogress=target;
+    return{progress:rprogress,
+      label:elapsed>=finish?"終了":"♪"+Math.min(beatsElapsed,judged)+"拍"};
   }
   if(gid==="snake"){
     var snakeNow=clamp(Math.round(p.snakeMs||0),0,60000);
@@ -5930,63 +6234,155 @@ function cpuProgress(p,room,now){
       label:(p.sumoAlive?"🤼":"💥")+(sumoNow/1000).toFixed(1)+"秒"};
   }
   if(gid==="slide"){
+    /* 手を動かすたびに手数が増え、正解タイルは途中で増えていく。
+       最終手数はスコアから復元し、考える停滞も入れる */
     var sSolved=target>10000000;
     var sFinalCorrect=sSolved?8:clamp(Math.floor(target/100000),0,8);
-    var sFrac=fracOf(Math.min(p.cpuFinishOffset||duration,duration),0.8);
-    var sCorrectNow=Math.min(sFinalCorrect,
-      Math.round(sFinalCorrect*sFrac));
-    return{progress:slideProgressValue(sCorrectNow,
-        Math.round(60*sFrac)),
-      label:"正解タイル"+sCorrectNow+"/8"};
+    var sFinalMoves=sSolved
+      ?clamp(Math.round((100000000-target-finish)/100000),1,900)
+      :clamp(Math.round((9999-(target%100000))/10),0,999);
+    var sSpan=Math.min(finish||duration,duration);
+    var moveTimes=cpuEventTimes(seed,sFinalMoves,sSpan,
+      {minW:0.45,stallP:0.10,stallMul:2.6,trend:-0.2,endFrac:1});
+    var sMoves=cpuCountAt(moveTimes,elapsed);
+    var sInitial=room.slideBoard&&room.slideBoard.length
+      ?slideCorrectCount(room.slideBoard):0;
+    var sCorrectNow;
+    if(elapsed>=sSpan)sCorrectNow=sFinalCorrect;
+    else if(sFinalCorrect>=sInitial){
+      var upTimes=cpuEventTimes(seed^0x51de,
+        sFinalCorrect-sInitial,sSpan,
+        {minW:0.5,stallP:0.18,stallMul:2.4,trend:0.5,endFrac:0.97});
+      sCorrectNow=sInitial+cpuCountAt(upTimes,elapsed);
+    }else{
+      var downAt=sSpan*(0.3+((seed>>>6)%40)/100);
+      sCorrectNow=elapsed>=downAt?sFinalCorrect:sInitial;
+    }
+    return{progress:slideProgressValue(sCorrectNow,sMoves),
+      label:"正解タイル"+sCorrectNow+"/8・"+sMoves+"手"};
   }
   if(gid==="dial"){
     var dSolved=target>=1000000000-90000;
     var dFinalOpened=dSolved?DIAL_STAGES.length
       :clamp(Math.floor(target/100000000),0,DIAL_STAGES.length);
-    var dFrac=fracOf(Math.min(p.cpuFinishOffset||duration,duration),1.0);
-    /* 開錠数は均等ペースでなく、段階ごとの所要時間の配分で増やす。
-       後半の段階ほど時間がかかるので、開錠の間隔も後半ほど長くなる。
-       未完のときは、開けきれなかった段階の分までを全体として配分する */
+    var dSpan=Math.min(finish||duration,duration);
+    /* 段階ごとの所要時間は中央値(後半ほど長い)にばらつきを付け、
+       あたりまでの角度から決まる最短時間は下回らない。
+       未完のときは開けきれなかった段階の分までを配分する */
     var dMedians=dialCpuConf(p.cpuLevel).median;
     var dSpanStages=dSolved?DIAL_STAGES.length
       :Math.min(DIAL_STAGES.length,dFinalOpened+1);
-    var dTotalMed=0;
-    for(var dsi=0;dsi<dSpanStages;dsi++)dTotalMed+=dMedians[dsi];
-    var dOpenedNow=0,dCumMed=0;
-    for(var dsj=0;dsj<dFinalOpened;dsj++){
-      dCumMed+=dMedians[dsj];
-      if(dFrac>=dCumMed/dTotalMed)dOpenedNow=dsj+1;
+    var drng=cpuRng(seed^0xd1a1);
+    var dWeights=[],dFloors=[];
+    for(var dsi=0;dsi<dSpanStages;dsi++){
+      dWeights.push(dMedians[dsi]*(0.75+drng()*0.6));
+      var travel=room.dialStages&&room.dialStages[dsi]
+        ?room.dialStages[dsi].travel:240;
+      dFloors.push(dsi<dFinalOpened
+        ?(travel/DIAL_MAX_SPEED+0.35)*1000:0);
     }
-    if(elapsed>=p.cpuFinishOffset)dOpenedNow=dFinalOpened;
-    return{progress:dialProgressValue(dOpenedNow,180),
+    var dEnds=cpuAllocate(seed,dWeights,dFloors,dSpan);
+    var dOpenedNow=0;
+    while(dOpenedNow<dFinalOpened&&elapsed>=dEnds[dOpenedNow])
+      dOpenedNow++;
+    /* 今の段階の中で正解位置へ近づく分も進捗に入れる。
+       未完の最終段階は、最終的な残り角度で止まる */
+    var dStageStart=dOpenedNow>0?dEnds[dOpenedNow-1]:0;
+    var dStageEnd=dEnds[Math.min(dOpenedNow,dSpanStages-1)]||dSpan;
+    var dStageFrac=clamp((elapsed-dStageStart)/
+      Math.max(1,dStageEnd-dStageStart),0,1);
+    var dFinalRemain=dSolved?0
+      :clamp(360-(target%100000000)/100000,0,360);
+    var dRemain=(dOpenedNow>=dFinalOpened&&!dSolved)
+      ?360-(360-dFinalRemain)*dStageFrac
+      :360*(1-dStageFrac);
+    if(elapsed>=dSpan){
+      dOpenedNow=dFinalOpened;
+      dRemain=dSolved?0:dFinalRemain;
+    }
+    return{progress:dialProgressValue(dOpenedNow,dRemain),
       label:"🔓"+dOpenedNow+"/"+DIAL_STAGES.length};
   }
   if(gid==="race"){
-    var rtotal3=room.raceCourse&&room.raceCourse.cps
-      ?room.raceCourse.cps.length:6;
-    /* 最終位置(通過数+次のチェックポイントへの近さ)まで
-       連続的に進む。終了時点の順位付けにもこの進捗を使う */
+    var course=room.raceCourse;
+    var rtotal3=course&&course.cps?course.cps.length:6;
+    /* 最終位置(通過数+次のチェックポイントへの近さ)まで連続的に
+       進む。区間ごとの長さと、泥や障害物での減速ぶんのばらつきで
+       ペースが変わり、最速ペースは超えない */
     var rposFinal=target>=100000000-45000?rtotal3
       :clamp(Math.floor(target/1000000)+
         clamp((target%1000000)/100000,0,1),0,rtotal3);
-    var rfrac=fracOf(Math.min(p.cpuFinishOffset||duration,duration),0.9);
-    var rposNow=elapsed>=p.cpuFinishOffset?rposFinal
-      :Math.min(rposFinal,rposFinal*rfrac);
+    var rSpan=Math.min(finish||duration,duration);
+    var rrng2=cpuRng(seed^0x9ace);
+    var segLens=[],prev=course?course.start:{x:0,y:0};
+    for(var rsi=0;rsi<rtotal3;rsi++){
+      var cp=course?course.cps[rsi]:null;
+      segLens.push(cp?Math.hypot(cp.x-prev.x,cp.y-prev.y):0.7);
+      if(cp)prev=cp;
+    }
+    /* 進んだ区間(最後は途中まで)の所要時間を配分する */
+    var fullSegs=Math.floor(rposFinal);
+    var partFrac=rposFinal-fullSegs;
+    var rWeights=[],rFloors=[];
+    for(var rw=0;rw<fullSegs;rw++){
+      rWeights.push(segLens[rw]*(0.85+rrng2()*0.5));
+      rFloors.push(segLens[rw]/RACE_SPEED*920);
+    }
+    if(partFrac>0.001&&fullSegs<rtotal3){
+      rWeights.push(segLens[fullSegs]*partFrac*(0.85+rrng2()*0.5));
+      rFloors.push(segLens[fullSegs]*partFrac/RACE_SPEED*920);
+    }
+    var rEnds=cpuAllocate(seed,rWeights,rFloors,rSpan);
+    var rposNow=rposFinal;
+    if(elapsed<rSpan){
+      rposNow=0;
+      var segStart=0;
+      for(var re=0;re<rEnds.length;re++){
+        var segGoal=re<fullSegs?re+1:rposFinal;
+        if(elapsed<rEnds[re]){
+          var segFrac=clamp((elapsed-segStart)/
+            Math.max(1,rEnds[re]-segStart),0,1);
+          rposNow=re+(segGoal-re)*segFrac;
+          break;
+        }
+        segStart=rEnds[re];
+        rposNow=segGoal;
+      }
+    }
     var rnow=Math.min(rtotal3,Math.floor(rposNow));
     var rcloseNow=rnow>=rtotal3?0:clamp(rposNow-rnow,0,1);
     return{progress:rnow*1000+Math.round(rcloseNow*999),
       label:"🏁"+rnow+"/"+rtotal3};
   }
   if(gid==="origami"){
+    /* 1問ずつ答える。後半の問題ほど難しく、時間もかかり、
+       ミスも後半に寄る。正解のときだけ正解数が進む */
     var ofinal=clamp(Math.round(target/1000),0,ORIGAMI_QUESTION_COUNT);
-    var onow=Math.round(ofinal*fracOf(
-      Math.min(p.cpuFinishOffset||duration,duration),0.9));
-    return{progress:onow*100,label:onow+"問正解"};
+    var omissFinal=clamp(Math.round((ofinal*1000-target)/10),0,12);
+    var oSpan=Math.min(finish||duration,duration);
+    var oTimes=cpuEventTimes(seed,ofinal+omissFinal,oSpan,
+      {minW:0.5,stallP:0.10,stallMul:2.0,trend:0.55,endFrac:1});
+    var orng=cpuRng(seed^0x09a7);
+    var oKinds=[];
+    for(var oi2=0;oi2<ofinal;oi2++)oKinds.push(1);
+    for(var oj=0;oj<omissFinal;oj++)oKinds.push(0);
+    var oScored=oKinds.map(function(v,idx){
+      return{v:v,key:orng()+(v===0?0.3:0)*(idx/Math.max(1,oKinds.length))};
+    }).sort(function(a,b){return a.key-b.key;});
+    var oAnswered=cpuCountAt(oTimes,elapsed),onow=0,omissNow=0;
+    for(var ok=0;ok<oAnswered;ok++){
+      if(oScored[ok].v)onow++;else omissNow++;
+    }
+    return{progress:onow*100+omissNow,label:onow+"問正解"};
   }
   if(gid==="fukuwarai"){
-    var fspan=Math.max(1,(p.cpuFinishOffset||duration)-FUKUWARAI_PREVIEW_MS);
-    var fplaced=elapsed>=p.cpuFinishOffset?8
-      :clamp(Math.floor(Math.max(0,elapsed-FUKUWARAI_PREVIEW_MS)/fspan*8),0,8);
+    /* 完成図を見る時間のあと、パーツを1つずつ置く。
+       置く間隔はばらつき、迷うパーツでは停滞する */
+    var fspan=Math.max(1,(finish||duration)-FUKUWARAI_PREVIEW_MS);
+    var fTimes=cpuEventTimes(seed,8,fspan,
+      {minW:0.45,stallP:0.16,stallMul:2.4,endFrac:1});
+    var fplaced=cpuCountAt(fTimes,
+      Math.max(0,elapsed-FUKUWARAI_PREVIEW_MS));
     return{progress:fplaced,label:"🎭"+fplaced+"/8"};
   }
   if(gid==="snowball"){
@@ -5998,15 +6394,40 @@ function cpuProgress(p,room,now){
     var snbase=snowBaseTimeMs(snplan.dist);
     var snpace=snbase>0
       ?Math.max(1,(p.cpuFinishOffset||duration)/snbase):1;
-    var sndistNow=elapsed>=p.cpuFinishOffset?snplan.dist
+    var sndistNow=elapsed>=finish?snplan.dist
       :Math.min(snplan.dist,snowMaxDistAt(elapsed/snpace));
-    var snradiusNow=elapsed>=p.cpuFinishOffset?snplan.radius
-      :Math.min(SNOW_MAX_R,SNOW_MIN_R+sndistNow*SNOW_GROW_PER_DIST*0.8);
+    /* 大きさは転がって育ち、障害物に当たるたびに削れて、
+       最終的な大きさに落ち着く */
+    var grownNow=Math.min(SNOW_MAX_R,
+      SNOW_MIN_R+sndistNow*SNOW_GROW_PER_DIST);
+    var grownFinal=Math.min(SNOW_MAX_R,
+      SNOW_MIN_R+snplan.dist*SNOW_GROW_PER_DIST);
+    var snradiusNow=grownNow;
+    if(snplan.radius<grownFinal&&snplan.dist>0){
+      var snrng=cpuRng(seed^0x5709);
+      var hitFracs=[0.25+snrng()*0.2,0.5+snrng()*0.2,0.75+snrng()*0.2];
+      var distFrac=sndistNow/snplan.dist,hitsPassed=0;
+      hitFracs.forEach(function(hf){if(distFrac>=hf)hitsPassed++;});
+      var cap=snplan.radius+(grownFinal-snplan.radius)*
+        (1-hitsPassed/hitFracs.length);
+      snradiusNow=Math.min(grownNow,cap);
+    }
+    if(elapsed>=finish)snradiusNow=snplan.radius;
     return{progress:snowProgressValue(sndistNow,snradiusNow),
-      label:elapsed>=p.cpuFinishOffset?"⛄"+p.cpuDetail
+      label:elapsed>=finish?"⛄"+p.cpuDetail
         :"⛄"+Math.round(sndistNow*10)+"m"};
   }
-  var mprogress=Math.round(target*fracOf(duration,0.9));
+  if(gid==="flick"){
+    /* フリックは矢印が出てから反応するまで進捗は出さない
+       (反応時間は結果発表まで伏せる) */
+    return{progress:0,label:""};
+  }
+  /* 連打: 1打ずつ数える。後半は疲れて間隔が少し伸び、
+     たまにリズムが崩れて間が空く */
+  var mashTimes=cpuEventTimes(seed,target,duration,
+    {minW:0.8,maxW:1.25,stallP:0.035,stallMul:2.2,trend:0.55,
+     endFrac:0.995});
+  var mprogress=cpuCountAt(mashTimes,elapsed);
   return{progress:mprogress,label:mprogress+"回"};
 }
 
@@ -6132,9 +6553,14 @@ function joinRoomEngine(room,playerId,name,now,wantSpectator){
   }
   var inMatch=room.phase!=="lobby"&&room.phase!=="final";
   var slotFull=activePlayers(room).length>=MAX_PLAYERS;
-  var spectator=!!wantSpectator||inMatch||slotFull;
+  /* 説明・準備OKの段階(カウントダウン前)に来た人は、
+     枠が空いていればそのゲームからすぐ参加できる */
+  var joinNow=room.phase==="intro"&&!wantSpectator&&!slotFull;
+  var spectator=!!wantSpectator||slotFull||(inMatch&&!joinNow);
   var player=newPlayer(playerId,name,freeSeat(room),now,spectator);
-  if(inMatch&&!wantSpectator){
+  if(joinNow){
+    initPlayerForGame(room,player,currentGameId(room),null);
+  }else if(inMatch&&!wantSpectator){
     /* 試合途中から来た人は今のゲームは観戦し、次のゲームから
        プレイヤーになる予約を入れる(枠が空いていれば) */
     player.pendingSpectator=false;
@@ -6142,6 +6568,8 @@ function joinRoomEngine(room,playerId,name,now,wantSpectator){
     player.progressLabel="👀観戦中";
   }
   room.players.push(player);
+  if(joinNow&&currentGameId(room)==="kaburi")
+    replanCpus(room,"kaburi",activePlayers(room).length);
   touchRoom(room,now); /* 入室は活動 */
   if(!room.players.some(function(p){
     return !p.isCpu&&!p.left&&p.id!==playerId;
@@ -7228,7 +7656,8 @@ PartyClient.prototype.forwardSpectateView=function(playerId,act){
   var img=typeof act.img==="string"&&act.img.length<70000&&
     act.img.indexOf("data:image/jpeg;base64,")===0?act.img:"";
   var text=String(act.text||"").slice(0,160);
-  var view={playerId:playerId,img:img,text:text,
+  var html=typeof act.html==="string"&&act.html.length<70000?act.html:"";
+  var view={playerId:playerId,img:img,text:text,html:html,
     game:String(act.game||"")};
   this.publish({type:"view",view:view});
   this.onView(view);
@@ -8023,6 +8452,13 @@ function roleButtonHtml(state){
   if(!me||me.isCpu)return "";
   var inMatch=state.phase!=="lobby"&&state.phase!=="final";
   var nextLabel=inMatch?"次のゲームから":"";
+  /* 説明・準備OKの段階はカウントダウン前。このゲームから参加できる */
+  if(me.spectator&&state.phase==="intro"&&
+     projectedCountState(state,me.id)<MAX_PLAYERS){
+    return '<button type="button" class="chunky wide" style="'+
+      chunkyStyle("#22c55e")+'" data-action="role-player">'+
+      "🎮 このゲームから参加する</button>";
+  }
   if(me.spectator&&me.pendingSpectator===false){
     return '<button type="button" class="chunky wide" style="'+
       chunkyStyle("#0ea5e9")+'" data-action="role-spectator">'+
@@ -8046,11 +8482,22 @@ function roleButtonHtml(state){
   }
   return '<button type="button" class="chunky wide" style="'+
     chunkyStyle("#64748b")+'" data-action="role-spectator">'+
-    "👀 "+nextLabel+"観戦に切り替える</button>";
+    (state.phase==="intro"?"👀 このゲームは観戦にする"
+      :"👀 "+nextLabel+"観戦に切り替える")+"</button>";
+}
+/* 観戦対象の名前表示。CPUは🤖と強さで分かるようにする */
+function watchLabel(p){
+  if(p.isCpu)return "🤖 "+p.name+
+    (CPU_LEVEL_LABEL[p.cpuLevel]?"("+CPU_LEVEL_LABEL[p.cpuLevel]+")":"");
+  return p.name+"さん";
 }
 function watchTarget(state){
-  var list=stateActive(state).slice()
+  var all=stateActive(state).slice()
     .sort(function(a,b){return a.seat-b.seat;});
+  /* CPUも観戦対象に入れる(画面は進捗から再現表示する)。
+     離脱した人だけ除く */
+  var list=all.filter(function(p){return !p.left;});
+  if(!list.length)list=all;
   if(!list.length)return{player:null,index:-1,list:list};
   var idx=-1;
   list.forEach(function(p,i){if(p.id===UI.watchId)idx=i;});
@@ -8539,7 +8986,9 @@ function renderIntro(state){
       :"・全員準備OK!")+"</p>"+
   '<div class="mt-auto" style="padding-top:1rem">'+
     (meSpectator
-      ?'<p class="spectator-bar">👀 観戦中です。画面の左右端タップで見るプレイヤーを変えられます</p>'+
+      ?'<p class="spectator-bar">👀 観戦中です。'+
+       (isVersusGame(game.id)?"みんなのフィールドが見られます"
+         :"画面の左右端タップで見るプレイヤーを変えられます")+"</p>"+
        '<div style="margin-top:.5rem">'+roleButtonHtml(state)+"</div>"
       :"")+
     /* 送信中は無効化しない: 万一ホストに届いていなくても押し直して再送できる。
@@ -8895,23 +9344,148 @@ function makeCtx(state,handlers){
     versus:handlers.versus||null
   };
 }
-/* 観戦画面: 対戦アクションはフィールド全体をそのまま表示し
-   (見ているプレイヤーを黄色い輪で強調)、独立型は見ている
-   プレイヤーが送ってくる画面スナップショットと進捗を表示する */
+/* 観戦用に送られてきた画面HTMLを安全化する。
+   送り手は同じページのDOMだが、細工したクライアントから
+   スクリプト等が混ざっても実行されないよう取り除く */
+function sanitizeSpectateHtml(html){
+  var tpl=document.createElement("template");
+  tpl.innerHTML=html;
+  /* 許可リスト方式: 知らないタグ・属性は全部落とす。
+     srcset/dynsrc/lowsrc等のURL系属性で外部へ接続させる手口や、
+     svg/math等の再パース(mXSS)をまとめて塞ぐ */
+  var okTags={DIV:1,SPAN:1,P:1,BUTTON:1,INPUT:1,SELECT:1,OPTION:1,
+    TEXTAREA:1,LABEL:1,UL:1,OL:1,LI:1,TABLE:1,THEAD:1,TBODY:1,TR:1,
+    TD:1,TH:1,IMG:1,H1:1,H2:1,H3:1,H4:1,H5:1,H6:1,STRONG:1,EM:1,
+    SMALL:1,B:1,I:1,U:1,S:1,SUB:1,SUP:1,BR:1,HR:1,SECTION:1,
+    ARTICLE:1,HEADER:1,FOOTER:1,MAIN:1,FIGURE:1,FIGCAPTION:1,
+    PROGRESS:1,METER:1,DETAILS:1,SUMMARY:1};
+  var okAttrs={class:1,style:1,value:1,checked:1,selected:1,type:1,
+    min:1,max:1,step:1,alt:1,title:1,width:1,height:1,colspan:1,
+    rowspan:1,placeholder:1,readonly:1,disabled:1,hidden:1,
+    "aria-label":1,"aria-hidden":1,src:1};
+  var okTypes={text:1,number:1,range:1,checkbox:1,radio:1,hidden:1};
+  var els=tpl.content.querySelectorAll("*");
+  for(var i=els.length-1;i>=0;i--){
+    var node=els[i];
+    if(!okTags[node.tagName]){
+      if(node.parentNode)node.parentNode.removeChild(node);
+      continue;
+    }
+    var attrs=Array.prototype.slice.call(node.attributes||[]);
+    attrs.forEach(function(attr){
+      var name=attr.name.toLowerCase();
+      if(!okAttrs[name]){
+        node.removeAttribute(attr.name);
+      }else if(name==="src"&&
+          !(node.tagName==="IMG"&&
+            /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=\s]+$/.test(attr.value))){
+        node.removeAttribute(attr.name);
+      }else if(name==="style"&&
+          /url\s*\(|expression|javascript:|behavior|-moz-binding/i.test(attr.value)){
+        node.removeAttribute(attr.name);
+      }else if(name==="type"&&node.tagName==="INPUT"&&
+          !okTypes[attr.value.toLowerCase()]){
+        node.removeAttribute(attr.name);
+      }else if(name==="type"&&node.tagName!=="INPUT"&&
+          node.tagName!=="BUTTON"){
+        node.removeAttribute(attr.name);
+      }
+    });
+  }
+  return tpl.innerHTML;
+}
+/* CPUの観戦画面。CPUには実際の画面が無いので、公開されている
+   進捗(progressLabel)だけから、そのゲームの画面らしく再現する。
+   かぶり回避の数字・ブラックジャックの合計・フリックの方向など、
+   結果発表まで伏せる情報は進捗ラベルにも含まれていないので出ない */
+function cpuSpectateHtml(state,p,gameId){
+  var game=gameById(gameId),c=seatColor(p.seat);
+  var label=p.progressLabel||"";
+  var status="🤖 プレイ中…";
+  if(gameId==="flick"){
+    /* フリックの進捗ラベルは点数が漏れるので使わず、状態だけ出す */
+    label=p.submitted?"フリックした!"
+      :(state.cueAt&&nowHost()>=state.cueAt)?"⚡ 矢印が出た!"
+      :"矢印を待っています…";
+    status=p.submitted?"結果はお楽しみに":"🤖 構えています…";
+  }else if(gameId==="stop10"){
+    label=p.submitted?"止めた!":"⏱ 数えています…";
+    status=p.submitted?"結果はお楽しみに":"🤖 10秒を数えています…";
+  }else if(!label){
+    label="プレイ中…";
+  }
+  if(p.submitted&&gameId!=="flick"&&gameId!=="stop10")status="確定!";
+  /* 進捗の見せ方: 「n/m」形式はマス目、数字さがしは盤面、
+     それ以外は他プレイヤーとの相対バー(伏せるゲームは出さない) */
+  var visual="";
+  var seg=label.match(/(\d+)\s*\/\s*(\d+)/);
+  if(gameId==="numbers"){
+    var reached=label==="完走!"?25:clamp(Math.round(p.progress||0),0,25);
+    visual='<div class="cpu-numgrid" aria-hidden="true">';
+    for(var ni=1;ni<=25;ni++)
+      visual+='<span class="'+(ni<=reached?"on":"")+'">'+ni+"</span>";
+    visual+="</div>";
+  }else if(seg&&Number(seg[2])>=2&&Number(seg[2])<=12){
+    var doneN=Math.min(Number(seg[1]),Number(seg[2])),totalN=Number(seg[2]);
+    var onIcon=gameId==="dial"?"🔓":game.emoji;
+    var offIcon=gameId==="dial"?"🔒":"・";
+    visual='<div class="cpu-segments" aria-hidden="true">';
+    for(var si=0;si<totalN;si++)
+      visual+='<span class="'+(si<doneN?"on":"")+'">'+
+        (si<doneN?onIcon:offIcon)+"</span>";
+    visual+="</div>";
+  }else if(["flick","stop10","count","blackjack","kaburi","color",
+      "treasure","chinchiro"].indexOf(gameId)<0){
+    var leader=Math.max.apply(null,[0].concat(
+      stateActive(state).map(function(x){return x.progress||0;})));
+    if(leader>0){
+      var pct=Math.round(clamp((p.progress||0)/leader,0,1)*100);
+      visual='<div class="cpu-bar" aria-hidden="true"><i style="width:'+
+        pct+'%"></i></div>';
+    }
+  }
+  /* 現在の順位(進捗で比べられるゲームだけ)と合計スコア */
+  var meta=status;
+  if(["flick","stop10","count","blackjack","kaburi","color",
+      "treasure"].indexOf(gameId)<0&&(p.progress||0)>0){
+    var rank=1+stateActive(state).filter(function(x){
+      return !x.left&&(x.progress||0)>(p.progress||0);
+    }).length;
+    meta+=" ・ 現在"+rank+"位";
+  }
+  var totals=computeTotals(state);
+  var mine=totals.filter(function(t){return t.playerId===p.id;})[0];
+  if(mine)meta+=" ・ 合計スコア "+mine.total+"点";
+  return '<div class="cpu-screen" style="background:linear-gradient(160deg,'+
+    game.color+","+c.main+')">'+
+    '<div class="cpu-game">'+game.emoji+" "+esc(game.title)+"</div>"+
+    '<div class="cpu-avatar" style="background-color:'+c.soft+
+      '" aria-hidden="true">🤖</div>'+
+    '<div class="cpu-who">'+esc(watchLabel(p))+"</div>"+
+    '<div class="cpu-progress-label">'+esc(label)+"</div>"+
+    visual+
+    '<div class="cpu-meta">'+esc(meta)+"</div>"+
+  "</div>";
+}
+/* 観戦画面: 対戦アクションは全員同じフィールドなので画面は1つだけ。
+   独立型は見ているプレイヤーが送ってくる画面(DOMの写し)を表示し、
+   左右端タップで見るプレイヤーを切り替える。CPUは進捗から再現する */
 function mountSpectator(el,ctx,gameId,watch){
   if(isVersusGame(gameId)){
-    ctx.spectate={seat:watch?watch.seat:-1,
-      name:watch?watch.name:""};
+    ctx.spectate={seat:-1,name:""};
     return mountGame(el,gameId,ctx);
   }
   el.innerHTML='<div class="game-area game-center" style="gap:.6rem;padding:.75rem">'+
     '<div class="xbold" data-spec-title style="color:#fff;font-size:1.15rem"></div>'+
+    '<div class="spectate-screen" data-spec-screen hidden></div>'+
     '<img class="spectate-img" data-spec-img alt="見ているプレイヤーの画面" hidden>'+
     '<p class="bold" data-spec-note style="margin:0;color:#fff;text-align:center"></p>'+
     '<div class="totals" data-spec-totals></div>'+
   "</div>";
   var titleEl=el.querySelector("[data-spec-title]");
+  var screenEl=el.querySelector("[data-spec-screen]");
   var imgEl=el.querySelector("[data-spec-img]");
+  var lastHtml=null;
   var noteEl=el.querySelector("[data-spec-note]");
   var totalsEl=el.querySelector("[data-spec-totals]");
   function refresh(state){
@@ -8920,25 +9494,40 @@ function mountSpectator(el,ctx,gameId,watch){
     var p=cur.player;
     if(!p){
       titleEl.textContent="👀 プレイヤーがいません";
-      imgEl.hidden=true;
+      screenEl.hidden=true;imgEl.hidden=true;lastHtml=null;
       noteEl.textContent="";
       totalsEl.innerHTML="";
       return;
     }
-    titleEl.textContent="👀 "+p.name+"さんを観戦中("+
+    titleEl.textContent="👀 "+watchLabel(p)+"を観戦中("+
       (cur.index+1)+"/"+cur.list.length+")";
     var view=UI.spectateViews[p.id];
     var fresh=view&&Date.now()-view.at<5000&&
       view.game===state.matchNo+"-"+state.gameIndex;
-    if(fresh&&view.img){
+    if(p.isCpu){
+      /* CPUは送られてくる画面が無いので進捗から再現表示する */
+      var cpuHtml=cpuSpectateHtml(state,p,gameId);
+      if(lastHtml!==cpuHtml){
+        lastHtml=cpuHtml;
+        screenEl.innerHTML=cpuHtml;
+      }
+      screenEl.hidden=false;imgEl.hidden=true;
+      noteEl.textContent="🤖 CPUの進捗を表示中";
+    }else if(fresh&&view.html){
+      /* 同じ画面の再送では作り直さない(ちらつき防止) */
+      if(lastHtml!==view.html){
+        lastHtml=view.html;
+        screenEl.innerHTML=sanitizeSpectateHtml(view.html);
+      }
+      screenEl.hidden=false;imgEl.hidden=true;
+      noteEl.textContent=p.progressLabel||"";
+    }else if(fresh&&view.img){
       if(imgEl.getAttribute("src")!==view.img)imgEl.src=view.img;
-      imgEl.hidden=false;
-      noteEl.textContent=p.isCpu?"":(p.progressLabel||"");
+      imgEl.hidden=false;screenEl.hidden=true;lastHtml=null;
+      noteEl.textContent=p.progressLabel||"";
     }else{
-      imgEl.hidden=true;
-      noteEl.textContent=p.isCpu
-        ?"🤖 CPUの画面は進捗で表示します: "+(p.progressLabel||"")
-        :(fresh&&view.text)
+      imgEl.hidden=true;screenEl.hidden=true;lastHtml=null;
+      noteEl.textContent=(fresh&&view.text)
         ?view.text
         :"画面を取得中… 進捗: "+(p.progressLabel||"");
     }
@@ -8957,69 +9546,131 @@ function mountSpectator(el,ctx,gameId,watch){
     destroy:function(){clearInterval(timer);}
   };
 }
+/* 自分の画面の写しを作る。DOMはそのまま複製し(canvasは画像化)、
+   観戦側で同じCSSで再現する。大きすぎる時は""を返し画像に落とす */
+function buildSpectateHtml(area){
+  try{
+    var clone=area.cloneNode(true);
+    var origCanvas=area.querySelectorAll("canvas");
+    var cloneCanvas=clone.querySelectorAll("canvas");
+    for(var i=0;i<origCanvas.length;i++){
+      var cv=origCanvas[i],cc=cloneCanvas[i];
+      if(!cc||!cc.parentNode)continue;
+      var img=document.createElement("img");
+      img.alt="";
+      if(cc.getAttribute("class"))img.setAttribute("class",cc.getAttribute("class"));
+      if(cc.getAttribute("style"))img.setAttribute("style",cc.getAttribute("style"));
+      if(cv.width>10&&cv.height>10){
+        var scale=Math.min(1,320/cv.width);
+        var off=document.createElement("canvas");
+        off.width=Math.max(1,Math.round(cv.width*scale));
+        off.height=Math.max(1,Math.round(cv.height*scale));
+        off.getContext("2d").drawImage(cv,0,0,off.width,off.height);
+        var src=off.toDataURL("image/jpeg",0.6);
+        if(src.length<48000)img.setAttribute("src",src);
+      }
+      cc.parentNode.replaceChild(img,cc);
+    }
+    /* 入力欄の現在値(スライダー等)は属性に写す */
+    var origInputs=area.querySelectorAll("input,select,textarea");
+    var cloneInputs=clone.querySelectorAll("input,select,textarea");
+    for(var j=0;j<origInputs.length;j++){
+      var oi=origInputs[j],ci=cloneInputs[j];
+      if(!ci)continue;
+      if(oi.type==="checkbox"||oi.type==="radio"){
+        if(oi.checked)ci.setAttribute("checked","");
+        else ci.removeAttribute("checked");
+      }else if(oi.tagName==="TEXTAREA"){
+        ci.textContent=oi.value;
+      }else{
+        ci.setAttribute("value",oi.value);
+      }
+    }
+    var html=clone.innerHTML;
+    return html.length<=58000?html:"";
+  }catch(e){return "";}
+}
 /* 自分の画面を観戦者へ送る(独立型のみ・見ている人がいる時だけ) */
 function startSpectateViewSender(state,game){
   if(UI.viewTimer){clearInterval(UI.viewTimer);UI.viewTimer=null;}
   if(isVersusGame(game.id))return;
   var key=state.matchNo+"-"+state.gameIndex;
+  var lastSent="",lastSentAt=0,lastWatchSig="";
   UI.viewTimer=setInterval(function(){
     var st=UI.state;
     if(!st||st.phase!=="playing"||!UI.client)return;
-    var watched=stateSpectators(st).some(function(p){
+    var watchers=stateSpectators(st).filter(function(p){
       return !p.left&&p.watchId===UI.playerId;
     });
-    if(!watched)return;
+    if(!watchers.length)return;
+    var watchSig=watchers.map(function(p){return p.id;}).join(",");
     var area=document.getElementById("game-area");
     if(!area)return;
+    var html=buildSpectateHtml(area);
     var img="",text="";
-    var canvases=Array.prototype.slice.call(
-      area.querySelectorAll("canvas"));
-    canvases.sort(function(a,b){
-      return b.width*b.height-a.width*a.height;
-    });
-    var cv=canvases[0];
-    if(cv&&cv.width>40&&cv.height>40){
-      try{
-        var scale=Math.min(1,260/cv.width);
-        var off=document.createElement("canvas");
-        off.width=Math.max(1,Math.round(cv.width*scale));
-        off.height=Math.max(1,Math.round(cv.height*scale));
-        off.getContext("2d").drawImage(cv,0,0,off.width,off.height);
-        img=off.toDataURL("image/jpeg",0.55);
-        if(img.length>65000)img="";
-      }catch(e){img="";}
+    if(!html){
+      var canvases=Array.prototype.slice.call(
+        area.querySelectorAll("canvas"));
+      canvases.sort(function(a,b){
+        return b.width*b.height-a.width*a.height;
+      });
+      var cv=canvases[0];
+      if(cv&&cv.width>40&&cv.height>40){
+        try{
+          var scale=Math.min(1,260/cv.width);
+          var off=document.createElement("canvas");
+          off.width=Math.max(1,Math.round(cv.width*scale));
+          off.height=Math.max(1,Math.round(cv.height*scale));
+          off.getContext("2d").drawImage(cv,0,0,off.width,off.height);
+          img=off.toDataURL("image/jpeg",0.55);
+          if(img.length>65000)img="";
+        }catch(e){img="";}
+      }
+      if(!img){
+        text=(area.innerText||"").replace(/\s+/g," ").trim().slice(0,140);
+      }
     }
-    if(!img){
-      text=(area.innerText||"").replace(/\s+/g," ").trim().slice(0,140);
-    }
-    UI.client.act({kind:"spectateView",img:img,text:text,game:key});
+    /* 画面が変わっていなければ送り直さない(観戦者が増えた時と
+       鮮度切れ防止の定期再送は除く) */
+    var payload=html||img||text;
+    var now=Date.now();
+    if(payload===lastSent&&watchSig===lastWatchSig&&
+       now-lastSentAt<3600)return;
+    lastSent=payload;lastSentAt=now;lastWatchSig=watchSig;
+    UI.client.act({kind:"spectateView",img:img,text:text,html:html,game:key});
   },900);
 }
 function renderPlaying(state){
   var game=gameById(state.playlist[state.gameIndex]);
   var me=meOf(state);
   var spectating=!!(me&&me.spectator);
-  var watch=spectating?watchTarget(state):null;
-  if(spectating&&watch.player&&UI.watchId!==watch.player.id){
+  /* 対戦アクションは全員同じフィールドなので観戦も画面1つで足りる。
+     独立型だけ見るプレイヤーを切り替える */
+  var versus=isVersusGame(game.id);
+  var watch=spectating&&!versus?watchTarget(state):null;
+  if(watch&&watch.player&&UI.watchId!==watch.player.id){
     UI.watchId=watch.player.id;
     act({kind:"watch",targetId:UI.watchId});
   }
   var key="playing-"+state.matchNo+"-"+state.gameIndex+
-    (spectating?"-spec-"+UI.watchId:"");
+    (spectating?"-spec"+(versus?"":"-"+UI.watchId):"");
   if(UI.screenKey!==key){
     var headerExtra="";
     if(spectating){
       headerExtra='<div class="spectator-bar" role="status">'+
-        "<span>👀 "+(watch.player
-          ?esc(watch.player.name)+"さんを観戦中("+
-            (watch.index+1)+"/"+watch.list.length+")"
-          :"観戦中")+"</span>"+
-        "<span>画面の左右端タップで切替</span>"+
+        (versus
+          ?"<span>👀 観戦中(みんなのフィールド)</span>"
+          :"<span>👀 "+(watch.player
+            ?esc(watchLabel(watch.player))+"を観戦中("+
+              (watch.index+1)+"/"+watch.list.length+")"
+            :"観戦中")+"</span>"+
+           "<span>画面の左右端タップで切替</span>")+
       "</div>"+
       '<div data-role-slot style="margin-top:.5rem">'+
         roleButtonHtml(state)+"</div>"+
-      '<button type="button" class="watch-edge left" data-action="watch-prev" aria-label="前のプレイヤーを見る"><span>◀</span></button>'+
-      '<button type="button" class="watch-edge right" data-action="watch-next" aria-label="次のプレイヤーを見る"><span>▶</span></button>';
+      (versus?""
+        :'<button type="button" class="watch-edge left" data-action="watch-prev" aria-label="前のプレイヤーを見る"><span>◀</span></button>'+
+         '<button type="button" class="watch-edge right" data-action="watch-next" aria-label="次のプレイヤーを見る"><span>▶</span></button>');
     }
     setScreen(key,key,playingHtml(state,headerExtra),false);
     var area=document.getElementById("game-area");
@@ -9057,7 +9708,7 @@ function renderPlaying(state){
       }
     });
     UI.gameCtl=spectating
-      ?mountSpectator(area,ctx,game.id,watch.player)
+      ?mountSpectator(area,ctx,game.id,watch?watch.player:null)
       :mountGame(area,game.id,ctx);
     UI.gameKey=key;
     if(!spectating)startSpectateViewSender(state,game);
@@ -11765,7 +12416,7 @@ function mountSnake(el,ctx){
       '<span class="net-badge" data-net-badge>接続中…</span>'+
     "</div>"+
     '<p class="small bold" data-versus-status style="padding-top:.25rem;margin:0;text-align:center;color:#fff">'+
-      (spectate?"👀 "+esc(spectate.name)+"さんを観戦中(黄色い輪)。左右端タップで切替"
+      (spectate?"👀 観戦中(みんなのフィールド)"
         :"指を動かした方向に進むよ。円を描くように動かすとその通りに曲がって、離しても止まらない!")+"</p>"+
   "</div>";
   var area=el.querySelector("[data-versus-area]");
@@ -12049,9 +12700,11 @@ function mountSnake(el,ctx){
         return r[4]!==0;
       }).length;
       var myMs2=survivalMap[meSeat]||0;
-      var status=!myAlive
-        ?(spectate?esc(spectate.name)+"さん脱落… 生存":"脱落… 生存")+
-          (myMs2/1000).toFixed(1)+"秒・長さ"+
+      var status=spectate
+        ?"残り"+aliveCount+"匹・経過"+
+          (Math.max(0,nowH-ctx.state.gameStartsAt)/1000).toFixed(1)+"秒"
+        :!myAlive
+        ?"脱落… 生存"+(myMs2/1000).toFixed(1)+"秒・長さ"+
           snakeLengthLabel(snakeLengthAt(myMs2/1000))
         :"長さ"+snakeLengthLabel(snakeLengthAt(
             Math.max(0,nowH-ctx.state.gameStartsAt)/1000))+
@@ -12253,7 +12906,7 @@ function mountVersusMove(el,ctx,gameId){
     ?"爆弾鬼ごっこのフィールド。ドラッグか矢印キー・WASDで移動"
     :"すもうの土俵。ドラッグか矢印キー・WASDで移動して押し合う";
   var hint=spectate
-    ?"👀 "+spectate.name+"さんを観戦中(黄色い輪)。左右端タップで切替"
+    ?"👀 観戦中(みんなのフィールド)"
     :gameId==="turf"
     ?"ドラッグ / 矢印キー / WASDで移動。通った場所が自分の色になるよ!"
     :gameId==="bomb"
@@ -12565,12 +13218,25 @@ function mountVersusMove(el,ctx,gameId){
       })[0]||[];
       var status="";
       if(gameId==="turf"){
-        status=(spectate?spectate.name+"さんの陣地 ":"自分の陣地 ")+(mineRow[5]||0)+"マス";
+        if(spectate){
+          var leadRow=(latest.p||[]).slice().sort(function(a,b){
+            return (b[5]||0)-(a[5]||0);
+          })[0]||[];
+          var leadInfo=playersInfo[leadRow[0]]||{};
+          status="一番塗ってるのは"+(leadInfo.name||"?")+"さん "+
+            (leadRow[5]||0)+"マス";
+        }else{
+          status="自分の陣地 "+(mineRow[5]||0)+"マス";
+        }
       }else if(gameId==="bomb"){
         var oniInfo=playersInfo[latest.oniSeat]||{};
-        status=myAlive
+        status=spectate
+          ?"鬼は"+(oniInfo.name||"?")+"さん 爆発まで"+
+            Math.ceil((latest.roundRemain||0)/1000)+"秒"+
+            "（"+latest.round+"ラウンド目）"
+          :myAlive
           ?(latest.oniSeat===meSeat
-            ?(spectate?"💣 "+spectate.name+"さんが鬼!":"💣 あなたが鬼! 触って渡そう")
+            ?"💣 あなたが鬼! 触って渡そう"
             :"鬼は"+(oniInfo.name||"?")+"さん、逃げよう!")+
             " 爆発まで"+Math.ceil((latest.roundRemain||0)/1000)+"秒"+
             "（"+latest.round+"ラウンド目）"
@@ -12581,11 +13247,13 @@ function mountVersusMove(el,ctx,gameId){
         }).length;
         var ringRemainSec=Math.max(0,
           Math.ceil((60000-(latest.elapsed||0))/1000));
-        status=(myAlive
-          ?"残り"+aliveCount+"人・生存"+
-            ((mineRow[6]||0)/1000).toFixed(1)+"秒"
-          :"土俵の外へ… 観戦中")+
-          "・土俵が消えるまであと"+ringRemainSec+"秒";
+        status=spectate
+          ?"残り"+aliveCount+"人・土俵が消えるまであと"+ringRemainSec+"秒"
+          :(myAlive
+            ?"残り"+aliveCount+"人・生存"+
+              ((mineRow[6]||0)/1000).toFixed(1)+"秒"
+            :"土俵の外へ… 観戦中")+
+            "・土俵が消えるまであと"+ringRemainSec+"秒";
       }
       if(statusEl.textContent!==status)statusEl.textContent=status;
     }
@@ -15063,8 +15731,8 @@ function joinRoom(){
     warmClients:takeWarmBrokers(),
     onView:function(view){
       UI.spectateViews[view.playerId]={
-        img:view.img||"",text:view.text||"",game:view.game||"",
-        at:Date.now()};
+        img:view.img||"",text:view.text||"",html:view.html||"",
+        game:view.game||"",at:Date.now()};
     },
     onState:function(state){
       UI.state=state;
@@ -15397,7 +16065,11 @@ var PartyGameExports={
   mountFukuwarai:mountFukuwarai,mountSnowball:mountSnowball,
   cpuPlan:cpuPlan,resetForGame:resetForGame,finishGame:finishGame,
   submissionToAct:submissionToAct,practiceRecordOf:practiceRecordOf,
-  cpuProgress:cpuProgress,roomExpiresAt:roomExpiresAt,
+  cpuProgress:cpuProgress,cpuEventTimes:cpuEventTimes,
+  cpuChunks:cpuChunks,cpuPickItems:cpuPickItems,
+  watchTarget:watchTarget,watchLabel:watchLabel,
+  cpuSpectateHtml:cpuSpectateHtml,
+  roomExpiresAt:roomExpiresAt,
   touchRoom:touchRoom,cleanupRoom:cleanupRoom,
   readableTextOn:readableTextOn
 };
