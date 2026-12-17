@@ -67,8 +67,8 @@ input,select{font-family:inherit;}
 h1.title{font-size:2.4rem;font-weight:800;letter-spacing:.05em;color:#fff;margin:.25rem 0;text-shadow:0 3px 0 rgba(30,58,95,.35);text-align:center;}
 h2.screen-title{font-size:1.7rem;font-weight:800;color:#fff;margin:.75rem 0 0;text-shadow:0 2px 0 rgba(30,58,95,.35);}
 .lead{font-weight:700;color:rgba(255,255,255,.97);text-align:center;margin:.25rem 0;line-height:1.55;}
-.game-icons{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:.18rem;width:min(28rem,calc(100vw - 2rem));margin:0 auto;}
-.game-icons span{width:100%;max-width:2.5rem;aspect-ratio:1;justify-self:center;display:flex;align-items:center;justify-content:center;border-radius:.55rem;font-size:min(1.05rem,3.4vw);overflow:hidden;box-shadow:0 3px 8px rgba(0,0,0,.18);}
+.game-icons{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:.15rem;width:min(19rem,calc(100vw - 2rem));margin:0 auto;}
+.game-icons span{width:100%;max-width:1.75rem;aspect-ratio:1;justify-self:center;display:flex;align-items:center;justify-content:center;border-radius:.45rem;font-size:min(.9rem,4vw);overflow:hidden;box-shadow:0 3px 8px rgba(0,0,0,.18);}
 label.f-label{font-weight:800;display:block;}
 .text-input{
   width:100%;margin-top:.25rem;border-radius:1rem;border:2px solid var(--border);background:var(--bg-soft);
@@ -123,6 +123,9 @@ label.f-label{font-weight:800;display:block;}
 .preset-btns button:active{transform:scale(.96);}
 .preset-btns button .p-est{font-size:.75rem;font-weight:700;opacity:.92;}
 .preset-btns button.selected{outline:4px solid #facc15;outline-offset:-4px;}
+.exclude-open-btn{display:flex;align-items:center;justify-content:space-between;gap:.5rem;width:100%;margin-top:.75rem;border-radius:1rem;padding:.7rem .9rem;background:#fff;color:#1e3a5f;border:2px solid #bae6fd;font-weight:800;font-size:1rem;min-height:3.2rem;text-align:left;transition:transform .08s;}
+.exclude-open-btn:active{transform:scale(.98);}
+.exclude-open-btn .x-count{color:#b91c1c;font-size:.85rem;font-weight:800;white-space:nowrap;}
 .exclude-btns{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.4rem;}
 .exclude-btns button{border-radius:1rem;padding:.55rem .25rem;font-weight:800;font-size:.95rem;min-height:3.2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;background:#fff;color:#1e3a5f;border:2px solid #bae6fd;transition:transform .08s;}
 .exclude-btns button:active{transform:scale(.96);}
@@ -481,13 +484,14 @@ var GAMES=[
    "全員が同じフィールドでヘビを操作する対戦アクション! ヘビは止まらず進み続け、長さは全員同じで時間とともにだんだん長くなります",
    "指を動かした方向に進みます。円を描くように動かすとその通りに曲がり、指を離しても最後の方向へ進み続けて止まりません(PCは矢印キー/WASD、2つ同時押しで斜めもOK)",
    "自分の頭が他のヘビの体や自分の体に当たったら脱落。壁はなく、端を越えると反対側の壁から出てきます(体もつながって見えます)。最後まで生き残るか、60秒耐えたら最上位です",
+   "頭同士がぶつかったときは、相手の頭の先により近い部分に触れた方だけが脱落します(ほぼ同じ近さなら両方脱落)",
    "通信はWebRTC直接接続を優先し、つながらない相手とはMQTT経由で自動的に切り替わります。画面右上に接続方式と遅延の目安が出ます"]},
  {id:"slide",title:"スライドパズル",emoji:"🧩",color:"#c026d3",duration:75000,scoreMax:100000000,rules:[
    "3×3のスライドパズル。タイルをタップして空きマスへスライドし、1〜8を順番にそろえよう! 同じ行・列のタイルはまとめてスライドできます(矢印キーもOK)",
    "初期配置は全員同じで、最少手数は12〜20手。制限時間75秒",
    "完成した人は手数が少ない順、同手数なら時間が短い順。未完成の人は正しい位置のタイル数が多い順、次に手数が少ない順"]},
  {id:"dial",title:"ダイヤル金庫",emoji:"🔐",color:"#475569",duration:90000,scoreMax:1000000000,rules:[
-   "金庫のダイヤルを指で円を描くように時計回りに回そう。正解の位置は見えません。赤い線が正解の位置を通った瞬間だけ、カチッという音と光で知らせます(PCは→キー長押しでも回せます)。ダイヤルには最高速度があり、速く回しても1周約1秒が最速です",
+   "金庫のダイヤルを指で円を描くように時計回りに回そう。正解の位置は見えません。赤い線が正解の位置を通った瞬間だけ、カチッという音と光で知らせます(PCは→キー長押しでも回せます)。ダイヤルには最高速度があり、速く回しても1周約1.5秒が最速です",
    "銅(目盛り8)→銀(12)→金(16)→プラチナ(20)→ダイヤモンド(24)の5段階。進むほど目盛りが細かく、許容範囲も狭くなります",
    "1周目でカチッの位置を覚えて、もう1周してその位置で止めると開きます。通過しただけ・1周目で止めただけでは開きません。ダイヤルは時計回りにしか回らないので、行き過ぎたら逆回転では戻せず、もう1周回して合わせ直しです",
    "制限時間90秒。5個全部開けた人は時間順、開けきれなかった人は開けた個数→正解位置までの近さで順位付け。正解位置は全員同じです"]},
@@ -510,11 +514,12 @@ var GAMES=[
  {id:"race",title:"チェックポイントレース",emoji:"🏁",color:"#0891b2",duration:45000,scoreMax:100000000,rules:[
    "自分の画面のコースを走るタイムアタック! チェックポイントが順番に表示されるので、キャラを動かして順に通過しよう。全員同じコース・同じ配置です",
    "ドラッグで移動方向を指定(PCは矢印キー/WASD)。壁は通れず、往復する動く障害物に当たると押し戻され、泥の上では減速します",
-   "全チェックポイント通過のタイムが短い順。45秒以内に終わらなかった人は、通過した数→次のチェックポイントへの近さで順位付けします"]},
+   "全チェックポイント通過のタイムが短い順。45秒以内に終わらなかった人は、通過した数→次のチェックポイントへの近さで順位付けします。人間が全員ゴールしたら、CPUがまだ走っていても終了し、CPUはその時点の進捗で順位が決まります"]},
  {id:"origami",title:"折り紙展開図",emoji:"✂️",color:"#7c3aed",duration:60000,scoreMax:100000,rules:[
    "紙を折って、赤い部分を切り取る図が示されます。開いたときに紙がどういう図形になるかを4択で選ぼう! 選択肢は全部同じ大きさで描かれるので、穴や切り欠きの位置と向きで見分けよう。問題の紙にも選択肢にも同じ12×12のマス目が入っているので、マス目を目安に位置を比べよう",
    "全12問・60秒。序盤は1回折りの易しい問題で、後半ほど折る回数や切り方が複雑になります。全員同じ出題順です",
    "中盤〜後半には、円・長方形・角が切れた紙・切り欠きのある紙など、正方形でない紙から始まる問題も出ます。最初から欠けている部分は、どの選択肢にも同じ形・同じ位置でそのまま残ります",
+   "折り方は半分折りだけではありません。3等分に折る、角を3等分する方向に折る、等分でない位置や斜めに折って形が歪になる問題も出ます。折り線はマス目の線や格子点を通るので、マス目を数えて位置を読み取ろう",
    "後半には、折っている途中で切ってから折り進めて、もう一度切る問題も出ます。途中で切ったあとの図では、すでに開いた穴が灰色で透けて見えます",
    "赤い破線は折り目です。正解数が多い順、同数ならミスが少ない順です"]},
  {id:"fukuwarai",title:"福笑い",emoji:"😆",color:"#e11d48",duration:45000,scoreMax:100000,rules:[
@@ -1707,9 +1712,11 @@ var DIAL_STAGES=[
   {name:"ダイヤモンド",ticks:24,tol:8,main:"#a78bfa",light:"#ddd6fe",dark:"#5b21b6"}
 ];
 /* ダイヤルの最高速度(度/秒)。指を速く回してもこれ以上は回らない。
-   360度/秒=最速でも1周約1秒で、通過のカチッ(音・光・振動)を
-   確実に知覚でき、位置を覚える余裕がある速さにしている */
-var DIAL_MAX_SPEED=360;
+   240度/秒=最速でも1周約1.5秒で、通過のカチッ(音・光・振動)を
+   確実に知覚でき、位置を覚えて止める余裕がある速さにしている。
+   矢印キー長押しの最速・CPUの下限時間・提出時間の下限も
+   すべてこの値から決まる */
+var DIAL_MAX_SPEED=240;
 /* 指が先行してよい角度の上限。速く回し過ぎた分は捨てるので、
    指を止めたあとにダイヤルだけが長く回り続けることがない */
 var DIAL_MAX_LEAD=90;
@@ -1856,9 +1863,13 @@ const ORIGAMI_QUESTION_COUNT = 12;
 const ORIGAMI_DURATION_MS = 60000;
 const ORIGAMI_LEVELS = [1,1,2,2,2,3,3,3,4,4,5,5];
 /* 折り方: v=縦の折り線 x=at の左を残す / h=横の折り線 y=at の上を残す /
-   d=対角線 x+y=1 の左上を残す / D=対角線 y=x の下を残す。
-   正方形ではどの折り方も毎回面積が半分になり、展開すると
-   正方形をちょうど埋める */
+   d=対角線 x+y=1 の左上を残す / D=対角線 y=x の下を残す /
+   l=一般の折り線 nx*x+ny*y=at の nx*x+ny*y<=at 側を残す。
+   中盤以降は3等分の巻き折り(v 2/3→v 1/3)、角の3等分方向の折り
+   (角から30°の線)、等分でない位置の折り(v 7/12など)や斜めの
+   ずれた折りも混ぜる。折り線は12×12マス目の線や格子点を通る
+   位置に置き、図で位置が読み取れるようにする。折った形が
+   歪になってもよい */
 const ORIGAMI_PATTERNS = {
   1: [
     [{t:"v",at:0.5}], [{t:"h",at:0.5}], [{t:"d"}], [{t:"D"}]
@@ -1878,7 +1889,16 @@ const ORIGAMI_PATTERNS = {
     [{t:"v",at:0.5},{t:"h",at:0.5},{t:"v",at:0.25}],
     [{t:"h",at:0.5},{t:"v",at:0.5},{t:"h",at:0.25}],
     [{t:"d"},{t:"D"},{t:"v",at:0.5}],
-    [{t:"h",at:0.5},{t:"v",at:0.5},{t:"D"}]
+    [{t:"h",at:0.5},{t:"v",at:0.5},{t:"D"}],
+    /* 3等分の巻き折り */
+    [{t:"v",at:2/3},{t:"v",at:1/3}],
+    [{t:"h",at:2/3},{t:"h",at:1/3}],
+    /* 角の3等分: 左上の角から30°の線で折る */
+    [{t:"l",nx:0.5,ny:-0.866,at:0}],
+    [{t:"l",nx:-0.866,ny:0.5,at:0}],
+    /* 等分でない位置で折る */
+    [{t:"v",at:7/12},{t:"h",at:0.5}],
+    [{t:"h",at:5/12},{t:"v",at:0.5}]
   ],
   4: [
     [{t:"v",at:0.5},{t:"h",at:0.5},{t:"v",at:0.25}],
@@ -1887,7 +1907,18 @@ const ORIGAMI_PATTERNS = {
     [{t:"h",at:0.5},{t:"v",at:0.5},{t:"v",at:0.25}],
     [{t:"d"},{t:"D"},{t:"v",at:0.5}],
     [{t:"h",at:0.5},{t:"v",at:0.5},{t:"D"}],
-    [{t:"v",at:0.5},{t:"h",at:0.5},{t:"D"}]
+    [{t:"v",at:0.5},{t:"h",at:0.5},{t:"D"}],
+    /* 3等分+半分 */
+    [{t:"v",at:2/3},{t:"v",at:1/3},{t:"h",at:0.5}],
+    [{t:"h",at:2/3},{t:"h",at:1/3},{t:"v",at:0.5}],
+    /* 半分に折ってから角の3等分 / 角の3等分してから半分 */
+    [{t:"v",at:0.5},{t:"l",nx:0.5,ny:-0.866,at:0}],
+    [{t:"l",nx:-0.5,ny:-0.866,at:-0.5},{t:"h",at:0.5}],
+    /* ずれた折りの組み合わせ */
+    [{t:"v",at:7/12},{t:"h",at:7/12}],
+    [{t:"v",at:5/12},{t:"h",at:0.5},{t:"v",at:0.25}],
+    /* 斜めのずれた折り: 格子点(0,1/3)-(2/3,0)を通る線で角を折る */
+    [{t:"l",nx:-0.4472,ny:-0.8944,at:-0.2981},{t:"v",at:0.5}]
   ],
   5: [
     [{t:"v",at:0.5},{t:"h",at:0.5},{t:"v",at:0.25},{t:"h",at:0.25}],
@@ -1895,13 +1926,28 @@ const ORIGAMI_PATTERNS = {
     [{t:"v",at:0.5},{t:"v",at:0.25},{t:"h",at:0.5},{t:"h",at:0.25}],
     [{t:"d"},{t:"D"},{t:"v",at:0.5}],
     [{t:"v",at:0.5},{t:"h",at:0.5},{t:"D"}],
-    [{t:"v",at:0.5},{t:"h",at:0.5},{t:"v",at:0.25}]
+    [{t:"v",at:0.5},{t:"h",at:0.5},{t:"v",at:0.25}],
+    /* 縦横とも3等分 */
+    [{t:"v",at:2/3},{t:"v",at:1/3},{t:"h",at:2/3},{t:"h",at:1/3}],
+    [{t:"h",at:2/3},{t:"h",at:1/3},{t:"v",at:0.5},{t:"v",at:0.25}],
+    /* 角の3等分+半分+半分 */
+    [{t:"l",nx:0.5,ny:-0.866,at:0},{t:"v",at:0.5},{t:"h",at:0.5}],
+    [{t:"l",nx:-0.5,ny:0.866,at:0.366},{t:"h",at:0.5},{t:"v",at:0.5}],
+    /* ずれた折りを重ねる */
+    [{t:"v",at:7/12},{t:"h",at:7/12},{t:"v",at:5/12}],
+    [{t:"h",at:5/12},{t:"v",at:2/3},{t:"v",at:1/3}]
   ]
 };
 function origamiReflect(p, fold){
   if(fold.t === "v") return {x:2*fold.at-p.x, y:p.y};
   if(fold.t === "h") return {x:p.x, y:2*fold.at-p.y};
   if(fold.t === "D") return {x:p.y, y:p.x}; /* 対角線 y=x */
+  if(fold.t === "l"){
+    /* 一般の折り線 nx*x+ny*y=at((nx,ny)は単位法線)。
+       角の3等分や斜めのずれた折りに使う */
+    const d = fold.nx*p.x + fold.ny*p.y - fold.at;
+    return {x:p.x-2*d*fold.nx, y:p.y-2*d*fold.ny};
+  }
   return {x:1-p.y, y:1-p.x}; /* 対角線 x+y=1 */
 }
 /* 折り線の式の値。残す側は 0 以下 */
@@ -1909,6 +1955,7 @@ function origamiFoldValue(p, fold){
   if(fold.t === "v") return p.x - fold.at;
   if(fold.t === "h") return p.y - fold.at;
   if(fold.t === "D") return p.y - p.x;
+  if(fold.t === "l") return fold.nx*p.x + fold.ny*p.y - fold.at;
   return p.x + p.y - 1;
 }
 function origamiFoldDist(p, fold){
@@ -2053,16 +2100,60 @@ function origamiRegionPolygon(folds, base){
   }
   return poly;
 }
+/* 多角形を折り線の半平面で切り取る。keepSign=+1で残す側
+   (foldValue<=0)、-1で折り返される側(foldValue>=0) */
+function origamiClipHalfPlane(poly, fold, keepSign){
+  const next = [];
+  for(let i=0;i<poly.length;i++){
+    const cur = poly[i], prev = poly[(i+poly.length-1)%poly.length];
+    const vc = keepSign*origamiFoldValue(cur, fold);
+    const vp = keepSign*origamiFoldValue(prev, fold);
+    const curIn = vc <= 1e-9, prevIn = vp <= 1e-9;
+    const cross = () => {
+      const t = clamp(vp/((vp-vc)||1e-9), 0, 1);
+      return {x:prev.x+(cur.x-prev.x)*t, y:prev.y+(cur.y-prev.y)*t};
+    };
+    if(curIn && !prevIn) next.push(cross());
+    if(curIn) next.push(cur);
+    if(!curIn && prevIn) next.push(cross());
+  }
+  return next;
+}
+/* 多角形を「foldsまで折った時点の紙の範囲」で切り取る */
+function origamiClipToRegion(poly, folds, base){
+  let out = origamiClipToBase(poly, base);
+  for(const f of folds){
+    const next = [];
+    for(const piece of out){
+      const c = origamiClipHalfPlane(piece, f, 1);
+      if(c.length >= 3 && Math.abs(origamiPolyArea(c)) > 1e-7)
+        next.push(c);
+    }
+    out = next;
+    if(!out.length) break;
+  }
+  return out;
+}
 /* 切り取り部分を折り目で次々に反転して展開する。
    戻り値は「切り取られて無くなる部分」の多角形リスト(紙の形で
-   クリップ済み)。base 省略時は正方形 */
+   クリップ済み)。base 省略時は正方形。
+   3等分やずれた折りでは、単に全反転を集めると実際には重なって
+   いない層まで数えてしまうため、各段階で「その時点の紙の範囲」
+   と「折り返された側」に絞って逆像を取る */
 function origamiUnfold(cuts, folds, base){
   let polys = (cuts||[]).map(poly => poly.map(p => ({x:p.x, y:p.y})));
   for(let i=folds.length-1;i>=0;i--){
+    const before = folds.slice(0, i);
     const next = [];
     for(const poly of polys){
-      next.push(poly);
-      next.push(poly.map(p => origamiReflect(p, folds[i])));
+      for(const c of origamiClipToRegion(poly, before, base))
+        next.push(c);
+      const reflected = poly.map(p => origamiReflect(p, folds[i]));
+      for(const c of origamiClipToRegion(reflected, before, base)){
+        const d = origamiClipHalfPlane(c, folds[i], -1);
+        if(d.length >= 3 && Math.abs(origamiPolyArea(d)) > 1e-7)
+          next.push(d);
+      }
     }
     polys = next;
   }
@@ -2631,6 +2722,7 @@ function origamiDistractorSpecs(q){
   const altFoldOf = f => {
     if(f.t === "v") return {t:"h", at:f.at};
     if(f.t === "h") return {t:"v", at:f.at};
+    if(f.t === "l") return {t:"l", nx:f.ny, ny:f.nx, at:f.at};
     return f.t === "d" ? {t:"D"} : {t:"d"};
   };
   const seenAlt = new Set();
@@ -3319,14 +3411,19 @@ function snowDecodeProgress(progress){
    またいで計算する)。ワープ直後は短い猶予があり、出た先で
    体と重なってもすぐには脱落しない。
    当たり判定は見た目の接触より少し甘くして、ラグで理不尽に
-   死なないようにする(頭の中心が相手の体にしっかり入ったら脱落) */
+   死なないようにする(頭の中心が相手の体にしっかり入ったら脱落)。
+   頭同士が同時に触れた場合は、相手の頭の先(体の始点)により
+   近い部分に触れた方だけが脱落し、もう一方は生き残る。
+   触れた位置の近さがほぼ同じなら両方脱落する */
 var SNAKE_SPEED=0.17;          /* 全員同じ速さ(フィールド幅/秒) */
 var SNAKE_TURN=3.6;            /* 人間の最大旋回速度(rad/秒) */
 var SNAKE_RADIUS=0.0135;       /* 体の見た目の半径 */
-var SNAKE_HIT_DIST=0.019;      /* 頭中心と体中心線の脱落距離(見た目より甘い) */
+var SNAKE_HIT_DIST=0.022;      /* 頭中心と体中心線の脱落距離(見た目より少し甘い) */
 var SNAKE_GRACE_MS=1200;       /* 開始直後は当たっても脱落しない */
 var SNAKE_NECK_GRACE=0.07;     /* 自分の体のうち頭からこの長さは判定しない */
 var SNAKE_WRAP_GRACE_MS=280;   /* ワープ直後の脱落猶予 */
+var SNAKE_HEAD_ARC=0.06;       /* 相手の頭の先からこの長さ以内は「頭に触れた」扱い */
+var SNAKE_CLASH_EPS=0.0015;    /* 頭同士の判定で「ほぼ同じ近さ」とみなす差 */
 /* 座標を0〜1に巻き戻す(反対側の壁から出てくる) */
 function snakeWrap(v){return ((v%1)+1)%1;}
 /* 端をまたぐ最短の差分(-0.5〜0.5) */
@@ -3339,11 +3436,12 @@ var SNAKE_CPU_CONF={
 /* 経過秒→全員共通の長さ */
 function snakeLengthAt(sec){
   /* 壁ワープで逃げ場が増えた分、30秒を過ぎたら伸びを加速して
-     後半は体だらけになり決着がつくようにする */
+     後半は体だらけになり決着がつくようにする。
+     伸びる速さは以前より約2割速く(30秒で0.61、60秒で約1.75) */
   var s=Math.max(0,sec);
-  if(s<=30)return 0.16+0.0125*s;
+  if(s<=30)return 0.16+0.015*s;
   var over=s-30;
-  return Math.min(1.6,0.535+0.02*over+0.0005*over*over);
+  return Math.min(1.75,0.61+0.024*over+0.0006*over*over);
 }
 function snakeLengthLabel(len){return Math.round(len*100);}
 function snakeDetail(survivalMs,alive,len){
@@ -3438,6 +3536,31 @@ function snakeBodyDist(body,px,py,skipLen){
     cum+=segLen;
   }
   return best;
+}
+/* 点(px,py)からヘビの体への最接近を、距離と「頭の先から体沿いに
+   どれだけ離れた部分か(arc)」で返す。頭同士の判定用に、最も近い
+   部分を正確に探す(早期打ち切りはしない)。skipLenより頭側の
+   部分は数えない */
+function snakeBodyContact(body,px,py,skipLen){
+  var pts=body.trail,best=0.12,bestArc=Infinity,cum=0;
+  for(var i=0;i+1<pts.length;i++){
+    var a=pts[i],b=pts[i+1];
+    var sdx=snakeWrapDelta(b.x-a.x),sdy=snakeWrapDelta(b.y-a.y);
+    var segLen=Math.hypot(sdx,sdy);
+    if(segLen>0&&cum+segLen>skipLen){
+      var ax=a.x+Math.round(px-a.x),ay=a.y+Math.round(py-a.y);
+      var mx=ax+sdx/2-px,my=ay+sdy/2-py;
+      var reach=best+segLen/2;
+      if(mx*mx+my*my<reach*reach){
+        var tMin=clamp((skipLen-cum)/segLen,0,1);
+        var t=clamp(((px-ax)*sdx+(py-ay)*sdy)/(segLen*segLen),tMin,1);
+        var d=Math.hypot(px-(ax+sdx*t),py-(ay+sdy*t));
+        if(d<best){best=d;bestArc=cum+t*segLen;}
+      }
+    }
+    cum+=segLen;
+  }
+  return{dist:best,arc:bestArc};
 }
 function snakeCpuThink(sim,p,nowMs,elapsedMs){
   var conf=SNAKE_CPU_CONF[p.cpuLevel]||SNAKE_CPU_CONF.normal;
@@ -3539,10 +3662,13 @@ function stepSnakeSim(sim,nowMs,dtMs,inputs){
       p.heading+=clamp(diff,-turn*dt,turn*dt);
       var rawX=p.x+Math.cos(p.heading)*SNAKE_SPEED*dt;
       var rawY=p.y+Math.sin(p.heading)*SNAKE_SPEED*dt;
+      /* ワープ判定は範囲外に出たかどうかで見る。snakeWrapの結果と
+         比較すると浮動小数点の誤差でほぼ毎回「ワープした」ことに
+         なり、猶予が常時更新されて誰も脱落しなくなる */
+      var wrapped=rawX<0||rawX>=1||rawY<0||rawY>=1;
       p.x=snakeWrap(rawX);
       p.y=snakeWrap(rawY);
-      if(rawX!==p.x||rawY!==p.y)
-        p.wrapGraceUntil=t+SNAKE_WRAP_GRACE_MS;
+      if(wrapped)p.wrapGraceUntil=t+SNAKE_WRAP_GRACE_MS;
       /* 体の軌跡を更新(頭側に足して、長さを超えた尾を切る) */
       if(Math.hypot(snakeWrapDelta(p.x-p.trailAnchor.x),
            snakeWrapDelta(p.y-p.trailAnchor.y))>=0.007){
@@ -3560,19 +3686,50 @@ function stepSnakeSim(sim,nowMs,dtMs,inputs){
       }
       p.survivalMs=Math.round(elapsedMs);
     });
-    /* 脱落判定(同時判定: 全員の頭を調べてからまとめて落とす) */
+    /* 脱落判定(同時判定: 全員の頭を調べてからまとめて落とす)。
+       まず全員の「誰の体の、頭の先からどれだけ離れた部分に
+       触れたか」を集める。ワープ猶予中の人も接触自体は数える
+       (相手との頭同士判定に使うため。自分は猶予で落ちない) */
     if(elapsedMs>=SNAKE_GRACE_MS&&!sim.over){
-      var dying=[];
-      sim.players.forEach(function(p){
+      var contacts=sim.players.map(function(){return[];});
+      var selfHit={};
+      sim.players.forEach(function(p,pi){
         if(p.active===false||!p.alive)return;
-        /* 脱落は体に当たったときだけ。ワープ直後は猶予がある */
-        if(t<(p.wrapGraceUntil||0))return;
-        var hit=false;
         sim.players.forEach(function(q){
-          if(hit||!q.alive||q.active===false)return;
-          var skip=q===p?SNAKE_NECK_GRACE:0;
-          if(snakeBodyDist(q,p.x,p.y,skip)<SNAKE_HIT_DIST)hit=true;
+          if(!q.alive||q.active===false)return;
+          if(q===p){
+            if(snakeBodyContact(q,p.x,p.y,SNAKE_NECK_GRACE).dist
+                <SNAKE_HIT_DIST)selfHit[pi]=true;
+          }else{
+            var c=snakeBodyContact(q,p.x,p.y,0);
+            if(c.dist<SNAKE_HIT_DIST)
+              contacts[pi].push({q:q,arc:c.arc});
+          }
         });
+      });
+      var dying=[];
+      sim.players.forEach(function(p,pi){
+        if(p.active===false||!p.alive)return;
+        /* ワープ直後は猶予があり、出た先で重なっても落ちない */
+        if(t<(p.wrapGraceUntil||0))return;
+        var hit=!!selfHit[pi];
+        if(!hit){
+          hit=contacts[pi].some(function(c){
+            /* 頭同士: 相手も自分の頭付近に触れていて、自分が触れた
+               部分の方が相手の頭の先から遠いなら、この接触では
+               落ちない(相手の方が頭の先に近い部分に触れたので
+               相手だけが落ちる)。ほぼ同じ近さなら両方落ちる */
+            if(c.arc<=SNAKE_HEAD_ARC){
+              var qi=sim.players.indexOf(c.q);
+              var mutual=contacts[qi].filter(function(m){
+                return m.q===p;
+              })[0];
+              if(mutual&&mutual.arc<=SNAKE_HEAD_ARC&&
+                 c.arc>mutual.arc+SNAKE_CLASH_EPS)return false;
+            }
+            return true;
+          });
+        }
         if(hit)dying.push(p);
       });
       dying.forEach(function(p){
@@ -3618,7 +3775,7 @@ function versusSpawn(players){
       id:p.id,seat:p.seat,isCpu:!!p.isCpu,
       cpuLevel:p.cpuLevel||"normal",active:!p.left,
       x:0.5+Math.cos(angle)*0.32,y:0.5+Math.sin(angle)*0.32,
-      vx:0,vy:0,ai:{tx:0.5,ty:0.5,nextThinkAt:0}
+      vx:0,vy:0,desX:0,desY:0,ai:{tx:0.5,ty:0.5,nextThinkAt:0}
     };
   });
 }
@@ -3642,6 +3799,8 @@ function versusMove(sim,p,nowMs,dt,inputs,maxSpeed,accelRate){
       desiredX=ix*maxSpeed;desiredY=iy*maxSpeed;
     }
   }
+  /* すもうの押し合い判定用に、行きたい速度を覚えておく */
+  p.desX=desiredX;p.desY=desiredY;
   var accel=(accelRate||4.5)*dt;
   p.vx+=clamp(desiredX-p.vx,-accel,accel);
   p.vy+=clamp(desiredY-p.vy,-accel,accel);
@@ -4160,10 +4319,14 @@ var SUMO_RADIUS=0.045;       /* 体の半径 */
 var SUMO_RING_START=0.46;    /* 土俵半径(開始時) */
 var SUMO_RING_END=0;         /* 土俵半径(60秒時)。完全に縮んで消える */
 var SUMO_HUMAN_SPEED=0.5;
+/* 押しの強さ。相手へ向かう入力の速さ×この係数が押し合いを決める。
+   人間はふつうCPUをまっすぐ押せば押し切れ、つよいCPUは正面では
+   ほとんど動かない(角度・体当たりの勢いで崩す) */
+var SUMO_HUMAN_PUSH=1.1;
 var SUMO_CPU_CONF={
-  weak:{speed:0.38,reaction:[450,900],noise:0.14,aggr:0.25},
-  normal:{speed:0.45,reaction:[280,560],noise:0.07,aggr:0.6},
-  strong:{speed:0.50,reaction:[150,320],noise:0.03,aggr:1}
+  weak:{speed:0.38,reaction:[450,900],noise:0.14,aggr:0.25,push:0.75},
+  normal:{speed:0.45,reaction:[280,560],noise:0.07,aggr:0.6,push:0.9},
+  strong:{speed:0.50,reaction:[150,320],noise:0.03,aggr:1,push:1}
 };
 function sumoRingAt(sec){
   /* 60秒で半径ゼロまで完全に収縮する。前半はゆっくり、後半は速く
@@ -4184,6 +4347,9 @@ function createSumoSim(players,startedAt,restore){
     players:versusSpawn(players)};
   sim.players.forEach(function(p){
     p.alive=p.active;p.survivalMs=0;
+    p.pushPower=p.isCpu
+      ?(SUMO_CPU_CONF[p.cpuLevel]||SUMO_CPU_CONF.normal).push
+      :SUMO_HUMAN_PUSH;
     /* 初期位置は土俵の中(中心から0.26) */
     var dx=p.x-0.5,dy=p.y-0.5,dist=Math.hypot(dx,dy)||1;
     p.x=0.5+dx/dist*0.26;p.y=0.5+dy/dist*0.26;
@@ -4264,8 +4430,10 @@ function stepSumoSim(sim,nowMs,dtMs,inputs){
       versusMove(sim,p,t,dt,inputs,maxSpeed,4.2);
       p.survivalMs=Math.round(elapsedMs);
     });
-    /* 押し合い: 重なったら押し戻し、速度を交換する。
-       勢いよくぶつかるほど相手を大きく押し出す */
+    /* 押し合い: 相手へ向かう入力(行きたい速度)×押しの強さで決まる。
+       以前は重なりを半分ずつ押し戻すだけだったため、踏ん張るCPUを
+       ほとんど押せなかった。接触中は力の差の分だけ2人ごと進み、
+       体当たりの勢いは速度の交換で相手を弾く */
     for(var i=0;i<sim.players.length;i++){
       for(var j=i+1;j<sim.players.length;j++){
         var a=sim.players[i],b=sim.players[j];
@@ -4276,15 +4444,27 @@ function stepSumoSim(sim,nowMs,dtMs,inputs){
         if(dist>=minDist)continue;
         if(dist<0.0001){dx=Math.random()-0.5;dy=Math.random()-0.5;
           dist=Math.hypot(dx,dy)||0.001;}
-        var nx=dx/dist,ny=dy/dist,overlap=(minDist-dist)/2;
-        a.x-=nx*overlap;a.y-=ny*overlap;
-        b.x+=nx*overlap;b.y+=ny*overlap;
+        var nx=dx/dist,ny=dy/dist,overlap=minDist-dist;
+        var driveA=Math.max(0,(a.desX||0)*nx+(a.desY||0)*ny)*
+          (a.pushPower||1);
+        var driveB=Math.max(0,-((b.desX||0)*nx+(b.desY||0)*ny))*
+          (b.pushPower||1);
+        /* 重なりの解消は力の強い側が少なく、弱い側が多く動く */
+        var shareB=clamp((driveA*driveA+0.000001)/
+          (driveA*driveA+driveB*driveB+0.000002),0.4,0.6);
+        a.x-=nx*overlap*(1-shareB);a.y-=ny*overlap*(1-shareB);
+        b.x+=nx*overlap*shareB;b.y+=ny*overlap*shareB;
         var relVn=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
         if(relVn<0){
-          var impulse=-relVn*0.62;
+          var impulse=-relVn*0.55;
           a.vx-=nx*impulse;a.vy-=ny*impulse;
           b.vx+=nx*impulse;b.vy+=ny*impulse;
         }
+        /* 押し続けている間は、力の差に比例して2人ごと進む。
+           速度のサーボだけでは踏ん張る相手を動かせないため */
+        var pushVel=clamp((driveA-driveB)*0.85,-0.1,0.1);
+        a.x+=nx*pushVel*dt;a.y+=ny*pushVel*dt;
+        b.x+=nx*pushVel*dt;b.y+=ny*pushVel*dt;
       }
     }
     /* 脱落: 体の中心が土俵の外に出たら(少し余裕を持たせる) */
@@ -4820,13 +5000,13 @@ function newPlayer(id,name,seat,now,spectator){
 function createRoom(code,hostId,hostName,now,hostSpectator){
   return{
     code:code,phase:"lobby",gameIndex:0,gameCount:4,
-    slots:[null,null,null,null],maxRepeat:0,excludedGames:[],
+    slots:[null,null,null,null],maxRepeat:1,excludedGames:[],
     cueAt:0,cueDir:"",board:[],questions:[],sequence:[],drops:[],zones:[],countRounds:[],calcQuestions:[],
     whackSpawns:[],colorTargets:[],dodgeObstacles:[],targetPositions:[],targetWinds:[],
     treasurePos:null,balanceWind:[],slideBoard:[],dialStages:[],
     raceCourse:null,origamiQuestions:[],fukuwaraiOrder:[],snowCourse:null,
     playlist:[],hostId:hostId,phaseEndsAt:0,gameStartsAt:0,results:[],
-    matchNo:0,createdAt:now,epoch:1,
+    matchNo:0,createdAt:now,lastActivityAt:now,epoch:1,
     players:[newPlayer(hostId,hostName,0,now,hostSpectator)]
   };
 }
@@ -4905,9 +5085,18 @@ function freeSeat(room){
   var seat=0;while(used[seat])seat++;return seat;
 }
 
-/* 部屋の掃除: 30分経過=expired / 人間不在=gone / ロビー・最終結果の幽霊席削除 */
+/* 部屋の期限は「最後の活動から30分」。操作・入室・ゲーム進行が
+   あるたびにリセットされ、放置された部屋だけが消える */
+function roomExpiresAt(room){
+  return (room.lastActivityAt||room.createdAt)+ROOM_TTL_MS;
+}
+function touchRoom(room,now){
+  if(now>(room.lastActivityAt||0))room.lastActivityAt=now;
+}
+/* 部屋の掃除: 最後の活動から30分経過=expired / 人間不在=gone /
+   ロビー・最終結果の幽霊席削除 */
 function cleanupRoom(room,now,callerId,resetAbandoned){
-  if(now-room.createdAt>=ROOM_TTL_MS)return "expired";
+  if(now>=roomExpiresAt(room))return "expired";
   var humans=room.players.filter(function(p){return !p.isCpu;});
   if(humans.length===0)return "gone";
   if(room.phase==="lobby"||room.phase==="final"){
@@ -5012,8 +5201,10 @@ function replanCpus(room,gameId,data){
     p.cpuSnow=plan.snow||null;
   });
 }
-function computeEntries(room){
+function computeEntries(room,now){
   var gid=currentGameId(room);
+  var elapsedMs=typeof now==="number"
+    ?Math.max(0,now-room.gameStartsAt):gameDuration(gid);
   /* かぶり回避: 全員の数字が揃ってから、かぶり判定で順位・表示を決める */
   var kaburiPicks=null,kaburiCounts={};
   if(gid==="kaburi"){
@@ -5067,6 +5258,25 @@ function computeEntries(room){
         detail:kpick+"を選んだ（"+(dup?"かぶった!":"かぶりなし")+"）"};
     }
     if(p.isCpu){
+      if(gid==="race"){
+        /* 人間が全員終わったらCPUを待たずに終了するので、まだ
+           ゴールしていないCPUは終了時点の進捗で確定させる。
+           先にゴールしていたCPUはそのタイムのまま上位になる */
+        var rtotalCpu=room.raceCourse&&room.raceCourse.cps
+          ?room.raceCourse.cps.length:6;
+        if(elapsedMs>=(p.cpuFinishOffset||45000)&&
+           (p.cpuScore||0)>=100000000-45000){
+          return{p:p,score:p.cpuScore||0,detail:p.cpuDetail};
+        }
+        var rprogCpu=cpuProgress(p,room,room.gameStartsAt+elapsedMs);
+        var rpassedCpu=clamp(Math.floor(rprogCpu.progress/1000),
+          0,rtotalCpu-1);
+        var rcloseCpu=clamp((rprogCpu.progress%1000)/999,0,1);
+        return{p:p,
+          score:raceScore(rpassedCpu,rtotalCpu,elapsedMs,1-rcloseCpu),
+          detail:raceDetail(rpassedCpu,rtotalCpu,elapsedMs)+
+            "（終了時点）"};
+      }
       if(gid==="balance"){
         var bcpuMs=balanceScoreMs(p.cpuScore);
         return{p:p,score:bcpuMs,detail:balanceDetail(bcpuMs)};
@@ -5212,7 +5422,7 @@ function computeEntries(room){
   return entries;
 }
 function finishGame(room,now){
-  var entries=computeEntries(room);
+  var entries=computeEntries(room,now);
   room.results=room.results.filter(function(r){return r.gameIndex!==room.gameIndex;});
   var resultObj={gameIndex:room.gameIndex,gameId:currentGameId(room),entries:entries};
   if(currentGameId(room)==="treasure"&&isTreasurePos(room.treasurePos))
@@ -5237,6 +5447,7 @@ function advanceFromResult(room,now){
 /* 時刻・準備状況に応じてフェーズを進める。変化したらtrue */
 function tickRoom(room,now){
   var before=room.phase+"|"+room.gameIndex+"|"+room.phaseEndsAt;
+  var beforePhase=room.phase+"|"+room.gameIndex;
   if(room.phase==="intro"){
     var humans=room.players.filter(function(p){
       return !p.isCpu&&!p.spectator&&!p.left&&(p.ready||now-p.lastSeen<READY_STALE_MS);
@@ -5416,6 +5627,8 @@ function tickRoom(room,now){
   }else if(room.phase==="result"){
     if(now>=room.phaseEndsAt)advanceFromResult(room,now);
   }
+  /* ゲームが進行している間は部屋の期限を延ばす */
+  if(beforePhase!==room.phase+"|"+room.gameIndex)touchRoom(room,now);
   return before!==room.phase+"|"+room.gameIndex+"|"+room.phaseEndsAt;
 }
 
@@ -5568,12 +5781,18 @@ function cpuProgress(p,room,now){
   if(gid==="race"){
     var rtotal3=room.raceCourse&&room.raceCourse.cps
       ?room.raceCourse.cps.length:6;
-    var rfinal=target>=100000000-45000?rtotal3
-      :clamp(Math.floor(target/1000000),0,rtotal3);
+    /* 最終位置(通過数+次のチェックポイントへの近さ)まで
+       連続的に進む。終了時点の順位付けにもこの進捗を使う */
+    var rposFinal=target>=100000000-45000?rtotal3
+      :clamp(Math.floor(target/1000000)+
+        clamp((target%1000000)/100000,0,1),0,rtotal3);
     var rfrac=fracOf(Math.min(p.cpuFinishOffset||duration,duration),0.9);
-    var rnow=elapsed>=p.cpuFinishOffset?rfinal
-      :Math.min(rfinal,Math.floor((rfinal+0.7)*rfrac));
-    return{progress:rnow*1000,label:"🏁"+rnow+"/"+rtotal3};
+    var rposNow=elapsed>=p.cpuFinishOffset?rposFinal
+      :Math.min(rposFinal,rposFinal*rfrac);
+    var rnow=Math.min(rtotal3,Math.floor(rposNow));
+    var rcloseNow=rnow>=rtotal3?0:clamp(rposNow-rnow,0,1);
+    return{progress:rnow*1000+Math.round(rcloseNow*999),
+      label:"🏁"+rnow+"/"+rtotal3};
   }
   if(gid==="origami"){
     var ofinal=clamp(Math.round(target/1000),0,ORIGAMI_QUESTION_COUNT);
@@ -5589,9 +5808,15 @@ function cpuProgress(p,room,now){
   }
   if(gid==="snowball"){
     var snplan=p.cpuSnow||{dist:SNOW_COURSE_LENGTH,radius:0.05};
-    var snfrac=elapsed>=p.cpuFinishOffset?1
-      :fracOf(Math.max(1,p.cpuFinishOffset||duration),0.85);
-    var sndistNow=snplan.dist*snfrac;
+    /* 距離は実際の速度カーブ(序盤ゆっくり・後半速い)に沿って
+       増やす。時間に比例させると序盤に跳ね上がって見える。
+       CPUのペースは「最終距離までの理論最速時間」と終了時刻の
+       比で決め、理論上の最大距離は超えない */
+    var snbase=snowBaseTimeMs(snplan.dist);
+    var snpace=snbase>0
+      ?Math.max(1,(p.cpuFinishOffset||duration)/snbase):1;
+    var sndistNow=elapsed>=p.cpuFinishOffset?snplan.dist
+      :Math.min(snplan.dist,snowMaxDistAt(elapsed/snpace));
     var snradiusNow=elapsed>=p.cpuFinishOffset?snplan.radius
       :Math.min(SNOW_MAX_R,SNOW_MIN_R+sndistNow*SNOW_GROW_PER_DIST*0.8);
     return{progress:snowProgressValue(sndistNow,snradiusNow),
@@ -5637,7 +5862,7 @@ function serializeRoom(room,now){
     fukuwaraiOrder:(inGame&&gid==="fukuwarai")?(room.fukuwaraiOrder||[]):[],
     snowCourse:(inGame&&gid==="snowball")?(room.snowCourse||null):null,
     phaseEndsAt:room.phaseEndsAt,gameStartsAt:room.gameStartsAt,
-    serverNow:now,createdAt:room.createdAt,expiresAt:room.createdAt+ROOM_TTL_MS,
+    serverNow:now,createdAt:room.createdAt,expiresAt:roomExpiresAt(room),
     matchNo:room.matchNo,epoch:room.epoch,
     players:sortedPlayers(room).map(function(p){
       var progress=p.progress,label=p.progressLabel,submitted=!!p.submitted;
@@ -5705,6 +5930,7 @@ function joinRoomEngine(room,playerId,name,now,wantSpectator){
       }
     }
     returning.name=name;returning.lastSeen=now;returning.left=false;
+    touchRoom(room,now); /* 入室・復帰は活動 */
     /* 入室画面で選んだ役割が今と違えば切り替えを希望として扱う */
     var roleRes=requestRole(room,returning,!!wantSpectator);
     return{ok:true,spectator:!!returning.spectator,
@@ -5733,6 +5959,7 @@ function joinRoomEngine(room,playerId,name,now,wantSpectator){
     player.progressLabel="👀観戦中";
   }
   room.players.push(player);
+  touchRoom(room,now); /* 入室は活動 */
   if(!room.players.some(function(p){
     return !p.isCpu&&!p.left&&p.id!==playerId;
   })){
@@ -5753,7 +5980,7 @@ function applySubmit(room,playerId,gameId,score,detail,progress,now){
   me.submitted=true;me.score=score;me.scoreDetail=detail;
   me.progress=progress;me.progressLabel=detail;me.lastSeen=now;
   if(inGrace){
-    var entries=computeEntries(room);
+    var entries=computeEntries(room,now);
     room.results=room.results.map(function(r){
       return r.gameIndex===room.gameIndex
         ?{gameIndex:r.gameIndex,gameId:r.gameId,entries:entries}:r;
@@ -5769,6 +5996,9 @@ function applyAction(room,playerId,act,now){
   if(!me)return{ok:false,error:"この部屋には入っていません。"};
   me.lastSeen=now;
   var kind=act.kind,gid=currentGameId(room);
+  /* 参加者の操作は部屋の活動として期限を延ばす。
+     生存確認のpingだけでは延ばさない(放置部屋を消すため) */
+  if(kind!=="ping")touchRoom(room,now);
   if(kind==="setRole"){
     var roleRes=requestRole(room,me,!!act.spectator);
     if(!roleRes.ok)return roleRes;
@@ -6247,6 +6477,7 @@ function PartyClient(opts){
   this.warmClients=opts.warmClients||null; /* 先行接続済みクライアント */
   this.joinStatus="";
   this.pendingReady=null; /* ゲスト: 準備OKの再送管理 */
+  this.pendingSubmit=null; /* ゲスト: 提出の再送管理 */
   this.rtcPeers={};       /* ホスト: ゲストごとのWebRTC接続 */
   this.rtcHost=null;      /* ゲスト: ホストとのWebRTC接続 */
   this.versusSim=null;      /* ホスト: ヘビサバイバルシミュレーション */
@@ -6430,16 +6661,16 @@ PartyClient.prototype.startHostLoops=function(){
   this.every(200,function(){
     if(self.role!=="host"||!self.room)return;
     var now=Date.now();
-    if(now-self.room.createdAt>=ROOM_TTL_MS){
+    if(now>=roomExpiresAt(self.room)){
       self.closeRoom("expired",
-        "部屋は作成から30分経過したため削除されました。同じあいことばで作り直せます。");
+        "部屋は最後の活動から30分経過したため削除されました。同じあいことばで作り直せます。");
       return;
     }
     var status=cleanupRoom(self.room,now,self.playerId,false);
     if(status!=="ok"){
       self.closeRoom(status==="expired"?"expired":"gone",
         status==="expired"
-          ?"部屋は作成から30分経過したため削除されました。同じあいことばで作り直せます。"
+          ?"部屋は最後の活動から30分経過したため削除されました。同じあいことばで作り直せます。"
           :"部屋が終了しました。");
       return;
     }
@@ -6622,6 +6853,15 @@ PartyClient.prototype.onStateMessage=function(msg,now){
       this.pendingReady=null;
     }
   }
+  /* 提出の再送も、提出済みが確認できた時・ゲームが変わった時に止める */
+  if(this.pendingSubmit){
+    var meSubmitState=st.players.filter(function(p){return p.id===this.playerId;}.bind(this))[0];
+    if(!meSubmitState||meSubmitState.submitted||
+       (this.pendingSubmit.key&&
+        st.matchNo+"-"+st.gameIndex!==this.pendingSubmit.key)){
+      this.pendingSubmit=null;
+    }
+  }
   /* 時計ずれの粗い補正(pongが来るまでの初期値) */
   if(!this.offset&&typeof st.serverNow==="number"){
     this.offset=st.serverNow-now;
@@ -6632,10 +6872,10 @@ PartyClient.prototype.hostOnHello=function(msg){
   var now=Date.now();
   var name=String(msg.name||"").trim().slice(0,10);
   if(!name)return;
-  if(now-this.room.createdAt>=ROOM_TTL_MS){
+  if(now>=roomExpiresAt(this.room)){
     this.publish({type:"reject",to:msg.from,reqId:msg.reqId,retry:true});
     this.closeRoom("expired",
-      "部屋は作成から30分経過したため削除されました。同じあいことばで作り直せます。");
+      "部屋は最後の活動から30分経過したため削除されました。同じあいことばで作り直せます。");
     return;
   }
   var res=joinRoomEngine(this.room,msg.from,name,now,!!msg.spectator);
@@ -6698,7 +6938,7 @@ PartyClient.prototype.startGuestLoops=function(){
   this.every(1000,function(){
     if(self.role!=="guest")return;
     if(self.state&&self.nowHost()>=self.state.expiresAt){
-      self.onNotice("部屋は作成から30分経過したため削除されました。同じあいことばで作り直せます。");
+      self.onNotice("部屋は最後の活動から30分経過したため削除されました。同じあいことばで作り直せます。");
       self.close();
       self.onExit("expired");
       return;
@@ -6713,6 +6953,19 @@ PartyClient.prototype.startGuestLoops=function(){
       }else if(Date.now()-self.pendingReady.lastSent>1200){
         self.pendingReady.lastSent=Date.now();
         self.publish({type:"act",act:{kind:"ready",game:self.pendingReady.key}});
+      }
+    }
+    /* 提出がホストに届いていなければ送り直す(未提出扱い防止)。
+       ホスト側は提出済みなら無視するので、重複送信しても安全 */
+    if(self.pendingSubmit&&self.state){
+      var meSubmit=self.state.players.filter(function(p){return p.id===self.playerId;})[0];
+      if(!meSubmit||meSubmit.submitted||
+         (self.pendingSubmit.key&&
+          self.state.matchNo+"-"+self.state.gameIndex!==self.pendingSubmit.key)){
+        self.pendingSubmit=null;
+      }else if(Date.now()-self.pendingSubmit.lastSent>1200){
+        self.pendingSubmit.lastSent=Date.now();
+        self.publish({type:"act",act:self.pendingSubmit.act});
       }
     }
   });
@@ -6771,6 +7024,15 @@ PartyClient.prototype.promoteToHost=function(){
     me.ready=true;
   }
   this.pendingReady=null;
+  /* 自分の提出が旧ホストに届く前に引き継いだ場合も、引き継いだ
+     部屋状態へ直接反映して未提出扱いにしない */
+  if(me&&this.pendingSubmit&&!me.submitted&&
+     (!this.pendingSubmit.key||
+      room.matchNo+"-"+room.gameIndex===this.pendingSubmit.key)){
+    applyAction(room,this.playerId,this.pendingSubmit.act,now);
+  }
+  this.pendingSubmit=null;
+  touchRoom(room,now); /* ホスト引き継ぎも活動 */
   /* 時刻系はホスト時計基準のまま引き継ぐ(端末時計の差はoffset分ずれるが
      引き継ぎ直後のフェーズ判定で吸収される)。期限だけは元の作成時刻を維持 */
   this.becomeHost(room);
@@ -6811,6 +7073,17 @@ PartyClient.prototype.act=function(act){
         this.pendingReady={key:readyKey,lastSent:Date.now()};
       }
     }
+  }
+  /* 提出系の操作は、ホストに届いたと確認できるまで再送管理する。
+     ちんちろのrollDiceは再送すると振り直しになるので除く */
+  if(this.role!=="host"&&["submitScore","flick","stop10","numbers",
+       "stroop","memory","catch","gauge","count","calc","whack",
+       "blackjack","color","dodge","target","kaburi","treasure",
+       "balance","slide","dial","race","origami","fukuwarai",
+       "snowball","versus"].indexOf(act.kind)>=0){
+    this.pendingSubmit={act:act,
+      key:this.state?this.state.matchNo+"-"+this.state.gameIndex:"",
+      lastSent:Date.now()};
   }
   if(this.role==="host"){
     this.pendingReady=null;
@@ -7432,7 +7705,8 @@ var UI={
   gameCtl:null,gameKey:"",
   tickFn:null,leaveConfirm:false,
   progressLast:0,
-  joinAsSpectator:false,watchId:"",spectateViews:{},viewTimer:null
+  joinAsSpectator:false,watchId:"",spectateViews:{},viewTimer:null,
+  excludeTabOpen:false
 };
 function showNotice(msg){
   var el=document.getElementById("notice");
@@ -7497,11 +7771,11 @@ function computeTotals(state){
   var gameTotal=Math.max(state.playlist.length,state.results.length);
   function emptyRanks(){var a=[];for(var i=0;i<gameTotal;i++)a.push(null);return a;}
   var map={},order=[];
-  /* 観戦者は順位合計に含めない */
+  /* 観戦者は順位合計に含めない。プレイヤーに戻った人は含まれる */
   state.players.forEach(function(p){
     if(p.spectator)return;
     map[p.id]={playerId:p.id,name:p.name,seat:p.seat,isCpu:p.isCpu,
-      ranks:emptyRanks(),total:0,finalRank:1};
+      ranks:emptyRanks(),absent:emptyRanks(),total:0,finalRank:1};
     order.push(p.id);
   });
   state.results.forEach(function(result){
@@ -7513,12 +7787,17 @@ function computeTotals(state){
   });
   var list=order.map(function(id){return map[id];});
   list.forEach(function(t){
-    /* 途中参加・観戦していたゲームは最下位として合計する
-       (出ないことで合計が小さくなるのを防ぐ) */
+    /* 途中参加・観戦から復帰した人が参加していないゲームは、
+       そのゲームの参加人数と同じ最下位として扱い、合計にも
+       加える(出ないことで合計が小さくなるのを防ぐ)。
+       複数人が欠場していたら全員同順位の最下位になる */
     t.total=0;
     state.results.forEach(function(result){
-      var r=t.ranks[result.gameIndex];
-      t.total+=r!==null?r:Math.max(1,result.entries.length);
+      if(t.ranks[result.gameIndex]===null){
+        t.ranks[result.gameIndex]=Math.max(1,result.entries.length);
+        t.absent[result.gameIndex]=true;
+      }
+      t.total+=t.ranks[result.gameIndex];
     });
     t.finalRank=1+list.filter(function(o){return o.total<t.total;}).length;
   });
@@ -7688,6 +7967,7 @@ function render(){
   if(!UI.client||!state||!me){renderEntry();return;}
   var phase=state.phase;
   if(phase==="countdown"&&nowHost()>=state.gameStartsAt)phase="playing";
+  if(phase!=="lobby")UI.excludeTabOpen=false;
   if(phase==="lobby")renderLobby(state);
   else if(phase==="intro")renderIntro(state);
   else if(phase==="countdown")renderCountdown(state);
@@ -7727,7 +8007,7 @@ function renderEntry(){
         '<button type="button" class="'+(UI.joinAsSpectator?"selected":"")+
           '" data-action="join-as-spectator" aria-pressed="'+UI.joinAsSpectator+'" '+(joining?"disabled":"")+">👀 観戦</button>"+
       "</div>"+
-      '<p class="small bold dim" style="margin:.5rem 0 0">同じあいことばを入れた人同士が同じ部屋に入ります(プレイヤー最大'+MAX_PLAYERS+'人・観戦は枠外)。枠がいっぱいの時や試合の途中に入ると観戦になります。部屋が無ければ新しく作られます。部屋は作成から30分で自動で消えます。</p>'+
+      '<p class="small bold dim" style="margin:.5rem 0 0">同じあいことばを入れた人同士が同じ部屋に入ります(プレイヤー最大'+MAX_PLAYERS+'人・観戦は枠外)。枠がいっぱいの時や試合の途中に入ると観戦になります。部屋が無ければ新しく作られます。部屋は最後の活動から30分で自動で消えます(操作やゲーム進行がある間は延びます)。</p>'+
       '<button type="button" class="chunky wide" style="margin-top:1rem;font-size:1.25rem;'+chunkyStyle("#ec4899")+'" data-action="join" '+(joining?"disabled":"")+">"+
         (joining?esc(UI.joinStatus||"入室中…")
           :UI.joinAsSpectator?"観戦で部屋に入る":"部屋に入る")+"</button>"+
@@ -7755,10 +8035,13 @@ function settingsSig(state){
     return[p.id,p.name,p.isCpu,p.cpuLevel,p.seat,p.left,
       p.spectator,p.pendingSpectator];
   }),state.hostId,state.gameCount,state.slots,state.maxRepeat,
-    state.excludedGames,UI.leaveConfirm]);
+    state.excludedGames,UI.leaveConfirm,UI.excludeTabOpen]);
 }
 function renderLobby(state){
   var isHost=state.hostId===UI.playerId;
+  /* ホストがランダム除外設定タブを開いている間はそちらを表示する。
+     設定はその場で部屋に反映され、閉じるとロビーに戻る */
+  if(isHost&&UI.excludeTabOpen){renderExcludeTab(state);return;}
   var active=stateActive(state);
   var spectators=stateSpectators(state);
   var impossible=playlistImpossible(state.gameCount,state.maxRepeat,
@@ -7819,6 +8102,64 @@ function renderLobby(state){
     "</div></div>";
   setScreen("lobby",settingsSig(state),html,true);
 }
+/* ランダム除外の一括ボタン(アクション/運ゲー)。ゲストは読み取り専用 */
+function excludeCategoryBtnsHtml(excludedSet,isHost){
+  return '<div class="exclude-btns">'+
+    GAME_CATEGORIES.map(function(cat){
+      var inCat=cat.games.filter(function(id){return excludedSet[id];}).length;
+      var all=inCat===cat.games.length;
+      return '<button type="button" class="'+(all?"active":"")+
+        '" data-action="toggle-exclude-category" data-category="'+cat.id+
+        '" aria-pressed="'+all+'" '+(isHost?"":"disabled")+
+        ' aria-label="'+esc(cat.name)+'をランダム抽選から'+
+          (all?"除外解除":"一括除外")+'">'+
+        "<span>"+cat.emoji+" "+esc(cat.name)+"を除外</span>"+
+        '<span class="x-count">'+inCat+"/"+cat.games.length+" 除外中</span>"+
+        "</button>";
+    }).join("")+"</div>";
+}
+/* ランダム除外設定タブ(ホスト専用)。ロビーのボタンから開き、
+   個別選択と一括ボタンで除外を選ぶ。閉じるとロビーに戻り、
+   設定は部屋に保持される */
+function renderExcludeTab(state){
+  var excluded=normalizeExcluded(state.excludedGames);
+  var excludedSet={};
+  excluded.forEach(function(id){excludedSet[id]=true;});
+  var html=
+  '<div class="page">'+
+    '<div class="topbar">'+
+      '<button type="button" class="leave-btn" data-action="exclude-close">← ロビーに戻る</button>'+
+      roomTimerHtml(state)+
+    "</div>"+
+    '<h2 class="screen-title">🚫 ランダム除外設定</h2>'+
+    '<p class="lead" style="text-align:left">ランダム抽選から外すゲームを選んでね。'+
+      (excluded.length?"いま除外中"+excluded.length+"種です。":"いまは除外なしです。")+
+      "スロットに指定したゲームは除外中でも出ます。</p>"+
+    '<div class="card-light" style="margin-top:1rem">'+
+      '<div class="settings-head">'+
+        '<span class="xbold">一括で除外</span>'+
+        '<span class="small xbold" style="color:#5b7a99">'+
+          (excluded.length?"除外中"+excluded.length+"種":"除外なし")+"</span>"+
+      "</div>"+
+      excludeCategoryBtnsHtml(excludedSet,true)+
+      '<div class="xbold" style="margin-top:.9rem">個別に選択</div>'+
+      '<div class="exclude-grid">'+
+        GAMES.map(function(g){
+          var ex=!!excludedSet[g.id];
+          return '<button type="button" class="exclude-chip'+(ex?" excluded":"")+
+            '" data-action="toggle-exclude" data-game="'+g.id+
+            '" aria-pressed="'+ex+'" aria-label="'+esc(g.title)+
+            "をランダム抽選から"+(ex?"除外解除":"除外")+'">'+
+            "<span aria-hidden=\"true\">"+(ex?"🚫":g.emoji)+"</span>"+
+            '<span class="x-name">'+esc(g.title)+"</span></button>";
+        }).join("")+"</div>"+
+    "</div>"+
+    '<div class="mt-auto" style="padding-top:1.25rem">'+
+      '<button type="button" class="chunky wide xl" style="'+chunkyStyle("#22c55e")+
+        '" data-action="exclude-close">設定を閉じてロビーに戻る</button>'+
+    "</div></div>";
+  setScreen("exclude",settingsSig(state),html,true);
+}
 function gameSettingsHtml(state,isHost){
   var count=state.gameCount,slots=state.slots,maxRepeat=state.maxRepeat;
   var excluded=normalizeExcluded(state.excludedGames);
@@ -7863,44 +8204,33 @@ function gameSettingsHtml(state,isHost){
     html+='<span class="xbold">'+(maxRepeat>0?maxRepeat+"回まで":"無制限")+"</span>";
   }
   html+="</div>";
-  /* ランダム除外: 抽選にだけ効く。指定スロットは除外中でも出る */
-  html+='<div class="settings-head" style="margin-top:.75rem">'+
-      '<span class="xbold" style="white-space:nowrap">🚫 ランダム抽選から除外</span>'+
-      '<span class="small xbold" style="color:#5b7a99">'+
-        (excluded.length?excluded.length+"ゲーム除外中":"除外なし")+
-      "</span></div>"+
-    '<div class="exclude-btns">'+
-    GAME_CATEGORIES.map(function(cat){
-      var inCat=cat.games.filter(function(id){return excludedSet[id];}).length;
-      var all=inCat===cat.games.length;
-      return '<button type="button" class="'+(all?"active":"")+
-        '" data-action="toggle-exclude-category" data-category="'+cat.id+
-        '" aria-pressed="'+all+'" '+(isHost?"":"disabled")+
-        ' aria-label="'+esc(cat.name)+'をランダム抽選から'+
-          (all?"除外解除":"一括除外")+'">'+
-        "<span>"+cat.emoji+" "+esc(cat.name)+"を除外</span>"+
-        '<span class="x-count">'+inCat+"/"+cat.games.length+" 除外中</span>"+
-        "</button>";
-    }).join("")+"</div>";
+  /* ランダム除外: 抽選にだけ効く。指定スロットは除外中でも出る。
+     ホストはボタンを押して別タブで選択する。ゲストは読み取り専用で
+     除外状況をそのまま見る */
   if(isHost){
-    html+='<div class="exclude-grid">'+
-      GAMES.map(function(g){
-        var ex=!!excludedSet[g.id];
-        return '<button type="button" class="exclude-chip'+(ex?" excluded":"")+
-          '" data-action="toggle-exclude" data-game="'+g.id+
-          '" aria-pressed="'+ex+'" aria-label="'+esc(g.title)+
-          "をランダム抽選から"+(ex?"除外解除":"除外")+'">'+
-          "<span aria-hidden=\"true\">"+(ex?"🚫":g.emoji)+"</span>"+
-          '<span class="x-name">'+esc(g.title)+"</span></button>";
-      }).join("")+"</div>";
-  }else if(excluded.length){
-    html+='<div class="exclude-grid">'+
-      excluded.map(function(id){
-        var g=gameById(id);
-        return '<span class="exclude-chip excluded">'+
-          '<span aria-hidden="true">🚫</span>'+
-          '<span class="x-name">'+esc(g.title)+"</span></span>";
-      }).join("")+"</div>";
+    html+='<button type="button" class="exclude-open-btn" data-action="exclude-open"'+
+      ' aria-label="ランダム除外設定を開く('+
+        (excluded.length?"除外中"+excluded.length+"種":"除外なし")+')">'+
+      "<span>🚫 ランダム除外設定</span>"+
+      '<span class="x-count">'+
+        (excluded.length?"除外中"+excluded.length+"種":"除外なし")+" ›</span>"+
+      "</button>";
+  }else{
+    html+='<div class="settings-head" style="margin-top:.75rem">'+
+        '<span class="xbold" style="white-space:nowrap">🚫 ランダム抽選から除外</span>'+
+        '<span class="small xbold" style="color:#5b7a99">'+
+          (excluded.length?"除外中"+excluded.length+"種":"除外なし")+
+        "</span></div>"+
+      excludeCategoryBtnsHtml(excludedSet,false);
+    if(excluded.length){
+      html+='<div class="exclude-grid">'+
+        excluded.map(function(id){
+          var g=gameById(id);
+          return '<span class="exclude-chip excluded">'+
+            '<span aria-hidden="true">🚫</span>'+
+            '<span class="x-name">'+esc(g.title)+"</span></span>";
+        }).join("")+"</div>";
+    }
   }
   if(isHost){
     html+='<div class="stack" style="margin-top:.75rem;gap:.4rem">'+
@@ -8247,14 +8577,21 @@ function renderFinal(state){
             '<span class="xbold">'+esc(t.name)+"</span>"+
             (t.playerId===UI.playerId?'<span style="font-size:.75rem">(あなた)</span>':"")+
           "</td>"+
-          t.ranks.map(function(r){
-            return '<td class="small" style="font-variant-numeric:tabular-nums">'+(r!==null?r+"位":"-")+"</td>";
+          t.ranks.map(function(r,i){
+            if(r===null)
+              return '<td class="small" style="font-variant-numeric:tabular-nums">-</td>';
+            return '<td class="small" style="font-variant-numeric:tabular-nums">'+r+"位"+
+              (t.absent[i]
+                ?'<span style="display:block;font-size:.625rem;line-height:1.2;color:#b91c1c;font-weight:800">不参加</span>'
+                :"")+"</td>";
           }).join("")+
           '<td class="xbold" style="font-size:1.25rem;font-variant-numeric:tabular-nums;padding-right:.5rem">'+t.total+"</td>"+
         "</tr>";
       }).join("")+
       "</tbody></table></div>"+
-    '<p class="small bold" style="position:relative;margin-top:.5rem;text-align:center;color:#fff">各ゲームの順位の合計が小さいほど上位です</p>'+
+    '<p class="small bold" style="position:relative;margin-top:.5rem;text-align:center;color:#fff">各ゲームの順位の合計が小さいほど上位です'+
+      (totals.some(function(t){return t.absent.some(function(a){return a;});})
+        ?"<br>途中参加・観戦で不参加だったゲームは最下位として合計しています":"")+"</p>"+
     (stateSpectators(state).length
       ?'<p class="bold" style="position:relative;margin-top:.25rem;text-align:center;color:#fff">👀 観戦: '+
         stateSpectators(state).map(function(p){return esc(p.name);}).join("、")+"</p>"
@@ -8550,21 +8887,6 @@ function submissionToAct(sub){
     case "stroop":return{kind:"stroop",correct:sub.correct,misses:sub.misses};
     case "memory":return{kind:"memory",best:sub.best,correctInRound:sub.correctInRound,timeMs:sub.timeMs};
     case "catch":return{kind:"catch",score:sub.score,catches:sub.catches};
-    case "race":
-      var rtotal5=state&&state.raceCourse&&state.raceCourse.cps
-        ?state.raceCourse.cps.length:6;
-      return{detail:raceDetail(sub.passed,rtotal5,sub.timeMs),
-        score:raceScore(sub.passed,rtotal5,sub.timeMs,sub.distNext)};
-    case "origami":
-      return{detail:origamiDetail(sub.correct,sub.misses),
-        score:origamiScore(sub.correct,sub.misses)};
-    case "fukuwarai":
-      return{detail:fukuwaraiDetail(sub.parts),
-        score:fukuwaraiScore(sub.parts)};
-    case "snowball":
-      return{detail:snowballDetail(sub.finished,sub.timeMs,sub.dist,
-          sub.radius,sub.vanished),
-        score:snowballScore(sub.finished,sub.timeMs,sub.dist,sub.radius)};
     case "gauge":return{kind:"gauge",rounds:sub.rounds};
     case "count":return{kind:"count",answers:sub.answers};
     case "calc":return{kind:"calc",correct:sub.correct,misses:sub.misses};
@@ -12982,12 +13304,18 @@ function drawOrigamiStages(canvas,q){
     if(f.t==="v")return[{x:f.at,y:-0.2},{x:f.at,y:1.2}];
     if(f.t==="h")return[{x:-0.2,y:f.at},{x:1.2,y:f.at}];
     if(f.t==="D")return[{x:-0.2,y:-0.2},{x:1.2,y:1.2}];
+    if(f.t==="l"){
+      var cx=f.nx*f.at,cy=f.ny*f.at;
+      return[{x:cx+f.ny*1.3,y:cy-f.nx*1.3},
+        {x:cx-f.ny*1.3,y:cy+f.nx*1.3}];
+    }
     return[{x:-0.2,y:1.2},{x:1.2,y:-0.2}];
   }
   function keptDir(f){
     if(f.t==="v")return{x:-1,y:0};
     if(f.t==="h")return{x:0,y:-1};
     if(f.t==="D")return{x:Math.SQRT1_2,y:-Math.SQRT1_2};
+    if(f.t==="l")return{x:-f.nx,y:-f.ny};
     return{x:-Math.SQRT1_2,y:-Math.SQRT1_2};
   }
   /* その時点で既に切り取られている部分(途中切りの穴)。
@@ -13046,6 +13374,14 @@ function drawOrigamiStages(canvas,q){
           var present=0,holed=0;
           layers.forEach(function(p){
             if(!origamiPointInPoly(p,basePoly))return;
+            /* 実際にその点へ重なる層だけ数える(3等分やずれた
+               折りでは反転の組み合わせに実在しない層が混ざる) */
+            var fp={x:p.x,y:p.y};
+            for(var fj=0;fj<stage;fj++){
+              if(origamiFoldValue(fp,q.folds[fj])>1e-9)
+                fp=origamiReflect(fp,q.folds[fj]);
+            }
+            if(Math.hypot(fp.x-pt.x,fp.y-pt.y)>1e-6)return;
             present++;
             var cx=Math.min(79,Math.max(0,Math.floor(p.x*80)));
             var cy=Math.min(79,Math.max(0,Math.floor(p.y*80)));
@@ -14017,6 +14353,21 @@ function practiceRecordOf(sub,cueDir,state){
     case "dial":
       return{detail:dialDetail(sub.opened,sub.remainDeg,sub.timeMs),
         score:dialScore(sub.opened,sub.remainDeg,sub.timeMs)};
+    case "race":
+      var rtotal5=state&&state.raceCourse&&state.raceCourse.cps
+        ?state.raceCourse.cps.length:6;
+      return{detail:raceDetail(sub.passed,rtotal5,sub.timeMs),
+        score:raceScore(sub.passed,rtotal5,sub.timeMs,sub.distNext)};
+    case "origami":
+      return{detail:origamiDetail(sub.correct,sub.misses),
+        score:origamiScore(sub.correct,sub.misses)};
+    case "fukuwarai":
+      return{detail:fukuwaraiDetail(sub.parts),
+        score:fukuwaraiScore(sub.parts)};
+    case "snowball":
+      return{detail:snowballDetail(sub.finished,sub.timeMs,sub.dist,
+          sub.radius,sub.vanished),
+        score:snowballScore(sub.finished,sub.timeMs,sub.dist,sub.radius)};
     case "gauge":
       var rounds=sub.rounds.slice();
       while(rounds.length<5)rounds.push(0);
@@ -14291,6 +14642,7 @@ function joinRoom(){
       if(UI.client===client){
         UI.client=null;UI.state=null;UI.joining=false;UI.joinStatus="";
         UI.readyPendingKey="";UI.introGuardKey="";UI.introGuardUntil=0;
+        UI.excludeTabOpen=false;
         destroyGameCtl();
         UI.screenKey="";
         render();
@@ -14305,6 +14657,7 @@ function leaveRoom(){
   var client=UI.client;
   UI.client=null;UI.state=null;UI.joining=false;UI.joinStatus="";
   UI.readyPendingKey="";UI.introGuardKey="";UI.introGuardUntil=0;
+  UI.excludeTabOpen=false;
   destroyGameCtl();
   UI.screenKey="";
   if(client)client.leave();
@@ -14393,6 +14746,10 @@ function handleAction(action,el){
       });
       break;
     }
+    case "exclude-open":
+      UI.excludeTabOpen=true;UI.screenSig="";render();break;
+    case "exclude-close":
+      UI.excludeTabOpen=false;UI.screenSig="";render();break;
     case "toggle-exclude":{
       var exGame=el.getAttribute("data-game");
       updateSettings(function(n){
@@ -14597,6 +14954,9 @@ var PartyGameExports={
   mountRace:mountRace,mountOrigami:mountOrigami,
   mountFukuwarai:mountFukuwarai,mountSnowball:mountSnowball,
   cpuPlan:cpuPlan,resetForGame:resetForGame,finishGame:finishGame,
+  submissionToAct:submissionToAct,practiceRecordOf:practiceRecordOf,
+  cpuProgress:cpuProgress,roomExpiresAt:roomExpiresAt,
+  touchRoom:touchRoom,cleanupRoom:cleanupRoom,
   readableTextOn:readableTextOn
 };
 if(typeof module!=="undefined"&&module.exports){
