@@ -483,7 +483,7 @@ var GAMES=[
  {id:"snake",title:"ヘビサバイバル",emoji:"🐍",color:"#059669",duration:60000,scoreMax:60000,rules:[
    "全員が同じフィールドでヘビを操作する対戦アクション! ヘビは止まらず進み続け、長さは全員同じで時間とともにだんだん長くなります",
    "指を動かした方向に進みます。円を描くように動かすとその通りに曲がり、指を離しても最後の方向へ進み続けて止まりません(PCは矢印キー/WASD、2つ同時押しで斜めもOK)",
-   "自分の頭が他のヘビの体や自分の体に当たったら脱落。壁はなく、端を越えると反対側の壁から出てきます(体もつながって見えます)。最後まで生き残るか、60秒耐えたら最上位です。人間が全員脱落してCPUだけが残ったらその時点で終了し、残ったCPUの順位は強さに応じた抽選(つよいほど上位になりやすい)で決まります",
+   "自分の頭が他のヘビの体や自分の体に当たったら脱落。壁はなく、端を越えると反対側の壁から出てきます(体もつながって見えます)。最後まで生き残るか、60秒耐えたら最上位です。人間が全員脱落してCPUだけが残ったらその時点で終了します",
    "頭同士がぶつかったときは、相手の頭の先により近い部分に触れた方だけが脱落します(ほぼ同じ近さなら両方脱落)",
    "通信はWebRTC直接接続を優先し、つながらない相手とはMQTT経由で自動的に切り替わります。画面右上に接続方式と遅延の目安が出ます"]},
  {id:"slide",title:"スライドパズル",emoji:"🧩",color:"#c026d3",duration:75000,scoreMax:100000000,rules:[
@@ -491,9 +491,9 @@ var GAMES=[
    "初期配置は全員同じで、最少手数は12〜20手。制限時間75秒",
    "完成した人は手数が少ない順、同手数なら時間が短い順。未完成の人は正しい位置のタイル数が多い順、次に手数が少ない順"]},
  {id:"dial",title:"ダイヤル金庫",emoji:"🔐",color:"#475569",duration:90000,scoreMax:1000000000,rules:[
-   "金庫のダイヤルを指で円を描くように時計回りに回そう。正解の位置は見えません。あたりの位置に入った瞬間に、カチッという音と光で知らせます(PCは→キー長押しでも回せます)。ダイヤルには最高速度があり、速く回しても1周約1.5秒が最速です",
-   "銅(目盛り8)→銀(12)→金(16)→プラチナ(20)→ダイヤモンド(24)の5段階。進むほど目盛りが細かく、許容範囲も狭くなります",
-   "カチッと鳴ったら、その場で止めれば開きます。ゆっくり回せば1周で開けられますが、速く回すとあたりの範囲を通り過ぎてしまいます。範囲から出ると光は消え、もう1周して再び入るとまたカチッと鳴ります。ダイヤルは時計回りにしか回らないので、行き過ぎたら逆回転では戻せません",
+   "金庫のダイヤルを指で円を描くように回そう。正解の位置は見えません。あたりの位置に入った瞬間に、カチッという音と光で知らせます。ダイヤルには最高速度があり、速く回しても1周約1.5秒が最速です",
+   "銅(目盛り8)→銀(12)→金(16)→プラチナ(20)→ダイヤモンド(24)の5段階。進むほど目盛りが細かく、許容範囲も狭くなります。解錠するたびに回す向きが逆になります(時計回り→反時計回り→時計回り…)。画面の矢印が今の向きです。PCは時計回りが→キー、反時計回りが←キーの長押しでも回せます",
+   "カチッと鳴ったら、その場で止めれば開きます。ゆっくり回せば1周で開けられますが、速く回すとあたりの範囲を通り過ぎてしまいます。範囲から出ると光は消え、もう1周して再び入るとまたカチッと鳴ります。逆向きには回らないので、行き過ぎたら戻せません",
    "制限時間90秒。5個全部開けた人は時間順、開けきれなかった人は開けた個数→正解位置までの近さで順位付け。正解位置は全員同じです"]},
  {id:"turf",title:"陣取りバトル",emoji:"🎨",color:"#db2777",duration:30000,scoreMax:576,rules:[
    "全員が同じフィールドを動き回る対戦アクション! 通った場所が自分の色に塗られていきます",
@@ -504,12 +504,12 @@ var GAMES=[
    "10秒ごとにラウンドが進む対戦アクション! 各ラウンド、生き残っている誰か1人に爆弾が渡され、10秒後に爆発して持っていた人が脱落します",
    "爆弾を持った鬼は、他の人に新たに触れた瞬間に爆弾を渡せます。重なり続けても爆弾は移らず、一度しっかり離れて触れ直したときだけ移ります。渡した直後の人には0.5秒間移りません。鬼になった直後は0.2秒スタンして動けません。鬼は少しだけ速く動けます",
    "フィールドには通れない岩が5個あります。岩を回り込んで追いかけたり、岩の陰に逃げ込んだりして駆け引きしよう",
-   "ドラッグで移動方向を指定(PCは矢印キー/WASD)。人数−1ラウンドで最後の1人が決まり、脱落が遅い順に順位付けします。人間が全員脱落してCPUだけが残ったらその時点で終了し、残ったCPUの順位は強さに応じた抽選(つよいほど上位になりやすい)で決まります",
+   "ドラッグで移動方向を指定(PCは矢印キー/WASD)。人数−1ラウンドで最後の1人が決まり、脱落が遅い順に順位付けします。人間が全員脱落してCPUだけが残ったらその時点で終了します",
    "通信はWebRTC直接接続を優先し、つながらない相手とはMQTT経由で自動的に切り替わります。画面右上に接続方式と遅延の目安が出ます"]},
  {id:"sumo",title:"すもう",emoji:"🤼",color:"#92400e",duration:60000,scoreMax:6100000,rules:[
    "全員が円形の土俵の上で動き回る対戦アクション! 体当たりで相手を押し出そう。土俵の外に落ちたら脱落です",
    "ドラッグで移動方向を指定(PCは矢印キー/WASD)。相手に向かって押し続けると、組み合ったままじわじわ土俵際まで押し出せます。つよいCPUは正面ではなかなか動かないので、角度や体当たりの勢いで崩そう。中央が安全で、端では粘りが大事です",
-   "土俵は60秒かけて完全に縮んで消えます。収縮で土俵の外に出たら脱落するので、必ず決着がつきます。脱落が遅いほど上位です。人間が全員脱落してCPUだけが残ったらその時点で終了し、残ったCPUの順位は強さに応じた抽選(つよいほど上位になりやすい)で決まります",
+   "土俵は60秒かけて完全に縮んで消えます。収縮で土俵の外に出たら脱落するので、必ず決着がつきます。脱落が遅いほど上位です。人間が全員脱落してCPUだけが残ったらその時点で終了します",
    "通信はWebRTC直接接続を優先し、つながらない相手とはMQTT経由で自動的に切り替わります。画面右上に接続方式と遅延の目安が出ます"]},
  {id:"race",title:"チェックポイントレース",emoji:"🏁",color:"#0891b2",duration:45000,scoreMax:100000000,rules:[
    "自分の画面のコースを走るタイムアタック! チェックポイントが順番に表示されるので、キャラを動かして順に通過しよう。全員同じコース・同じ配置です",
@@ -600,10 +600,10 @@ var RANKING_TEXT={
  kaburi:"誰ともかぶらなかった人の中で数字が小さい順。かぶった人は全員最下位（参加人数と同じ順位）で同順位です。",
  treasure:"宝を発見した人を手数が少ない順。見つけられなかった人はその下で、最接近距離が小さい順です。同点は同順位です。",
  balance:"生存時間が長い順。60秒耐えたらクリアで最上位（クリア者は全員同順位）、同タイムは同順位です。",
- snake:"生き残った時間が長い順。60秒まで生き残った人は同順位で最上位です。人間が全員脱落してCPUだけが残ったらその時点で終了し、残ったCPUの順位は強さに応じた抽選(つよいほど上位になりやすい)で決まります。判定はホストが行い、全員同じフィールドで競います。",
+ snake:"生き残った時間が長い順。60秒まで生き残った人は同順位で最上位です。人間が全員脱落してCPUだけが残ったらその時点で終了します。判定はホストが行い、全員同じフィールドで競います。",
  turf:"30秒終了時に塗ったマス数が多い順。同マス数は同順位です。判定はホストが行います。",
- bomb:"脱落が遅い順。最後の1人が1位です。人間が全員脱落してCPUだけが残ったらその時点で終了し、残ったCPUの順位は強さに応じた抽選(つよいほど上位になりやすい)で決まります。判定はホストが行います。",
- sumo:"脱落が遅い順。60秒で決着しない場合は、生き残っている人の中で土俵の中心に近い順です。人間が全員脱落してCPUだけが残ったらその時点で終了し、残ったCPUの順位は強さに応じた抽選(つよいほど上位になりやすい)で決まります。判定はホストが行います。",
+ bomb:"脱落が遅い順。最後の1人が1位です。人間が全員脱落してCPUだけが残ったらその時点で終了します。判定はホストが行います。",
+ sumo:"脱落が遅い順。60秒で決着しない場合は、生き残っている人の中で土俵の中心に近い順です。人間が全員脱落してCPUだけが残ったらその時点で終了します。判定はホストが行います。",
  race:"全チェックポイント通過のタイムが短い順。未完走の人は通過した数、次に次のチェックポイントへの近さで順位付けします。",
  origami:"正解数が多い順。同数ならミスが少ない順です。",
  fukuwarai:"正しい位置からのずれの合計が小さい順です。",
@@ -1701,7 +1701,9 @@ function slideProgressValue(correct,moves){
    正解位置は見えず、あたりの範囲(正解位置±tol)に入った瞬間に
    カチッという音と光で知らせる。その場で止めれば開くので、
    ゆっくり回せば1周で開けられる。速く回すと範囲を通り過ぎる。
-   ダイヤルは時計回りにしか回らない。
+   回す向きは段階ごとに交互(偶数段階=時計回り、奇数段階=反時計回り)。
+   逆向きには回らない。rotatedは「今の向きに回した角度」なので
+   向きによらず増え続け、表示角度だけ向きで反転する。
    travel=その段階で最初に正解位置を通るまでに回す角度(全員同じ)
    target=正解位置(0=真上、時計回りの角度。全員同じ) */
 var DIAL_STAGES=[
@@ -3404,7 +3406,7 @@ function snowDecodeProgress(progress){
 
 /* 脱落制の対戦アクション(ヘビサバイバル・爆弾鬼ごっこ・すもう)で
    人間が全員脱落してCPUだけが残ったら、CPU同士の決着を待たずに
-   その時点で終了する。残ったCPU同士の順位は強さに応じた抽選で
+   その時点で終了する。残ったCPU同士の順位は強さに応じて
    決める: 上位から1人ずつ、残りのCPUの中から強さの重み
    (つよい6 : ふつう3 : よわい1)に比例する確率で選ぶ。
    同じ強さ同士は均等で、逆転も起こるが、つよいがよわいより
@@ -3424,7 +3426,7 @@ function assignCpuSurvivorOrder(cpus){
     pool.splice(idx,1)[0].cpuOrder=order++;
   }
 }
-/* 生き残っているのがCPUだけなら、順位抽選をして終了扱いにする。
+/* 生き残っているのがCPUだけなら、順位を付けて終了扱いにする。
    人間が最初からいない(CPUのみ・全員観戦)場合も同じ扱い */
 function versusCpuOnlyFinish(sim){
   if(sim.cpuOnlyFinish)return true;
@@ -3675,7 +3677,7 @@ function snakeCpuThink(sim,p,nowMs,elapsedMs){
 /* inputs: {playerId:{x,y,at}} 人間の希望進路(方向ベクトル)。
    入力が途切れても最後の進路のまま進み続ける(止まらない) */
 function stepSnakeSim(sim,nowMs,dtMs,inputs){
-  /* CPUのみ残って終了した後は生存時間を凍結する(順位は抽選済み) */
+  /* CPUのみ残って終了した後は生存時間を凍結する(順位は決定済み) */
   if(sim.cpuOnlyFinish)return sim;
   var remaining=clamp(dtMs,0,2000);
   var t=nowMs-remaining;
@@ -4938,7 +4940,8 @@ function cpuPlan(gameId,level,data){
        1周で止めて開けられる前提の時間分布。後半ほど許容範囲が
        狭く、止めるために回転を落とすので時間がかかる。
        各段階の時間は「あたりまでの角度÷最大回転速度
-       +合わせ時間」を下回らない */
+       +合わせ時間」を下回らない。回す向きは段階ごとに交互だが
+       回す角度は同じなので、時間分布は向きによらない */
     var dstages=isDialStages(data)?data:generateDialStages();
     var dconf=level==="weak"
       ?{median:[4.5,5.5,7,9,11],overP:0.30}
@@ -5342,9 +5345,9 @@ function computeEntries(room,now){
     });
   }
   /* 人間が全員脱落してCPUだけ残った場合は、残ったCPUが脱落した
-     全員より上位になり、CPU同士は抽選順(cpuOrder)で並ぶ。
-     シミュレーション側で抽選済みのはずだが、提出が先に届いた場合
-     などに備えてここでも抽選する(一度決めたら再計算でも変わらない) */
+     全員より上位になり、CPU同士は決定順(cpuOrder)で並ぶ。
+     シミュレーション側で決定済みのはずだが、提出が先に届いた場合
+     などに備えてここでも決める(一度決めたら再計算でも変わらない) */
   var versusCpuOnly=false;
   if(gid==="snake"||gid==="bomb"||gid==="sumo"){
     var vAlive=activePlayers(room).filter(function(p){
@@ -5363,7 +5366,7 @@ function computeEntries(room,now){
       ?10000000-p.cpuOrder*100000:0;
   }
   function cpuSurvivorDetail(p,detail){
-    return cpuSurvivorBonus(p)?detail+"（残ったCPU同士は抽選）":detail;
+    return detail;
   }
   var scored=activePlayers(room).map(function(p){
     if(gid==="snake"){
@@ -12382,7 +12385,7 @@ function mountVersusMove(el,ctx,gameId){
     }
     var ms=mine[6]||0,alive=mine[5]!==0;
     var scoreOf=function(r){
-      /* CPUだけ残って終了した場合は、生き残ったCPUは抽選順で上位 */
+      /* CPUだけ残って終了した場合は、生き残ったCPUは決定順で上位 */
       if(snap&&snap.cpuOnly&&r[5]!==0&&r[0]!==meSeat)
         return 10000000-(typeof r[7]==="number"&&r[7]>=0?r[7]:0)*100000;
       return gameId==="bomb"
@@ -12902,16 +12905,17 @@ function mountDial(el,ctx){
   /* inRange=あたりの範囲に入っている。入った瞬間にカチッと鳴って
      光り、出たら光が消える。再び入ったらまた鳴る */
   var inRange=false;
+  var wrongHintUntil=0;
+  /* 今の段階の回転方向: +1=時計回り、-1=反時計回り。解錠のたびに逆転 */
+  function dir(){return stageIdx%2===0?1:-1;}
   var startAt=ctx.state.gameStartsAt;
   el.innerHTML='<div class="dial-wrap">'+
     '<div class="dial-stages" data-dial-stages></div>'+
     '<div class="dial-area game-area" data-dial-area role="application" '+
-      'aria-label="ダイヤル金庫。指で円を描くように回して、あたりの位置でカチッと鳴ったらその場で止める">'+
+      'aria-label="ダイヤル金庫。矢印の向きに指で円を描くように回して、あたりの位置でカチッと鳴ったらその場で止める。解錠するたびに回す向きが逆になる">'+
       '<canvas data-dial-canvas aria-hidden="true"></canvas>'+
     "</div>"+
-    '<p class="small bold" style="padding-top:.25rem;margin:0;text-align:center;color:#fff">'+
-      "正解の位置は見えないよ。あたりの位置に入るとカチッと鳴って光るから、その場で止めよう!"+
-      " 速く回すと通り過ぎるよ。PCは→キー長押しでも回せます</p>"+
+    '<p class="small bold" data-dial-hint style="padding-top:.25rem;margin:0;text-align:center;color:#fff"></p>'+
     '<div style="text-align:center">'+
       '<button type="button" class="leave-btn" data-dial-giveup '+
         'style="margin-top:.4rem">あきらめて提出</button></div>'+
@@ -12919,6 +12923,7 @@ function mountDial(el,ctx){
   var area=el.querySelector("[data-dial-area]");
   var canvas=el.querySelector("[data-dial-canvas]");
   var stagesEl=el.querySelector("[data-dial-stages]");
+  var hintEl=el.querySelector("[data-dial-hint]");
   var giveupBtn=el.querySelector("[data-dial-giveup]");
   var size={w:0,h:0,dpr:1};
   function measure(){
@@ -12938,8 +12943,17 @@ function mountDial(el,ctx){
       var state=i<stageIdx?"🔓":i===stageIdx?"🔐":"🔒";
       return '<span class="dial-stage'+(i===stageIdx?" current":"")+
         (i<stageIdx?" opened":"")+'" style="background-color:'+
-        stage.main+'">'+state+" "+stage.name+"</span>";
+        stage.main+'">'+state+" "+stage.name+
+        (i%2===0?" ↻":" ↺")+"</span>";
     }).join("");
+    if(hintEl){
+      hintEl.textContent=stageIdx>=DIAL_STAGES.length
+        ?"全部開いた!"
+        :"今は"+(dir()>0?"↻ 時計回り":"↺ 反時計回り")+
+          "。あたりの位置に入るとカチッと鳴って光るから、その場で止めよう!"+
+          " 速く回すと通り過ぎるよ。PCは"+(dir()>0?"→":"←")+
+          "キー長押しでも回せます";
+    }
   }
   drawStages();
   function phaseDeg(){
@@ -12966,6 +12980,8 @@ function mountDial(el,ctx){
     stageIdx++;
     rotated=0;targetRotated=0;velocity=0;stillMs=0;
     inRange=false;
+    /* 次の段階は逆回転。キーを押しっぱなしでも勝手に回らないように */
+    keyHeld=false;keyHoldMs=0;
     unlockFlashAt=performance.now();
     drawStages();
     reportProgress(true);
@@ -13005,10 +13021,13 @@ function mountDial(el,ctx){
     while(delta>180)delta-=360;
     while(delta<-180)delta+=360;
     pointer.angle=angle;
-    /* 時計回り(正の回転)だけ受け付ける。逆回転では戻せない。
+    /* 今の段階の向きの回転だけ受け付ける。逆向きでは進まないし戻せない。
        最高速度を超える分は溜め込まず捨てる(指を止めたらすぐ止まる) */
-    if(delta>0&&!submitted)
-      targetRotated=Math.min(targetRotated+delta,rotated+DIAL_MAX_LEAD);
+    var step=delta*dir();
+    if(step>0&&!submitted)
+      targetRotated=Math.min(targetRotated+step,rotated+DIAL_MAX_LEAD);
+    else if(step<-3&&!submitted)
+      wrongHintUntil=performance.now()+900;
   }
   function onPointerEnd(e){
     if(!pointer||e.pointerId!==pointer.id)return;
@@ -13018,14 +13037,21 @@ function mountDial(el,ctx){
   area.addEventListener("pointermove",onPointerMove);
   area.addEventListener("pointerup",onPointerEnd);
   area.addEventListener("pointercancel",onPointerEnd);
+  /* 時計回りの段階は→/↑/D、反時計回りの段階は←/↓/A */
+  function isDialKey(e){
+    return dir()>0
+      ?(e.key==="ArrowRight"||e.key==="ArrowUp"||e.code==="KeyD")
+      :(e.key==="ArrowLeft"||e.key==="ArrowDown"||e.code==="KeyA");
+  }
   function onKeyDown(e){
-    if(e.key==="ArrowRight"||e.key==="ArrowUp"||e.code==="KeyD"){
+    if(isDialKey(e)){
       e.preventDefault();
       if(!keyHeld){keyHeld=true;keyHoldMs=0;ensureAudio();}
     }
   }
   function onKeyUp(e){
-    if(e.key==="ArrowRight"||e.key==="ArrowUp"||e.code==="KeyD"){
+    if(["ArrowRight","ArrowUp","ArrowLeft","ArrowDown"].indexOf(e.key)>=0||
+       e.code==="KeyD"||e.code==="KeyA"){
       keyHeld=false;
     }
   }
@@ -13127,8 +13153,8 @@ function mountDial(el,ctx){
       g.beginPath();g.arc(cx,cy,dialR,0,Math.PI*2);
       g.fillStyle=dialGrad;g.fill();
       g.strokeStyle="rgba(0,0,0,.35)";g.lineWidth=3;g.stroke();
-      /* 目盛り(ダイヤルと一緒に回る) */
-      var baseAngle=(targetDeg-travel+rotated-90)*Math.PI/180;
+      /* 目盛り(ダイヤルと一緒に回る)。反時計回りの段階は表示も逆向き */
+      var baseAngle=(targetDeg+dir()*(rotated-travel)-90)*Math.PI/180;
       g.strokeStyle="rgba(15,23,42,.75)";
       for(var i=0;i<stage.ticks;i++){
         var a=baseAngle+i*(Math.PI*2/stage.ticks);
@@ -13140,7 +13166,7 @@ function mountDial(el,ctx){
         g.stroke();
       }
       /* 赤い線 */
-      var redAngle=(targetDeg-travel+rotated-90)*Math.PI/180;
+      var redAngle=baseAngle;
       g.beginPath();
       g.moveTo(cx+Math.cos(redAngle)*dialR*0.45,
         cy+Math.sin(redAngle)*dialR*0.45);
@@ -13158,6 +13184,42 @@ function mountDial(el,ctx){
       g.font="800 "+Math.round(R*0.17)+"px sans-serif";
       g.textAlign="center";g.textBaseline="middle";
       g.fillText(stageIdx>=DIAL_STAGES.length?"🔓":"🔐",cx,cy+2);
+      /* 回す向きの矢印(ダイヤルの外周)。解錠するたびに逆向きになる */
+      if(stageIdx<DIAL_STAGES.length&&!submitted){
+        var d=dir(),arrowR=dialR*1.09;
+        var a0=-Math.PI*0.78,a1=-Math.PI*0.22;
+        g.beginPath();
+        g.arc(cx,cy,arrowR,d>0?a0:a1,d>0?a1:a0,d<0);
+        g.strokeStyle="rgba(255,255,255,.9)";
+        g.lineWidth=Math.max(3,R*0.028);g.lineCap="round";g.stroke();
+        var headA=d>0?a1:a0;
+        var hx=cx+Math.cos(headA)*arrowR,hy=cy+Math.sin(headA)*arrowR;
+        /* 矢じり: 進行方向(接線方向)を向く三角形 */
+        var tang=headA+d*Math.PI/2,hs=R*0.075;
+        g.beginPath();
+        g.moveTo(hx+Math.cos(tang)*hs,hy+Math.sin(tang)*hs);
+        g.lineTo(hx+Math.cos(tang+2.5)*hs*0.75,
+          hy+Math.sin(tang+2.5)*hs*0.75);
+        g.lineTo(hx+Math.cos(tang-2.5)*hs*0.75,
+          hy+Math.sin(tang-2.5)*hs*0.75);
+        g.closePath();g.fillStyle="#ffffff";g.fill();
+        var dirLabel=d>0?"↻ 時計回り":"↺ 反時計回り";
+        g.font="800 "+Math.max(14,Math.round(R*0.13))+"px sans-serif";
+        var labelW=g.measureText(dirLabel).width+R*0.12;
+        g.beginPath();
+        if(g.roundRect)
+          g.roundRect(cx-labelW/2,cy-R*0.97,labelW,R*0.18,R*0.09);
+        else g.rect(cx-labelW/2,cy-R*0.97,labelW,R*0.18);
+        g.fillStyle="rgba(15,23,42,.75)";g.fill();
+        g.fillStyle="#ffffff";
+        g.fillText(dirLabel,cx,cy-R*0.88);
+        if(t<wrongHintUntil&&!inRange){
+          g.fillStyle="#fca5a5";
+          g.font="800 "+Math.max(14,Math.round(R*0.14))+"px sans-serif";
+          g.fillText("逆向きだよ! "+(d>0?"↻":"↺")+"に回そう",
+            cx,cy+R*0.62);
+        }
+      }
       /* あたりの範囲に入っている間だけ光る。出たら消える。
          正解位置そのものに印は付けない */
       var showInRange=inRange&&stageIdx<DIAL_STAGES.length&&!submitted;
@@ -13188,7 +13250,8 @@ function mountDial(el,ctx){
       }else if(stageIdx<DIAL_STAGES.length&&!submitted&&!showInRange){
         g.fillStyle="rgba(255,255,255,.92)";
         g.font="800 "+Math.max(13,Math.round(R*0.11))+"px sans-serif";
-        g.fillText(stage.name+"の金庫・ゆっくり回してカチッで止めよう",
+        g.fillText(stage.name+"の金庫・"+(dir()>0?"↻":"↺")+
+          "ゆっくり回してカチッで止めよう",
           cx,cy+R*0.9);
       }
       if(ended&&stageIdx<DIAL_STAGES.length){
