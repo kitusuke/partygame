@@ -9324,8 +9324,117 @@ function playingTick(state){
   var sec=document.querySelector("[data-timer-sec]");
   if(sec)sec.textContent=Math.max(0,remainMs/1000).toFixed(1)+"秒";
 }
+/* ---------- 進行の保存・復元 ----------
+   リロードや再入室でゲーム画面が作り直されても、手札・掘ったマス・
+   回答・ラウンド結果などの進行を端末(localStorage)に保存しておき、
+   同じ部屋・同じゲーム・同じプレイヤーのときだけ復元する。
+   これがないと、未提出のまま入り直して手札の引き直し・掘り直し・
+   表示フェーズの再視聴・止め直しができてしまう。
+   キーに部屋コード・試合番号・ゲーム番号・開始時刻・プレイヤーIDを
+   含めるので、別の部屋/ゲームの古いデータで誤復元しない。
+   中身はそのまま読めないよう軽くスクランブルして保存する
+   (手札や掘った位置が平文で残らないように。暗号ではない)。
+   ためしプレイと観戦では保存しない(makeCtxのhandlers.progress) */
+var PROGRESS_PREFIX="pateigemu-progress-";
+var PROGRESS_TTL_MS=2*60*60*1000;
+var progressPending=null,progressPendingTimer=null;
+function encodeProgress(data){
+  var json=JSON.stringify({at:Date.now(),data:data});
+  var bytes;
+  if(typeof TextEncoder!=="undefined")bytes=new TextEncoder().encode(json);
+  else{
+    var utf8=unescape(encodeURIComponent(json));
+    bytes=[];
+    for(var i=0;i<utf8.length;i++)bytes.push(utf8.charCodeAt(i));
+  }
+  var bin="";
+  for(var j=0;j<bytes.length;j++)
+    bin+=String.fromCharCode(bytes[j]^0x5a);
+  return btoa(bin);
+}
+function decodeProgress(raw){
+  var bin=atob(raw),bytes=[];
+  for(var i=0;i<bin.length;i++)bytes.push(bin.charCodeAt(i)^0x5a);
+  var json;
+  if(typeof TextDecoder!=="undefined")
+    json=new TextDecoder().decode(new Uint8Array(bytes));
+  else{
+    var utf8="";
+    for(var j=0;j<bytes.length;j++)utf8+=String.fromCharCode(bytes[j]);
+    json=decodeURIComponent(escape(utf8));
+  }
+  return JSON.parse(json);
+}
+function progressKeyFor(state){
+  return PROGRESS_PREFIX+[state.code,state.matchNo,state.gameIndex,
+    state.gameStartsAt,UI.playerId].join("-");
+}
+function flushPendingProgress(){
+  if(progressPendingTimer){
+    clearTimeout(progressPendingTimer);progressPendingTimer=null;
+  }
+  if(progressPending){
+    var pending=progressPending;progressPending=null;
+    try{saveLocal(pending.key,encodeProgress(pending.data));}catch(e){}
+  }
+}
+function saveProgressNow(key,data){
+  if(progressPending&&progressPending.key===key){
+    progressPending=null;
+    if(progressPendingTimer){
+      clearTimeout(progressPendingTimer);progressPendingTimer=null;
+    }
+  }
+  try{saveLocal(key,encodeProgress(data));}catch(e){}
+}
+function saveProgressSoon(key,data){
+  /* 連打・ドラッグ等の高頻度な進行は250msに1回へ間引く。
+     ページを閉じる/隠すときはpagehide等で即時書き出す */
+  progressPending={key:key,data:data};
+  if(!progressPendingTimer)
+    progressPendingTimer=setTimeout(flushPendingProgress,250);
+}
+function loadProgress(key){
+  var raw=loadLocal(key);
+  if(!raw)return null;
+  try{
+    var v=decodeProgress(raw);
+    if(v&&typeof v.at==="number"&&Date.now()-v.at<PROGRESS_TTL_MS&&
+       v.data&&typeof v.data==="object")return v.data;
+  }catch(e){}
+  return null;
+}
+function pruneProgress(exceptKey){
+  try{
+    var now=Date.now(),remove=[];
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(!k||k.indexOf(PROGRESS_PREFIX)!==0||k===exceptKey)continue;
+      var at=0;
+      try{at=decodeProgress(localStorage.getItem(k)||"").at||0;}
+      catch(e){}
+      if(!at||now-at>PROGRESS_TTL_MS)remove.push(k);
+    }
+    remove.forEach(function(k){
+      try{localStorage.removeItem(k);}catch(e){}
+    });
+  }catch(e){}
+}
+if(typeof window!=="undefined"&&window.addEventListener){
+  window.addEventListener("pagehide",flushPendingProgress);
+  if(typeof document!=="undefined"&&document.addEventListener)
+    document.addEventListener("visibilitychange",function(){
+      if(document.hidden)flushPendingProgress();
+    });
+}
 function makeCtx(state,handlers){
   var lastProgress=0;
+  var progressKey=null,savedProgress=null;
+  if(handlers.progress){
+    progressKey=progressKeyFor(state);
+    pruneProgress(progressKey);
+    savedProgress=loadProgress(progressKey);
+  }
   return{
     state:state,
     playerId:UI.playerId,
@@ -9341,7 +9450,15 @@ function makeCtx(state,handlers){
     submitScore:handlers.submitScore,
     submitResult:handlers.submitResult,
     rollDice:handlers.rollDice,
-    versus:handlers.versus||null
+    versus:handlers.versus||null,
+    /* 進行の保存・復元。savedは入り直し時に復元する前回の進行
+       (無ければnull)。saveは即時、saveSoonは間引き保存。
+       ためしプレイ・観戦ではどちらも何もしない */
+    saved:savedProgress,
+    save:progressKey?function(data){saveProgressNow(progressKey,data);}
+      :function(){},
+    saveSoon:progressKey?function(data){saveProgressSoon(progressKey,data);}
+      :function(){}
   };
 }
 /* 観戦用に送られてきた画面HTMLを安全化する。
@@ -9521,7 +9638,10 @@ function mountSpectator(el,ctx,gameId,watch){
       }
       screenEl.hidden=false;imgEl.hidden=true;
       noteEl.textContent=p.progressLabel||"";
-    }else if(fresh&&view.img){
+    }else if(fresh&&view.img&&view.img.length<=70000&&
+        /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=\s]+$/.test(view.img)){
+      /* 送り手が細工した外部URLを読みに行かないよう、
+         スクリーンショットのdata URLだけを受け付ける */
       if(imgEl.getAttribute("src")!==view.img)imgEl.src=view.img;
       imgEl.hidden=false;screenEl.hidden=true;lastHtml=null;
       noteEl.textContent=p.progressLabel||"";
@@ -9675,6 +9795,7 @@ function renderPlaying(state){
     setScreen(key,key,playingHtml(state,headerExtra),false);
     var area=document.getElementById("game-area");
     var ctx=makeCtx(state,{
+      progress:!spectating,
       submitProgress:function(progress,label){
         if(spectating)return;
         if(UI.client)UI.client.act({kind:"progress",progress:progress,label:label,
@@ -9795,22 +9916,26 @@ function onKey(handler){
 
 /* ---------- 1. 連打 ---------- */
 function mountMash(el,ctx){
-  var count=0,submitted=false;
+  var count=ctx.saved?safeInt(ctx.saved.count,0,100000):0,submitted=false;
   el.innerHTML='<div class="game-area game-center">'+
     '<div data-particles style="position:absolute;inset:0;pointer-events:none"></div>'+
     '<div class="mash-count"><span data-count>0</span><span style="font-size:1.875rem">回</span></div>'+
     '<button type="button" class="mash-btn" data-mash aria-label="連打ボタン">連打!</button>'+
     '<p class="bold" style="margin-top:1rem;color:#fff">両手タップ・スペースキーもOK</p></div>';
   var countEl=el.querySelector("[data-count]");
+  countEl.textContent=count;
+  if(count>0)ctx.submitProgress(count,count+"回",true);
   var btn=el.querySelector("[data-mash]");
   var particles=el.querySelector("[data-particles]");
   function submit(){
     if(submitted)return;submitted=true;
+    ctx.save({count:count});
     ctx.submitScore(count,count+"回");
   }
   function tap(){
     if(submitted||ctx.nowHost()>=ctx.endsAt)return;
     count++;
+    ctx.saveSoon({count:count});
     countEl.textContent=count;
     ctx.submitProgress(count,count+"回");
     var s=document.createElement("span");
@@ -9918,6 +10043,38 @@ function mountRhythm(el,ctx){
   var missCount=0,earlyPenalized={},timeoutMiss={},lateClaimed={};
   var scheduled={};
   var mountElapsed=ctx.nowHost()-startAt;
+  var restored=false;
+  if(ctx.saved){
+    restored=true;
+    var svJudged=ctx.saved.judged||{};
+    Object.keys(svJudged).forEach(function(k){
+      var bi=Number(k);
+      if(bi>=0&&bi<RHYTHM_BEATS.length&&
+         ["perfect","good","miss"].indexOf(svJudged[k])>=0)
+        judged[bi]=svJudged[k];
+    });
+    missCount=safeInt(ctx.saved.missCount,0,RHYTHM_MAX_MISSES);
+    combo=safeInt(ctx.saved.combo,0,RHYTHM_BEATS.length);
+    earlyPenalized=ctx.saved.earlyPenalized||{};
+    timeoutMiss=ctx.saved.timeoutMiss||{};
+    lateClaimed=ctx.saved.lateClaimed||{};
+    /* 離れている間に過ぎた拍は無反応ミスとして数える
+       (リロードで難しい区間を飛ばせないように) */
+    var savedElapsed=safeInt(ctx.saved.elapsed,0,3600000);
+    for(var rbi=0;rbi<RHYTHM_BEATS.length;rbi++){
+      if(!judged[rbi]&&RHYTHM_BEATS[rbi]<mountElapsed-100&&
+         RHYTHM_BEATS[rbi]>savedElapsed){
+        judged[rbi]="miss";timeoutMiss[rbi]=true;
+        if(!earlyPenalized[rbi])missCount++;
+        combo=0;
+      }
+    }
+  }
+  function saveState(){
+    ctx.save({judged:judged,missCount:missCount,combo:combo,
+      earlyPenalized:earlyPenalized,timeoutMiss:timeoutMiss,
+      lateClaimed:lateClaimed,elapsed:ctx.nowHost()-startAt});
+  }
   el.innerHTML='<div class="game-area game-center">'+
     '<div class="rhythm-stats">'+
       '<span class="pill ghost" data-bpm>BPM '+rhythmBpm(0)+"</span>"+
@@ -9988,6 +10145,7 @@ function mountRhythm(el,ctx){
     var color=judge==="perfect"?"#fde047":judge==="good"?"#86efac":"#fca5a5";
     showJudge(text,sub,color);
     drawStats();
+    saveState();
     ctx.submitProgress(scoreOf(),"♪"+Object.keys(judged).length+"拍");
     if(missCount>=RHYTHM_MAX_MISSES)finish(i+1,false);
     else if(Object.keys(judged).length>=RHYTHM_BEATS.length)finish(RHYTHM_BEATS.length,true);
@@ -10001,6 +10159,7 @@ function mountRhythm(el,ctx){
     if(assocBeat!==null&&assocBeat!==undefined)earlyPenalized[assocBeat]=true;
     showJudge("MISS",sub,"#fca5a5");
     drawStats();
+    saveState();
     ctx.submitProgress(scoreOf(),"♪"+Object.keys(judged).length+"拍");
     if(missCount>=RHYTHM_MAX_MISSES)finish(reachedBeat,false);
   }
@@ -10028,6 +10187,7 @@ function mountRhythm(el,ctx){
       combo=0;
       showJudge("MISS","おそい","#fca5a5");
       drawStats();
+      saveState();
     }else if(!judged[best]){
       /* 早すぎタップ: ミスとしてライフを1つ減らす(その拍が無反応でも二重に減らさない) */
       penalizeTap("はやい",best+1,best);
@@ -10068,6 +10228,14 @@ function mountRhythm(el,ctx){
     raf=requestAnimationFrame(loop);
   }
   raf=requestAnimationFrame(loop);
+  if(restored&&(missCount>=RHYTHM_MAX_MISSES||
+      Object.keys(judged).length>=RHYTHM_BEATS.length)){
+    var lastJudged=-1;
+    Object.keys(judged).forEach(function(k){
+      if(Number(k)>lastJudged)lastJudged=Number(k);
+    });
+    finish(lastJudged+1,missCount<RHYTHM_MAX_MISSES);
+  }
   /* 拍の音スケジュール+ミス判定(同じ時刻基準) */
   var timer=setInterval(function(){
     var elapsed=ctx.nowHost()-startAt;
@@ -10107,6 +10275,13 @@ var DIR_LABEL={up:"上",down:"下",left:"左",right:"右"};
 function mountFlick(el,ctx){
   var cueAt=ctx.state.cueAt,cueDir=ctx.state.cueDir;
   var outcome=null,shown=false,touch=null;
+  var restoredOutcome=null;
+  if(ctx.saved&&ctx.saved.outcome&&
+     ["correct","wrong","flying","timeout"].indexOf(ctx.saved.outcome.kind)>=0){
+    outcome=ctx.saved.outcome;
+    restoredOutcome={dir:ctx.saved.dir||null,
+      reactionMs:safeInt(ctx.saved.reactionMs,-10000,10000)};
+  }
   function draw(){
     var inner;
     if(outcome){
@@ -10153,6 +10328,8 @@ function mountFlick(el,ctx){
   function submit(dir,reactionMs,result){
     if(outcome)return;
     outcome=result;draw();
+    /* 反応済みを保存し、入り直してもフリックし直せないようにする */
+    ctx.save({outcome:result,dir:dir,reactionMs:Math.round(reactionMs)});
     ctx.submitResult({game:"flick",dir:dir,reactionMs:Math.round(reactionMs)});
   }
   function answer(input){
@@ -10164,8 +10341,13 @@ function mountFlick(el,ctx){
     else submit(input,reactionMs,{kind:"wrong"});
   }
   draw();
+  if(restoredOutcome){
+    /* 提出が届いていなかった場合の再送(届いていればホストが弾く) */
+    ctx.submitResult({game:"flick",dir:restoredOutcome.dir,
+      reactionMs:restoredOutcome.reactionMs});
+  }
   var showTimer=null,timeoutTimer=null;
-  if(cueAt>0&&cueDir){
+  if(!outcome&&cueAt>0&&cueDir){
     showTimer=setTimeout(function(){
       if(!outcome){shown=true;draw();}
     },Math.max(0,cueAt-ctx.nowHost()));
@@ -10197,7 +10379,8 @@ function mountFlick(el,ctx){
 /* ---------- 5. ぴったり10秒ストップ ---------- */
 function mountStop10(el,ctx){
   var startAt=ctx.state.gameStartsAt;
-  var stoppedMs=null;
+  var stoppedMs=ctx.saved&&typeof ctx.saved.stoppedMs==="number"
+    ?clamp(Math.round(ctx.saved.stoppedMs),0,15000):null;
   function draw(){
     var elapsed=Math.max(0,ctx.nowHost()-startAt);
     var visible=elapsed<3000;
@@ -10231,9 +10414,12 @@ function mountStop10(el,ctx){
     if(stoppedMs!==null)return;
     stoppedMs=clamp(Math.round(ms),0,15000);
     draw();
+    ctx.save({stoppedMs:stoppedMs});
     ctx.submitResult({game:"stop10",stopMs:stoppedMs});
   }
   draw();
+  if(stoppedMs!==null)
+    ctx.submitResult({game:"stop10",stopMs:stoppedMs});
   var frame=setInterval(function(){
     if(stoppedMs!==null){clearInterval(frame);return;}
     var elapsed=ctx.nowHost()-startAt;
@@ -10261,6 +10447,17 @@ function mountNumbers(el,ctx){
     :Array.from({length:25},function(_,i){return i+1;});
   var next=1,reachMs=30000,submitted=false,finishMs=null;
   var freezeUntil=0,wrongCell=null;
+  if(ctx.saved){
+    next=safeInt(ctx.saved.next,1,26);
+    reachMs=safeInt(ctx.saved.reachMs,0,30000);
+    freezeUntil=safeInt(ctx.saved.freezeUntil,0,Number.MAX_SAFE_INTEGER);
+    if(typeof ctx.saved.finishMs==="number")
+      finishMs=clamp(Math.round(ctx.saved.finishMs),0,30000);
+  }
+  function saveState(){
+    ctx.save({next:next,reachMs:reachMs,freezeUntil:freezeUntil,
+      finishMs:finishMs});
+  }
   function draw(){
     el.innerHTML='<div class="game-area game-center" style="padding:.25rem">'+
       '<div style="display:flex;align-items:center;gap:.75rem">'+
@@ -10300,16 +10497,21 @@ function mountNumbers(el,ctx){
       var elapsed=ctx.nowHost()-startAt;
       reachMs=elapsed;
       next=n+1;
+      if(n===25)finishMs=elapsed;
+      saveState();
       ctx.submitProgress(n,n+"まで",true);
       if(n===25){finishMs=elapsed;draw();submit(25,elapsed);return;}
       draw();
     }else{
       freezeUntil=ctx.nowHost()+500;
+      saveState();
       wrongCell=n;draw();
       setTimeout(function(){wrongCell=null;if(!submitted)draw();},500);
     }
   }
   draw();
+  if(finishMs!==null)submit(25,finishMs);
+  else if(next>1)ctx.submitProgress(next-1,(next-1)+"まで",true);
   var timer=setInterval(function(){
     if(ctx.nowHost()>=ctx.endsAt-50){submit(next-1,reachMs);clearInterval(timer);}
   },100);
@@ -10326,6 +10528,11 @@ var STROOP_DEFS={
 function mountStroop(el,ctx){
   var questions=ctx.state.questions;
   var index=0,correct=0,misses=0,submitted=false,lockUntil=0,flash=null;
+  if(ctx.saved){
+    index=safeInt(ctx.saved.index,0,100000);
+    correct=safeInt(ctx.saved.correct,0,100000);
+    misses=safeInt(ctx.saved.misses,0,100000);
+  }
   function draw(){
     if(!questions.length){
       el.innerHTML='<div class="game-center xbold" style="color:#fff">問題を準備中…</div>';
@@ -10367,11 +10574,15 @@ function mountStroop(el,ctx){
     if(choice===expected){
       correct++;
       ctx.submitProgress(correct,correct+"問");
-      flash="ok";index++;draw();
+      flash="ok";index++;
+      ctx.save({index:index,correct:correct,misses:misses});
+      draw();
       setTimeout(function(){flash=null;},150);
     }else{
       misses++;flash="ng";
       lockUntil=ctx.nowHost()+700;
+      /* 入り直したら次の問題から(同じ問題に答え直せない) */
+      ctx.save({index:index+1,correct:correct,misses:misses});
       draw();
       setTimeout(function(){flash=null;index++;if(!submitted)draw();},700);
     }
@@ -10394,6 +10605,15 @@ function mountMemory(el,ctx){
   var round=0,phase="watch",flashIndex=-1,inputCount=0,message="";
   var best=0,correctInRound=0,submitted=false;
   var timers=[];
+  /* 進行の保存。表示フェーズは「何文字目まで見せたか」を保存し、
+     入り直したら続きから見せる(見た文字をもう一度見られない)。
+     入力フェーズは締切(絶対時刻)と入力済み個数を保存する */
+  function saveState(shown,deadline){
+    ctx.save({round:round,best:best,correctInRound:correctInRound,
+      inputCount:inputCount,phase:phase,message:message,
+      shown:shown===undefined?-1:shown,
+      deadline:deadline||0});
+  }
   function later(ms,fn){var id=setTimeout(fn,ms);timers.push(id);return id;}
   function digits(){return sequence[round]||[];}
   function draw(inputRemain){
@@ -10442,29 +10662,45 @@ function mountMemory(el,ctx){
       timeMs:clamp(Math.round(elapsed),0,60000)});
   }
   function gameOver(msg){
-    phase="done";message=msg;draw();submit();
+    phase="done";message=msg;
+    if(inputTimer)clearInterval(inputTimer);
+    draw();saveState();submit();
   }
-  function startWatch(){
+  function startWatch(resumeFrom){
     phase="watch";flashIndex=-1;draw();
     var len=digits().length;
     if(len===0)return;
+    var from=clamp(resumeFrom||0,0,len);
+    saveState(from-1);
     var perDigit=Math.max(450,700-(len-3)*30);
+    var lead=from>0?300:700;
     digits().forEach(function(_,i){
-      later(700+i*perDigit,function(){flashIndex=i;draw();});
-      later(700+i*perDigit+perDigit*0.72,function(){flashIndex=-1;draw();});
+      if(i<from)return;
+      later(lead+(i-from)*perDigit,function(){
+        flashIndex=i;draw();saveState(i);
+      });
+      later(lead+(i-from)*perDigit+perDigit*0.72,function(){
+        flashIndex=-1;draw();
+      });
     });
-    later(700+len*perDigit+250,function(){
+    later(lead+(len-from)*perDigit+250,function(){
       inputCount=0;correctInRound=0;
       startInput();
     });
   }
-  var inputTimer=null;
-  function startInput(){
+  var inputTimer=null,currentDeadline=0;
+  function startInput(restoredDeadline){
     phase="input";
     var len=digits().length;
     var limitMs=3000+len*2000;
-    var deadline=ctx.nowHost()+limitMs;
-    draw(limitMs);
+    var deadline=restoredDeadline||ctx.nowHost()+limitMs;
+    currentDeadline=deadline;
+    saveState(len-1,deadline);
+    draw(Math.max(0,deadline-ctx.nowHost()));
+    if(deadline<=ctx.nowHost()){
+      gameOver("時間切れ… ゲームオーバー");
+      return;
+    }
     clearInterval(inputTimer);
     inputTimer=setInterval(function(){
       var remain=deadline-ctx.nowHost();
@@ -10495,8 +10731,9 @@ function mountMemory(el,ctx){
         ctx.submitProgress(len*100,len+"桁＋0文字",true);
         message=len+"桁 完璧! 次は"+(len+1)+"桁";
         round++;
-        startWatch();
+        startWatch(0);
       }else{
+        saveState(len-1,currentDeadline);
         ctx.submitProgress(best*100+inputCount,best+"桁＋"+inputCount+"文字");
         draw(Math.max(0,(3000+len*2000)));
         /* 残り時間表示はintervalが更新する */
@@ -10506,7 +10743,24 @@ function mountMemory(el,ctx){
       gameOver("間違えた… ゲームオーバー");
     }
   }
-  startWatch();
+  /* 入り直し時は保存した進行から再開する */
+  var sv=ctx.saved;
+  if(sv&&sequence.length){
+    round=clamp(safeInt(sv.round,0,sequence.length-1),0,sequence.length-1);
+    best=safeInt(sv.best,0,99);
+    correctInRound=safeInt(sv.correctInRound,0,99);
+    message=typeof sv.message==="string"?sv.message:"";
+    if(sv.phase==="done"){
+      phase="done";draw();submit();
+    }else if(sv.phase==="input"){
+      inputCount=clamp(safeInt(sv.inputCount,0,digits().length),
+        0,digits().length);
+      correctInRound=inputCount;
+      startInput(safeInt(sv.deadline,0,Number.MAX_SAFE_INTEGER)||undefined);
+    }else{
+      startWatch(safeInt(sv.shown,-1,99)+1);
+    }
+  }else startWatch(0);
   var timer=setInterval(function(){
     if(ctx.nowHost()>=ctx.endsAt-50){submit();clearInterval(timer);}
   },100);
@@ -10539,6 +10793,22 @@ function mountCatch(el,ctx){
   var basketX=0.5,targetX=0.5,keys={},caught={},resolved={},score=0,catches=0;
   var prevElapsed=ctx.nowHost()-startAt;
   var freezeUntil=0,submitted=false,popups=[];
+  if(ctx.saved){
+    score=safeInt(ctx.saved.score,-10000,10000);
+    catches=safeInt(ctx.saved.catches,0,10000);
+    basketX=clamp(Number(ctx.saved.basketX)||0.5,
+      BASKET_HALF_WIDTH,1-BASKET_HALF_WIDTH);
+    targetX=basketX;
+    freezeUntil=safeInt(ctx.saved.freezeUntil,0,Number.MAX_SAFE_INTEGER);
+    (Array.isArray(ctx.saved.resolved)?ctx.saved.resolved:[])
+      .forEach(function(i){resolved[i]=true;caught[i]=true;});
+  }
+  function saveState(soon){
+    var data={score:score,catches:catches,basketX:basketX,
+      freezeUntil:freezeUntil,
+      resolved:Object.keys(resolved).map(Number)};
+    if(soon)ctx.saveSoon(data);else ctx.save(data);
+  }
   var size={w:0,h:0,dpr:1};
   el.innerHTML='<div class="catch-wrap">'+
     '<div class="xbold" style="display:flex;align-items:center;justify-content:center;gap:.5rem;color:#fff">'+
@@ -10551,6 +10821,7 @@ function mountCatch(el,ctx){
   var area=el.querySelector("[data-catch-area]");
   var canvas=el.querySelector("[data-catch-canvas]");
   var scoreEl=el.querySelector("[data-catch-score]");
+  scoreEl.textContent=score+"点";
   function measure(){
     var w=area.clientWidth,h=area.clientHeight;
     var dpr=Math.min(2,window.devicePixelRatio||1);
@@ -10599,6 +10870,7 @@ function mountCatch(el,ctx){
           if(drop.kind!=="bomb")catches++;
           else freezeUntil=nowLocal+600;
           score+=delta;
+          saveState(false);
           scoreEl.textContent=score+"点";
           ctx.submitProgress(score,score+"点");
           popups=popups.slice(-5).concat([{x:drop.x,
@@ -10610,6 +10882,7 @@ function mountCatch(el,ctx){
       }
     });
     prevElapsed=elapsed;
+    if(!submitted)saveState(true);
     var g=canvas.getContext("2d");
     if(g&&size.w>0&&size.h>0){
       g.setTransform(size.dpr,0,0,size.dpr,0,0);
@@ -10710,6 +10983,22 @@ function mountGauge(el,ctx){
       return{center:0.5,width:0.22-i*0.035,periodMs:1600-i*200};
     });
   var round=0,roundStart=ctx.nowHost(),stopped=null,results=[],submitted=false;
+  var advanceAt=0;
+  if(ctx.saved){
+    results=(Array.isArray(ctx.saved.results)?ctx.saved.results:[])
+      .slice(0,5).map(function(v){return safeInt(v,0,100);});
+    round=clamp(safeInt(ctx.saved.round,0,5),0,5);
+    roundStart=safeInt(ctx.saved.roundStart,0,Number.MAX_SAFE_INTEGER)
+      ||roundStart;
+    if(ctx.saved.stopped&&typeof ctx.saved.stopped.pos==="number")
+      stopped={pos:clamp(ctx.saved.stopped.pos,0,1),
+        points:safeInt(ctx.saved.stopped.points,0,100)};
+    advanceAt=safeInt(ctx.saved.advanceAt,0,Number.MAX_SAFE_INTEGER);
+  }
+  function saveState(){
+    ctx.save({round:round,roundStart:roundStart,results:results,
+      stopped:stopped,advanceAt:advanceAt});
+  }
   var trackWidth=0,raf=0,ro=null,roundTimer=null,advanceTimer=null;
   function total(){return results.reduce(function(a,b){return a+b;},0);}
   function submit(){
@@ -10790,15 +11079,22 @@ function mountGauge(el,ctx){
   }
   function advance(points){
     results.push(points);
+    advanceAt=ctx.nowHost()+1300;
+    saveState();
     ctx.submitProgress(total(),total()+"点",true);
+    scheduleAdvance(1300);
+  }
+  function scheduleAdvance(ms){
     advanceTimer=setTimeout(function(){
       stopped=null;
-      roundStart=ctx.nowHost();
+      roundStart=advanceAt||ctx.nowHost();
+      advanceAt=0;
       round++;
+      saveState();
       draw();
       if(results.length>=5)submit();
       else armRoundTimer();
-    },1300);
+    },Math.max(0,ms));
   }
   function stop(){
     if(round>=5||stopped||submitted)return;
@@ -10812,6 +11108,8 @@ function mountGauge(el,ctx){
   }
   function armRoundTimer(){
     clearTimeout(roundTimer);
+    /* ラウンドの締切は開始時刻基準。入り直しても8秒は戻らない */
+    var remain=roundStart+8000-ctx.nowHost();
     roundTimer=setTimeout(function(){
       if(round>=5||stopped)return;
       var zone=zones[round];
@@ -10819,13 +11117,20 @@ function mountGauge(el,ctx){
       stopped={pos:pos,points:0};
       draw();
       advance(0);
-    },8000);
+    },Math.max(0,remain));
   }
   var offKey=onKey(function(e){
     if(e.code==="Space"&&!e.repeat){e.preventDefault();stop();}
   });
+  saveState();
   draw();
-  armRoundTimer();
+  if(round>=5||results.length>=5){
+    if(results.length>=5)submit();
+  }else if(stopped){
+    /* 止めた直後に入り直した場合: 結果表示の続きから次へ */
+    if(results.length<=round)results.push(stopped.points);
+    scheduleAdvance((advanceAt||ctx.nowHost())-ctx.nowHost());
+  }else armRoundTimer();
   var timer=setInterval(function(){
     if(ctx.nowHost()>=ctx.endsAt-50){submit();clearInterval(timer);}
   },100);
@@ -10850,6 +11155,12 @@ function mountCount(el,ctx){
     :generateCountRounds();
   var round=0,answers=[],selected=8,phase="show",submitted=false;
   var timers=[],answerDeadline=0,answerTimer=null;
+  var roundStartAt=0,feedbackUntil=0;
+  function saveState(){
+    ctx.save({round:round,answers:answers,selected:selected,
+      phase:phase,roundStartAt:roundStartAt,
+      answerDeadline:answerDeadline,feedbackUntil:feedbackUntil});
+  }
   function later(ms,fn){var id=setTimeout(fn,ms);timers.push(id);return id;}
   function pills(){
     return '<div style="display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center" class="xbold">'+
@@ -10904,6 +11215,9 @@ function mountCount(el,ctx){
     if(slider){
       slider.addEventListener("input",function(){
         selected=clamp(Math.round(Number(slider.value)||0),0,45);
+        ctx.saveSoon({round:round,answers:answers,selected:selected,
+          phase:phase,roundStartAt:roundStartAt,
+          answerDeadline:answerDeadline,feedbackUntil:feedbackUntil});
         var numEl=el.querySelector("[data-count-num]");
         if(numEl)numEl.textContent=selected;
       });
@@ -10918,26 +11232,36 @@ function mountCount(el,ctx){
   }
   function setSelected(v){
     selected=clamp(Math.round(v),0,45);
+    saveState();
     var numEl=el.querySelector("[data-count-num]");
     if(numEl)numEl.textContent=selected;
     var slider=el.querySelector("[data-count-slider]");
     if(slider)slider.value=selected;
   }
+  function startAnswer(deadline){
+    phase="answer";
+    answerDeadline=deadline;
+    saveState();
+    draw();
+    clearInterval(answerTimer);
+    answerTimer=setInterval(function(){
+      var remain=answerDeadline-ctx.nowHost();
+      var elx=el.querySelector("[data-count-remain]");
+      if(elx)elx.textContent=Math.max(0,remain/1000).toFixed(1);
+      if(remain<=0){clearInterval(answerTimer);confirmAnswer();}
+    },100);
+    timers.push(answerTimer);
+    if(answerDeadline<=ctx.nowHost())confirmAnswer();
+  }
   function startRound(){
-    phase="show";draw();
+    phase="show";
+    roundStartAt=ctx.nowHost();
+    /* 表示した時点で保存する。入り直しても点は再表示されない */
+    saveState();
+    draw();
     later(COUNT_SHOW_MS,function(){
       if(submitted)return;
-      phase="answer";
-      answerDeadline=ctx.nowHost()+COUNT_ANSWER_MS;
-      draw();
-      clearInterval(answerTimer);
-      answerTimer=setInterval(function(){
-        var remain=answerDeadline-ctx.nowHost();
-        var elx=el.querySelector("[data-count-remain]");
-        if(elx)elx.textContent=Math.max(0,remain/1000).toFixed(1);
-        if(remain<=0){clearInterval(answerTimer);confirmAnswer();}
-      },100);
-      timers.push(answerTimer);
+      startAnswer(roundStartAt+COUNT_SHOW_MS+COUNT_ANSWER_MS);
     });
   }
   function confirmAnswer(){
@@ -10945,10 +11269,18 @@ function mountCount(el,ctx){
     clearInterval(answerTimer);
     answers[round]=selected;
     ctx.submitProgress(answers.length,answers.length+"/5回答",true);
-    phase="feedback";draw();
-    later(COUNT_FEEDBACK_MS,function(){
+    phase="feedback";
+    feedbackUntil=ctx.nowHost()+COUNT_FEEDBACK_MS;
+    saveState();
+    draw();
+    scheduleNext(COUNT_FEEDBACK_MS);
+  }
+  function scheduleNext(ms){
+    later(Math.max(0,ms),function(){
       if(submitted)return;
-      if(round+1>=rounds.length){phase="done";draw();submit();return;}
+      if(round+1>=rounds.length){
+        phase="done";saveState();draw();submit();return;
+      }
       round++;startRound();
     });
   }
@@ -10958,8 +11290,34 @@ function mountCount(el,ctx){
     while(answers.length<rounds.length)answers.push(selected);
     ctx.submitResult({game:"count",answers:answers.slice(0,5)});
   }
-  ctx.submitProgress(0,"0/5回答",true);
-  startRound();
+  var svCount=ctx.saved;
+  if(svCount){
+    round=clamp(safeInt(svCount.round,0,4),0,4);
+    answers=(Array.isArray(svCount.answers)?svCount.answers:[])
+      .slice(0,5).map(function(v){return safeInt(v,0,45);});
+    selected=clamp(safeInt(svCount.selected,0,45),0,45);
+    roundStartAt=safeInt(svCount.roundStartAt,0,Number.MAX_SAFE_INTEGER);
+    ctx.submitProgress(answers.length,answers.length+"/5回答",true);
+    if(svCount.phase==="done"||answers.length>=5){
+      phase="done";draw();submit();
+    }else if(svCount.phase==="feedback"){
+      phase="feedback";
+      feedbackUntil=safeInt(svCount.feedbackUntil,0,Number.MAX_SAFE_INTEGER);
+      draw();
+      scheduleNext(feedbackUntil-ctx.nowHost());
+    }else if(svCount.phase==="answer"){
+      startAnswer(safeInt(svCount.answerDeadline,0,Number.MAX_SAFE_INTEGER)
+        ||ctx.nowHost());
+    }else{
+      /* 表示フェーズで離れた: 点は見せ直さず回答フェーズへ。
+         締切は表示開始時刻基準のまま */
+      startAnswer((roundStartAt||ctx.nowHost())+
+        COUNT_SHOW_MS+COUNT_ANSWER_MS);
+    }
+  }else{
+    ctx.submitProgress(0,"0/5回答",true);
+    startRound();
+  }
   var timer=setInterval(function(){
     if(ctx.nowHost()>=ctx.endsAt-50){submit();clearInterval(timer);}
   },100);
@@ -10989,6 +11347,18 @@ function mountCalc(el,ctx){
   if(!questions.length)questions=generateCalcQuestions();
   var index=0,correct=0,misses=0,submitted=false,destroyed=false;
   var input="",flash=null,flashTimer=null,flashSeq=0;
+  if(ctx.saved){
+    index=safeInt(ctx.saved.index,0,100000);
+    correct=safeInt(ctx.saved.correct,0,100000);
+    misses=safeInt(ctx.saved.misses,0,100000);
+    if(typeof ctx.saved.input==="string"&&/^[0-9]{0,4}$/.test(ctx.saved.input))
+      input=ctx.saved.input;
+  }
+  function saveState(nextIndex){
+    ctx.save({index:nextIndex===undefined?index:nextIndex,
+      correct:correct,misses:misses,
+      input:nextIndex===undefined?input:""});
+  }
   var keys=["1","2","3","4","5","6","7","8","9","C","0","⌫"];
   el.innerHTML='<div class="game-area game-center" style="padding:.5rem">'+
     '<div style="display:flex;gap:.5rem" class="xbold">'+
@@ -11066,12 +11436,15 @@ function mountCalc(el,ctx){
       correct++;
       ctx.submitProgress(correct,correct+"問");
       index++;input="";
+      saveState();
       flash="ok";
       noteEl.textContent="";
       draw();popQuestion();
       clearFlashLater(180,false);
     }else{
       misses++;
+      /* 入り直したら次の問題から(正解を見た問題に答え直せない) */
+      saveState(index+1);
       flash="ng";
       noteEl.textContent="✕ あなたの答え: "+Number(input);
       draw();
@@ -11083,14 +11456,14 @@ function mountCalc(el,ctx){
   function press(key){
     if(submitted||destroyed||flash==="ng")return;
     if(ctx.nowHost()>=ctx.endsAt)return;
-    if(key==="⌫"){input=input.slice(0,-1);draw();return;}
-    if(key==="C"){input="";draw();return;}
+    if(key==="⌫"){input=input.slice(0,-1);saveState();draw();return;}
+    if(key==="C"){input="";saveState();draw();return;}
     if(!/^[0-9]$/.test(key))return;
     var q=curQ();
     if(input.length>=String(q.answer).length)return;
     input+=key;
     if(input.length>=String(q.answer).length)judge();
-    else draw();
+    else{saveState();draw();}
   }
   el.querySelectorAll("[data-calc-key]").forEach(function(btn){
     btn.addEventListener("pointerdown",function(e){
@@ -11217,6 +11590,12 @@ function mountWhack(el,ctx){
   var spawns=(ctx.state.whackSpawns&&ctx.state.whackSpawns.length)
     ?ctx.state.whackSpawns:generateWhackSpawns();
   var score=0,submitted=false,stunUntil=0,hitSet={};
+  if(ctx.saved){
+    score=safeInt(ctx.saved.score,-10000,10000);
+    stunUntil=safeInt(ctx.saved.stunUntil,0,Number.MAX_SAFE_INTEGER);
+    (Array.isArray(ctx.saved.hit)?ctx.saved.hit:[])
+      .forEach(function(i){hitSet[i]=true;});
+  }
   /* 穴ごとに表示中の出現番号を覚え、変わった穴だけ描き替える。
      全穴を描き替えると表示中のモグラの要素まで作り直され、
      出現アニメーションが再生されて2重に見えるため */
@@ -11232,6 +11611,7 @@ function mountWhack(el,ctx){
       }).join("")+
     "</div></div>";
   var scoreEl=el.querySelector("[data-whack-score]");
+  scoreEl.textContent=score;
   var noteEl=el.querySelector("[data-whack-note]");
   var gridEl=el.querySelector("[data-whack-grid]");
   var holes=Array.prototype.slice.call(el.querySelectorAll("[data-hole]"));
@@ -11303,6 +11683,8 @@ function mountWhack(el,ctx){
       if(noteEl)noteEl.textContent=found.sp.kind==="gold"?"✨ 金モグラ +3点!":"+1点";
     }
     if(scoreEl)scoreEl.textContent=score;
+    ctx.save({score:score,stunUntil:stunUntil,
+      hit:Object.keys(hitSet).map(Number)});
     ctx.submitProgress(score,score+"点");
     draw();
     showDelta(hole,delta,found.sp.kind);
@@ -11331,7 +11713,22 @@ function mountWhack(el,ctx){
 
 /* ---------- 14. ブラックジャック ---------- */
 function mountBlackjack(el,ctx){
-  var deck=shuffledDeck(),hand=[deck.pop(),deck.pop()],submitted=false,done=false;
+  var deck,hand,submitted=false,done=false;
+  var svBj=ctx.saved;
+  if(svBj&&Array.isArray(svBj.hand)&&svBj.hand.length>=2&&
+     svBj.hand.every(isCardCode)&&Array.isArray(svBj.deck)&&
+     svBj.deck.every(isCardCode)){
+    /* 保存した手札と山札をそのまま復元する(引き直し防止) */
+    hand=svBj.hand.slice();deck=svBj.deck.slice();
+    done=!!svBj.done;
+  }else{
+    deck=shuffledDeck();hand=[deck.pop(),deck.pop()];
+  }
+  function saveState(){
+    ctx.save({hand:hand,deck:deck,done:done});
+  }
+  /* 配った直後に保存し、入り直しても同じ手札になるようにする */
+  saveState();
   /* 既に出ているカード・バナーは再描画でアニメーションを再生しない */
   var shownCards=0,shownStatus="";
   function draw(){
@@ -11364,6 +11761,7 @@ function mountBlackjack(el,ctx){
     if(hit)hit.addEventListener("click",function(){
       if(submitted||done)return;
       hand.push(deck.pop());
+      saveState();
       ctx.submitProgress(0,"考え中…",true);
       draw();
       if(handTotal(hand).total>=21)finish();
@@ -11373,15 +11771,19 @@ function mountBlackjack(el,ctx){
   }
   function finish(){
     if(done)return;done=true;
+    saveState();
     draw();submit();
   }
   function submit(){
     if(submitted)return;submitted=true;done=true;
+    saveState();
     ctx.submitResult({game:"blackjack",cards:hand.slice()});
   }
   ctx.submitProgress(0,"考え中…",true);
   draw();
-  if(handTotal(hand).total>=21)finish();
+  if(done||handTotal(hand).total>=21){
+    done=true;draw();submit();
+  }
   var timer=setInterval(function(){
     if(ctx.nowHost()>=ctx.endsAt-50){submit();clearInterval(timer);}
   },100);
@@ -11395,6 +11797,13 @@ function mountColor(el,ctx){
     ?ctx.state.colorTargets:generateColorTargets();
   var round=0,answers=[],current={r:128,g:128,b:128},phase="show",submitted=false;
   var timers=[],answerDeadline=0,answerTimer=null;
+  var roundStartAt=0,feedbackUntil=0;
+  function saveState(soon){
+    var data={round:round,answers:answers,current:current,phase:phase,
+      roundStartAt:roundStartAt,answerDeadline:answerDeadline,
+      feedbackUntil:feedbackUntil};
+    if(soon)ctx.saveSoon(data);else ctx.save(data);
+  }
   function later(ms,fn){var id=setTimeout(fn,ms);timers.push(id);return id;}
   function pills(){
     return '<div style="display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center" class="xbold">'+
@@ -11465,6 +11874,7 @@ function mountColor(el,ctx){
       slider.addEventListener("input",function(){
         var key=slider.getAttribute("data-color-slider");
         current[key]=Math.round(Number(slider.value)||0);
+        saveState(true);
         var valEl=el.querySelector('[data-color-val="'+key+'"]');
         if(valEl)valEl.textContent=current[key];
         var preview=el.querySelector("[data-color-preview]");
@@ -11475,21 +11885,30 @@ function mountColor(el,ctx){
     var decide=el.querySelector("[data-color-decide]");
     if(decide)decide.addEventListener("click",function(){confirmAnswer();});
   }
+  function startAnswer(deadline){
+    phase="answer";
+    answerDeadline=deadline;
+    saveState(false);
+    draw();
+    clearInterval(answerTimer);
+    answerTimer=setInterval(function(){
+      var remain=answerDeadline-ctx.nowHost();
+      var elx=el.querySelector("[data-color-remain]");
+      if(elx)elx.textContent=Math.max(0,remain/1000).toFixed(1);
+      if(remain<=0){clearInterval(answerTimer);confirmAnswer();}
+    },100);
+    timers.push(answerTimer);
+    if(answerDeadline<=ctx.nowHost())confirmAnswer();
+  }
   function startRound(){
-    phase="show";draw();
+    phase="show";
+    roundStartAt=ctx.nowHost();
+    /* お手本を表示した時点で保存する。入り直しても再表示されない */
+    saveState(false);
+    draw();
     later(COLOR_SHOW_MS,function(){
       if(submitted)return;
-      phase="answer";
-      answerDeadline=ctx.nowHost()+COLOR_ANSWER_MS;
-      draw();
-      clearInterval(answerTimer);
-      answerTimer=setInterval(function(){
-        var remain=answerDeadline-ctx.nowHost();
-        var elx=el.querySelector("[data-color-remain]");
-        if(elx)elx.textContent=Math.max(0,remain/1000).toFixed(1);
-        if(remain<=0){clearInterval(answerTimer);confirmAnswer();}
-      },100);
-      timers.push(answerTimer);
+      startAnswer(roundStartAt+COLOR_SHOW_MS+COLOR_ANSWER_MS);
     });
   }
   function confirmAnswer(){
@@ -11497,10 +11916,18 @@ function mountColor(el,ctx){
     clearInterval(answerTimer);
     answers[round]={r:current.r,g:current.g,b:current.b};
     ctx.submitProgress(answers.length,answers.length+"/3回答",true);
-    phase="feedback";draw();
-    later(COLOR_FEEDBACK_MS,function(){
+    phase="feedback";
+    feedbackUntil=ctx.nowHost()+COLOR_FEEDBACK_MS;
+    saveState(false);
+    draw();
+    scheduleNext(COLOR_FEEDBACK_MS);
+  }
+  function scheduleNext(ms){
+    later(Math.max(0,ms),function(){
       if(submitted)return;
-      if(round+1>=targets.length){phase="done";draw();submit();return;}
+      if(round+1>=targets.length){
+        phase="done";saveState(false);draw();submit();return;
+      }
       round++;startRound();
     });
   }
@@ -11511,8 +11938,34 @@ function mountColor(el,ctx){
       answers.push({r:current.r,g:current.g,b:current.b});
     ctx.submitResult({game:"color",answers:answers.slice(0,3)});
   }
-  ctx.submitProgress(0,"0/3回答",true);
-  startRound();
+  var svColor=ctx.saved;
+  if(svColor){
+    round=clamp(safeInt(svColor.round,0,2),0,2);
+    answers=(Array.isArray(svColor.answers)?svColor.answers:[])
+      .slice(0,3).map(function(a){return normalizeRgb(a);});
+    if(svColor.current)current=normalizeRgb(svColor.current);
+    roundStartAt=safeInt(svColor.roundStartAt,0,Number.MAX_SAFE_INTEGER);
+    ctx.submitProgress(answers.length,answers.length+"/3回答",true);
+    if(svColor.phase==="done"||answers.length>=3){
+      phase="done";draw();submit();
+    }else if(svColor.phase==="feedback"){
+      phase="feedback";
+      feedbackUntil=safeInt(svColor.feedbackUntil,0,Number.MAX_SAFE_INTEGER);
+      draw();
+      scheduleNext(feedbackUntil-ctx.nowHost());
+    }else if(svColor.phase==="answer"){
+      startAnswer(safeInt(svColor.answerDeadline,0,Number.MAX_SAFE_INTEGER)
+        ||ctx.nowHost());
+    }else{
+      /* 表示フェーズで離れた: お手本は見せ直さず回答フェーズへ。
+         締切は表示開始時刻基準のまま */
+      startAnswer((roundStartAt||ctx.nowHost())+
+        COLOR_SHOW_MS+COLOR_ANSWER_MS);
+    }
+  }else{
+    ctx.submitProgress(0,"0/3回答",true);
+    startRound();
+  }
   var timer=setInterval(function(){
     if(ctx.nowHost()>=ctx.endsAt-50){submit();clearInterval(timer);}
   },100);
@@ -11654,6 +12107,10 @@ function mountDodge(el,ctx){
   var noteEl=el.querySelector("[data-dodge-note]");
   var phys={playerX:0.5,targetX:0.5};
   var keys={},submitted=false,dead=false,cleared=false;
+  /* 位置と判定済み時刻を保存し、入り直しても中央へ戻れないようにする */
+  function saveState(){
+    ctx.saveSoon({playerX:phys.playerX,targetX:phys.targetX,simMs:simMs});
+  }
   var raf=0,lastProgressSec=-1,lastStage=-1;
   /* simMs: 障害物の判定を済ませたゲーム内時刻。実時間の経過とずれたら
      catchUpで空白ぶんをまとめて進める(タブ非表示・再入室対策) */
@@ -11727,6 +12184,7 @@ function mountDodge(el,ctx){
       var sec=Math.floor(simMs/100);
       if(sec!==lastProgressSec){
         lastProgressSec=sec;
+        saveState();
         ctx.submitProgress(sec,
           (Math.floor(Math.min(simMs,DODGE_LIMIT_MS)/100)/10).toFixed(1)+"秒");
       }
@@ -11765,6 +12223,13 @@ function mountDodge(el,ctx){
     if(progressMs>=DODGE_LIMIT_MS){cleared=true;
       if(noteEl)noteEl.textContent="🎉 60秒クリア!";}
     else{dead=true;if(noteEl)noteEl.textContent="💥 当たった!";}
+  }else if(ctx.saved&&typeof ctx.saved.simMs==="number"){
+    /* 保存した位置から、離れていた時間を無操作で判定して再開する */
+    phys.playerX=clamp(Number(ctx.saved.playerX)||0.5,0.05,0.95);
+    phys.targetX=phys.playerX;
+    simMs=clamp(Math.round(ctx.saved.simMs),0,
+      Math.max(0,Math.min(mountElapsed,DODGE_LIMIT_MS)));
+    catchUp(mountElapsed);
   }else if(mountElapsed>1000&&mountElapsed>progressMs+1000){
     simMs=progressMs;
     catchUp(mountElapsed);
@@ -11813,6 +12278,11 @@ function mountTarget(el,ctx){
     ?ctx.state.targetWinds:generateTargetWinds();
   var throwNo=0,rounds=[],submitted=false,phase="aim";
   var drag=null,ballPos={x:TARGET_BALL.x,y:TARGET_BALL.y},timers=[];
+  var advanceAt=0,lastNote="";
+  function saveState(){
+    ctx.save({throwNo:throwNo,rounds:rounds,phase:phase,
+      ballPos:ballPos,advanceAt:advanceAt,note:lastNote});
+  }
   function later(ms,fn){var id=setTimeout(fn,ms);timers.push(id);return id;}
   function total(){return rounds.reduce(function(a,b){return a+b;},0);}
   function draw(power){
@@ -11928,6 +12398,23 @@ function mountTarget(el,ctx){
   }
   function throwBall(baseLand){
     phase="fly";
+    /* 着弾点は投げた時点で決まるので、先に得点を確定して保存する。
+       飛んでいる間に入り直しても投げ直せない */
+    var stagePre=el.querySelector("[data-target-stage]");
+    var aspectPre=stagePre&&stagePre.clientHeight>0
+      ?stagePre.clientWidth/stagePre.clientHeight:0.8;
+    var windPre=targetWindOffset(winds[throwNo],aspectPre);
+    var landPre={x:baseLand.x+windPre.x,y:baseLand.y+windPre.y};
+    var tgtPre=positions[throwNo];
+    var distPre=Math.hypot((landPre.x-tgtPre.x)*aspectPre,
+      landPre.y-tgtPre.y);
+    rounds[throwNo]=targetPointsFor(distPre);
+    ballPos={x:landPre.x,y:landPre.y};
+    advanceAt=ctx.nowHost()+1450;
+    lastNote=rounds[throwNo]===100?"🎯 中心! 100点":
+      rounds[throwNo]>0?rounds[throwNo]+"点!":
+      distPre<TARGET_OUTER_DIST?"外周付近… 0点":"外れ… 0点";
+    saveState();
     var stage0=el.querySelector("[data-target-stage]");
     var aspect0=stage0&&stage0.clientHeight>0
       ?stage0.clientWidth/stage0.clientHeight:0.8;
@@ -11956,27 +12443,58 @@ function mountTarget(el,ctx){
       var points=targetPointsFor(dist);
       rounds[throwNo]=points;
       ctx.submitProgress(total(),total()+"点",true);
-      phase="result";draw(0);
+      phase="result";
+      advanceAt=ctx.nowHost()+1000;
+      saveState();
+      draw(0);
       var note=el.querySelector("[data-target-note]");
-      if(note)note.textContent=points===100?"🎯 中心! 100点":
-        points>0?points+"点!":
-        dist<TARGET_OUTER_DIST?"外周付近… 0点":"外れ… 0点";
-      later(1000,function(){
-        if(submitted)return;
-        if(throwNo+1>=positions.length){submit();return;}
-        throwNo++;
-        ballPos={x:TARGET_BALL.x,y:TARGET_BALL.y};
-        phase="aim";draw(0);
-      });
+      if(note)note.textContent=lastNote;
+      scheduleNext(1000);
     }
     requestAnimationFrame(anim);
+  }
+  function scheduleNext(ms){
+    later(Math.max(0,ms),function(){
+      if(submitted)return;
+      if(throwNo+1>=positions.length){submit();return;}
+      throwNo++;
+      ballPos={x:TARGET_BALL.x,y:TARGET_BALL.y};
+      phase="aim";lastNote="";
+      saveState();
+      draw(0);
+    });
   }
   function submit(){
     if(submitted)return;submitted=true;
     while(rounds.length<5)rounds.push(0);
+    phase="done";saveState();
     ctx.submitResult({game:"target",rounds:rounds.slice(0,5)});
   }
-  draw(0);
+  var svTarget=ctx.saved;
+  if(svTarget){
+    rounds=(Array.isArray(svTarget.rounds)?svTarget.rounds:[])
+      .slice(0,5).map(function(v){return safeInt(v,0,100);});
+    throwNo=clamp(safeInt(svTarget.throwNo,0,4),0,4);
+    if(svTarget.ballPos)
+      ballPos={x:Number(svTarget.ballPos.x)||TARGET_BALL.x,
+        y:Number(svTarget.ballPos.y)||TARGET_BALL.y};
+    lastNote=typeof svTarget.note==="string"?svTarget.note:"";
+    advanceAt=safeInt(svTarget.advanceAt,0,Number.MAX_SAFE_INTEGER);
+    if(svTarget.phase==="done"||rounds.length>=5&&throwNo>=4&&
+       svTarget.phase!=="aim"){
+      phase="result";draw(0);submit();
+    }else if(svTarget.phase==="fly"||svTarget.phase==="result"){
+      phase="result";draw(0);
+      var noteEl2=el.querySelector("[data-target-note]");
+      if(noteEl2)noteEl2.textContent=lastNote;
+      ctx.submitProgress(total(),total()+"点",true);
+      scheduleNext(Math.max(350,advanceAt-ctx.nowHost()));
+    }else{
+      phase="aim";
+      ballPos={x:TARGET_BALL.x,y:TARGET_BALL.y};
+      draw(0);
+    }
+  }else draw(0);
   var timer=setInterval(function(){
     if(ctx.nowHost()>=ctx.endsAt-50){submit();clearInterval(timer);}
   },100);
@@ -11990,6 +12508,10 @@ function mountTarget(el,ctx){
 /* ---------- 18. かぶり回避 ---------- */
 function mountKaburi(el,ctx){
   var selected=0,submitted=false;
+  if(ctx.saved){
+    selected=safeInt(ctx.saved.selected,0,10);
+    submitted=!!ctx.saved.submitted&&selected>=1;
+  }
   function draw(){
     if(submitted){
       el.innerHTML='<div class="game-area game-center" style="padding:.5rem">'+
@@ -12015,6 +12537,7 @@ function mountKaburi(el,ctx){
     el.querySelectorAll("[data-kaburi-num]").forEach(function(btn){
       btn.addEventListener("click",function(){
         selected=Number(btn.getAttribute("data-kaburi-num"));
+        ctx.save({selected:selected,submitted:false});
         draw();
       });
     });
@@ -12026,11 +12549,13 @@ function mountKaburi(el,ctx){
   function submit(pick){
     if(submitted)return;submitted=true;
     selected=pick;
+    ctx.save({selected:selected,submitted:true});
     draw();
     ctx.submitResult({game:"kaburi",pick:pick});
   }
   ctx.submitProgress(0,"選択中…",true);
   draw();
+  if(submitted)ctx.submitResult({game:"kaburi",pick:selected});
   var timer=setInterval(function(){
     if(ctx.nowHost()>=ctx.endsAt-50){
       /* 時間切れはランダム決定 */
@@ -12049,6 +12574,23 @@ function mountTreasure(el,ctx){
   var pos=isTreasurePos(ctx.state.treasurePos)
     ?ctx.state.treasurePos:generateTreasurePos();
   var dug=[],dugDist={},submitted=false,found=false,lastNote="マスをタップして掘ろう!";
+  if(ctx.saved&&Array.isArray(ctx.saved.dug)){
+    ctx.saved.dug.slice(0,12).forEach(function(cell){
+      cell=safeInt(cell,0,63);
+      if(dugDist[cell]!==undefined)return;
+      dug.push(cell);
+      dugDist[cell]=Math.abs((cell%8)-pos.x)+
+        Math.abs(Math.floor(cell/8)-pos.y);
+    });
+    if(dug.some(function(c){return dugDist[c]===0;}))found=true;
+    if(typeof ctx.saved.lastNote==="string"&&ctx.saved.lastNote)
+      lastNote=ctx.saved.lastNote;
+    else if(dug.length)
+      lastNote="掘った履歴を復元したよ(あと"+(12-dug.length)+"回)";
+  }
+  function saveState(){
+    ctx.save({dug:dug,lastNote:lastNote});
+  }
   function bestDist(){
     var best=14;
     dug.forEach(function(c){if(dugDist[c]<best)best=dugDist[c];});
@@ -12102,6 +12644,7 @@ function mountTreasure(el,ctx){
     if(submitted||dugDist[cell]!==undefined||dug.length>=12)return;
     var d=Math.abs((cell%8)-pos.x)+Math.abs(Math.floor(cell/8)-pos.y);
     dug.push(cell);dugDist[cell]=d;
+    saveState();
     if(d===0){
       found=true;
       lastNote="💎 発見! "+dug.length+"手";
@@ -12110,6 +12653,7 @@ function mountTreasure(el,ctx){
       return;
     }
     lastNote="距離"+d+(d<=2?" かなり近い!":d<=4?" 近い!":d<=7?" まだ遠い…":" かなり遠い…");
+    saveState();
     ctx.submitProgress(dug.length*20+(14-bestDist()),dug.length+"/12手",true);
     draw();
     if(dug.length>=12){
@@ -12123,8 +12667,10 @@ function mountTreasure(el,ctx){
     draw();
     ctx.submitResult({game:"treasure",cells:dug.slice()});
   }
-  ctx.submitProgress(0,"0/12手",true);
+  ctx.submitProgress(dug.length?dug.length*20+(14-bestDist()):0,
+    dug.length+"/12手",true);
   draw();
+  if(found||dug.length>=12)submit();
   var timer=setInterval(function(){
     if(ctx.nowHost()>=ctx.endsAt-50){
       if(!found)lastNote="時間切れ…宝はここ!";
@@ -12155,6 +12701,12 @@ function mountBalance(el,ctx){
   var windEl=el.querySelector("[data-balance-wind]");
   var noteEl=el.querySelector("[data-balance-note]");
   var phys={ballX:0,ballV:0,tilt:0};
+  /* ボールの位置・速度と判定済み時刻を保存し、入り直しても
+     中央へ戻れないようにする */
+  function saveState(){
+    ctx.saveSoon({ballX:phys.ballX,ballV:phys.ballV,tilt:phys.tilt,
+      simMs:simMs});
+  }
   var pointerTilt=0,hasPointer=false,keys={};
   var submitted=false,dead=false,cleared=false,deadAt=0,fallDir=1;
   var raf=0,lastT=performance.now(),lastProgressSec=-1,lastWindLevel=null;
@@ -12323,6 +12875,7 @@ function mountBalance(el,ctx){
     var sec=Math.floor(simMs/100);
     if(sec!==lastProgressSec&&!submitted){
       lastProgressSec=sec;
+      saveState();
       ctx.submitProgress(sec,
         (Math.floor(Math.min(simMs,BALANCE_LIMIT_MS)/100)/10).toFixed(1)+"秒");
     }
@@ -12368,6 +12921,15 @@ function mountBalance(el,ctx){
     if(progressMs>=BALANCE_LIMIT_MS){cleared=true;
       if(noteEl)noteEl.textContent="🎉 60秒クリア!";}
     else{dead=true;if(noteEl)noteEl.textContent="💥 落ちた!";}
+  }else if(ctx.saved&&typeof ctx.saved.simMs==="number"){
+    /* 保存したボールの状態から、離れていた時間を無操作で
+       シミュレーションして再開する */
+    phys.ballX=clamp(Number(ctx.saved.ballX)||0,-1,1);
+    phys.ballV=clamp(Number(ctx.saved.ballV)||0,-5,5);
+    phys.tilt=clamp(Number(ctx.saved.tilt)||0,-1,1);
+    simMs=clamp(Math.round(ctx.saved.simMs),0,
+      Math.max(0,Math.min(mountElapsed,BALANCE_LIMIT_MS)));
+    catchUp(mountElapsed);
   }else if(mountElapsed>1000&&mountElapsed>progressMs+1000){
     simMs=progressMs;
     catchUp(mountElapsed);
@@ -13532,6 +14094,17 @@ function mountSlide(el,ctx){
   var board=initial.slice();
   var optimal=slideOptimal(initial);
   var moves=[],submitted=false;
+  if(ctx.saved&&Array.isArray(ctx.saved.moves)){
+    /* 手順を再生して盤面を復元する(手数もそのまま) */
+    ctx.saved.moves.slice(0,10000).forEach(function(tile){
+      tile=safeInt(tile,1,8);
+      var ti=board.indexOf(tile),blank=board.indexOf(0);
+      var tx=ti%3,ty=Math.floor(ti/3),bx=blank%3,by=Math.floor(blank/3);
+      if(Math.abs(tx-bx)+Math.abs(ty-by)!==1)return;
+      board[blank]=tile;board[ti]=0;
+      moves.push(tile);
+    });
+  }
   var startAt=ctx.state.gameStartsAt;
   el.innerHTML='<div class="game-center" style="justify-content:flex-start">'+
     '<div class="xbold" style="display:flex;align-items:center;justify-content:center;gap:.5rem;flex-wrap:wrap;color:#fff">'+
@@ -13608,6 +14181,7 @@ function mountSlide(el,ctx){
       chain.push(board[cy*3+cx]);
     }
     chain.forEach(slideOne);
+    ctx.save({moves:moves});
     draw();
     reportProgress(false);
     if(slideIsSolved(board)){
@@ -13628,6 +14202,7 @@ function mountSlide(el,ctx){
   window.addEventListener("keydown",onKeyDown);
   draw();
   reportProgress(true);
+  if(slideIsSolved(board)&&moves.length){giveupBtn.hidden=true;submit();}
   var timer=setInterval(function(){
     if(ctx.nowHost()>=ctx.endsAt){
       clearInterval(timer);
@@ -13649,6 +14224,17 @@ function mountDial(el,ctx){
   var stagesData=isDialStages(ctx.state.dialStages)
     ?ctx.state.dialStages:generateDialStages();
   var stageIdx=0,rotated=0,targetRotated=0;
+  if(ctx.saved){
+    stageIdx=clamp(safeInt(ctx.saved.stageIdx,0,DIAL_STAGES.length),
+      0,DIAL_STAGES.length);
+    rotated=Math.max(0,Number(ctx.saved.rotated)||0);
+    targetRotated=Math.max(rotated,Number(ctx.saved.targetRotated)||0);
+  }
+  function saveState(soon){
+    var data={stageIdx:stageIdx,rotated:rotated,
+      targetRotated:targetRotated};
+    if(soon)ctx.saveSoon(data);else ctx.save(data);
+  }
   var pointer=null,keyHeld=false,keyHoldMs=0;
   var submitted=false,unlockFlashAt=0;
   /* カクカク動かすための状態。rotatedは目盛りの位置だけを取り、
@@ -13767,6 +14353,7 @@ function mountDial(el,ctx){
   }
   function unlock(){
     stageIdx++;
+    saveState(false);
     rotated=0;targetRotated=0;displayRotated=0;
     stepBudget=1e9;lastStepAt=0;lastInputAt=0;
     inRange=false;inRangeSince=0;
@@ -13784,6 +14371,7 @@ function mountDial(el,ctx){
     try{
       if(navigator.vibrate)navigator.vibrate([30,40,30]);
     }catch(err){}
+    saveState(false);
     if(stageIdx>=DIAL_STAGES.length){
       giveupBtn.hidden=true;
       submit();
@@ -13850,7 +14438,9 @@ function mountDial(el,ctx){
   window.addEventListener("keydown",onKeyDown);
   window.addEventListener("keyup",onKeyUp);
   giveupBtn.addEventListener("click",function(){submit();});
+  displayRotated=rotated;
   reportProgress(true);
+  if(stageIdx>=DIAL_STAGES.length){giveupBtn.hidden=true;submit();}
   var raf=0,lastFrame=performance.now(),lastProgressAt=0;
   function loop(t){
     var dtMs=Math.min(100,Math.max(0,t-lastFrame));lastFrame=t;
@@ -13919,6 +14509,7 @@ function mountDial(el,ctx){
         lastProgressAt=t;
         reportProgress(false);
       }
+      saveState(true);
     }
     if(ended)submit();
     var g=canvas.getContext("2d");
@@ -14166,6 +14757,18 @@ function mountRace(el,ctx){
   var startAt=ctx.state.gameStartsAt;
   var pos={x:course.start.x,y:course.start.y},vel={x:0,y:0};
   var passed=0,submitted=false,finishMs=0,popups=[];
+  if(ctx.saved){
+    if(ctx.saved.pos){
+      pos.x=clamp(Number(ctx.saved.pos.x)||course.start.x,0,1);
+      pos.y=clamp(Number(ctx.saved.pos.y)||course.start.y,0,1);
+    }
+    passed=clamp(safeInt(ctx.saved.passed,0,total),0,total);
+    finishMs=safeInt(ctx.saved.finishMs,0,45000);
+  }
+  function saveState(soon){
+    var data={pos:pos,passed:passed,finishMs:finishMs};
+    if(soon)ctx.saveSoon(data);else ctx.save(data);
+  }
   el.innerHTML='<div class="versus-wrap">'+
     '<div class="versus-area game-area" data-race-area role="application" '+
       'aria-label="チェックポイントレースのコース。ドラッグで移動方向を指定">'+
@@ -14250,9 +14853,11 @@ function mountRace(el,ctx){
         report(true);
         if(passed>=total){
           finishMs=Math.round(clamp(elapsed,0,45000));
+          saveState(false);
           submit();
-        }
+        }else saveState(false);
       }else report(false);
+      if(!submitted)saveState(true);
     }
     if(!submitted&&elapsed>=45000)submit();
     draw(t,elapsed);
@@ -14357,6 +14962,7 @@ function mountRace(el,ctx){
         X(0.5),Y(0.5));
     }
   }
+  if(passed>=total)submit();
   raf=requestAnimationFrame(loop);
   return{
     update:function(state){ctx.state=state;},
@@ -14637,6 +15243,11 @@ function mountOrigami(el,ctx){
     ?fromState.slice(0,ORIGAMI_QUESTION_COUNT)
     :origamiGenerateQuestions();
   var idx=0,correct=0,misses=0,submitted=false,locked=false;
+  if(ctx.saved){
+    idx=safeInt(ctx.saved.idx,0,100000);
+    correct=safeInt(ctx.saved.correct,0,100000);
+    misses=safeInt(ctx.saved.misses,0,100000);
+  }
   var startAt=ctx.state.gameStartsAt;
   el.innerHTML='<div class="game-center" style="justify-content:flex-start;gap:.5rem;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))">'+
     '<div class="xbold" style="color:#fff;display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center">'+
@@ -14708,11 +15319,14 @@ function mountOrigami(el,ctx){
     ensureAudio();
     if(i===q.answer){
       correct++;
+      ctx.save({idx:idx+1,correct:correct,misses:misses});
       if(audioCtx)playClick(audioCtx.currentTime,true);
       report(true);
       advance();
     }else{
       misses++;locked=true;
+      /* 正解を見た問題には入り直しても答え直せない */
+      ctx.save({idx:idx+1,correct:correct,misses:misses});
       show(i);report(true);
       setTimeout(function(){
         locked=false;
@@ -14729,7 +15343,8 @@ function mountOrigami(el,ctx){
       clearInterval(timer);submit();
     }
   },200);
-  show(null);report(true);
+  if(idx>=questions.length){show(null);submit();}
+  else{show(null);report(true);}
   return{
     update:function(state){ctx.state=state;},
     destroy:function(){clearInterval(timer);submit();}
@@ -14787,6 +15402,22 @@ function mountFukuwarai(el,ctx){
   var placed=[null,null,null,null,null,null,null,null];
   var step=0,submitted=false,revealed=false,previewDone=false;
   var cursor={x:0.5,y:0.5};
+  if(ctx.saved){
+    if(Array.isArray(ctx.saved.placed))
+      ctx.saved.placed.slice(0,8).forEach(function(p,i){
+        if(p&&typeof p.x==="number"&&typeof p.y==="number")
+          placed[i]={x:clamp(p.x,0,1),y:clamp(p.y,0,1)};
+      });
+    step=clamp(safeInt(ctx.saved.step,0,8),0,8);
+    if(ctx.saved.cursor)
+      cursor={x:clamp(Number(ctx.saved.cursor.x)||0.5,0.03,0.97),
+        y:clamp(Number(ctx.saved.cursor.y)||0.5,0.03,0.97)};
+    if(step>=8)revealed=true;
+  }
+  function saveState(soon){
+    var data={placed:placed,step:step,cursor:cursor};
+    if(soon)ctx.saveSoon(data);else ctx.save(data);
+  }
   var startAt=ctx.state.gameStartsAt;
   el.innerHTML='<div class="game-center" style="justify-content:flex-start;gap:.5rem;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))">'+
     '<div class="xbold" style="color:#fff"><span class="pill ghost" data-fuku-label></span></div>'+
@@ -14911,6 +15542,7 @@ function mountFukuwarai(el,ctx){
     placed[order[step]]={x:cursor.x,y:cursor.y};
     step++;
     cursor={x:0.5,y:0.5};
+    saveState(false);
     ensureAudio();
     if(audioCtx)playClick(audioCtx.currentTime,step>=8);
     report(true);
@@ -14926,6 +15558,7 @@ function mountFukuwarai(el,ctx){
     var rect=area.getBoundingClientRect();
     cursor.x=clamp((e.clientX-rect.left)/rect.width,0.03,0.97);
     cursor.y=clamp((e.clientY-rect.top)/rect.height,0.03,0.97);
+    saveState(true);
     draw();
   }
   area.addEventListener("pointerdown",function(e){
@@ -14958,6 +15591,7 @@ function mountFukuwarai(el,ctx){
     }
   },100);
   refresh();report(true);
+  if(revealed)submit();
   return{
     update:function(state){ctx.state=state;},
     destroy:function(){clearInterval(timer);fit.destroy();submit();}
@@ -14972,6 +15606,22 @@ function mountSnowball(el,ctx){
   var targetX=null,keys={},touchId=null;
   var radius=SNOW_MIN_R,submitted=false,invulnUntil=0,popups=[];
   var finished=false,vanished=false,finishMs=0,hits=0;
+  if(ctx.saved){
+    x=clamp(Number(ctx.saved.x)||0.5,0,1);
+    dist=clamp(Number(ctx.saved.dist)||0,0,SNOW_COURSE_LENGTH);
+    speed=Math.max(0,Number(ctx.saved.speed)||snowTargetSpeed(dist));
+    radius=clamp(Number(ctx.saved.radius)||SNOW_MIN_R,0,SNOW_MAX_R);
+    hits=safeInt(ctx.saved.hits,0,10000);
+    finished=!!ctx.saved.finished;
+    vanished=!!ctx.saved.vanished;
+    finishMs=safeInt(ctx.saved.finishMs,0,SNOW_DURATION_MS);
+    if(vanished)radius=0;
+  }
+  function saveState(soon){
+    var data={x:x,dist:dist,speed:speed,radius:radius,hits:hits,
+      finished:finished,vanished:vanished,finishMs:finishMs};
+    if(soon)ctx.saveSoon(data);else ctx.save(data);
+  }
   var trail=[];
   /* 動く障害物の位置はゲーム開始からの経過秒で決まる(全員共通)。
      viewSpanは速くなるほど少し引いて、先の見える時間を保つ */
@@ -15047,6 +15697,7 @@ function mountSnowball(el,ctx){
       statusEl.textContent=Math.round(dist*10)+
         "m地点で雪玉が消えちゃった…";
     }
+    saveState(false);
     report(true);
     submit();
   }
@@ -15093,6 +15744,7 @@ function mountSnowball(el,ctx){
             if(Math.hypot(dx,dd)<radius+o.r*0.85){
               hits++;
               radius=snowAfterHit(radius,o.kind);
+              saveState(false);
               speed*=0.45;
               invulnUntil=t+1000;
               ensureAudio();
@@ -15115,6 +15767,7 @@ function mountSnowball(el,ctx){
       }
       trail.push({x:x,d:dist,r:radius});
       if(trail.length>90)trail.shift();
+      if(!submitted)saveState(true);
       report(false);
     }
     if(!submitted&&elapsed>=SNOW_DURATION_MS){
@@ -15311,6 +15964,7 @@ function mountSnowball(el,ctx){
     });
   }
   report(true);
+  if(finished||vanished)submit();
   raf=requestAnimationFrame(loop);
   return{
     update:function(state){ctx.state=state;},
