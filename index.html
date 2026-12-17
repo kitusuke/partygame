@@ -328,7 +328,7 @@ button.exclude-chip:active{transform:scale(.97);}
 .rank-badge{width:3rem;height:3rem;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:999px;font-size:1.375rem;font-weight:800;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 2px rgba(255,255,255,.65),0 2px 6px rgba(0,0,0,.18);}
 .rank-badge.small{width:2rem;height:2rem;display:inline-flex;font-size:1rem;vertical-align:middle;margin-right:.4rem;}
 .final-table-wrap{position:relative;margin-top:1rem;overflow-x:auto;border-radius:1.5rem;background:rgba(255,255,255,.96);box-shadow:0 10px 25px rgba(0,0,0,.2);}
-.final-table{width:100%;text-align:center;font-weight:700;color:#1e3a5f;border-collapse:collapse;}
+.final-table{width:100%;table-layout:fixed;text-align:center;font-weight:700;color:#1e3a5f;border-collapse:collapse;}
 .final-table th{background:#e0f2fe;font-size:.875rem;padding:.5rem .25rem;}
 .final-table td{padding:.5rem .15rem;}
 .final-table tr.rank-1{background:linear-gradient(90deg,#fef3c7,#fde68a);}
@@ -7931,7 +7931,7 @@ function computeTotals(state){
   var gameTotal=Math.max(state.playlist.length,state.results.length);
   function emptyRanks(){var a=[];for(var i=0;i<gameTotal;i++)a.push(null);return a;}
   var map={},order=[];
-  /* 観戦者は順位合計に含めない。プレイヤーに戻った人は含まれる */
+  /* 観戦者はスコア合計に含めない。プレイヤーに戻った人は含まれる */
   state.players.forEach(function(p){
     if(p.spectator)return;
     map[p.id]={playerId:p.id,name:p.name,seat:p.seat,isCpu:p.isCpu,
@@ -7947,9 +7947,11 @@ function computeTotals(state){
   });
   var list=order.map(function(id){return map[id];});
   list.forEach(function(t){
-    /* 途中参加・観戦から復帰した人が参加していないゲームは、
-       そのゲームの参加人数と同じ最下位として扱い、合計にも
-       加える(出ないことで合計が小さくなるのを防ぐ)。
+    /* スコアは各ゲームで「参加人数-順位+1」点(1位が最大、
+       最下位が1点)の合計で、大きいほど上位。
+       途中参加・観戦から復帰した人が参加していないゲームは、
+       そのゲームの参加人数と同じ最下位として扱うので1点になる
+       (出ないことで有利になるのを防ぐ)。
        複数人が欠場していたら全員同順位の最下位になる */
     t.total=0;
     state.results.forEach(function(result){
@@ -7957,15 +7959,15 @@ function computeTotals(state){
         t.ranks[result.gameIndex]=Math.max(1,result.entries.length);
         t.absent[result.gameIndex]=true;
       }
-      t.total+=t.ranks[result.gameIndex];
+      t.total+=Math.max(1,Math.max(1,result.entries.length)
+        -t.ranks[result.gameIndex]+1);
     });
-    t.finalRank=1+list.filter(function(o){return o.total<t.total;}).length;
   });
-  /* finalRankはtotal確定後に付け直す */
+  /* finalRankは全員のtotal確定後に付ける(大きいほど上位) */
   list.forEach(function(t){
-    t.finalRank=1+list.filter(function(o){return o.total<t.total;}).length;
+    t.finalRank=1+list.filter(function(o){return o.total>t.total;}).length;
   });
-  list.sort(function(a,b){return a.total-b.total||a.seat-b.seat;});
+  list.sort(function(a,b){return b.total-a.total||a.seat-b.seat;});
   return list;
 }
 
@@ -8149,7 +8151,7 @@ function renderEntry(){
         return '<span style="background-color:'+g.color+'" aria-hidden="true">'+g.emoji+"</span>";
       }).join("")+"</div>"+
       '<h1 class="title">パーティーゲーム</h1>'+
-      '<p class="lead">ミニゲームで順位を競おう!<br>順位の合計が一番小さい人の勝ち<br>ゲーム数と順番はホストが選べます</p>'+
+      '<p class="lead">ミニゲームで順位を競おう!<br>スコア(人数-順位+1の合計)が一番大きい人の勝ち<br>ゲーム数と順番はホストが選べます</p>'+
       '<p style="margin:.6rem 0 0"><span class="pill online-pill" data-online-count role="status">'+esc(onlineLabel())+"</span></p>"+
     "</div>"+
     '<div class="card" style="margin-top:1.25rem;width:100%">'+
@@ -8258,7 +8260,7 @@ function renderLobby(state){
   }else{
     html+='<p class="waiting pop-in">ホストの開始を待っています…</p>';
   }
-  html+='<p class="small bold" style="margin-top:.75rem;text-align:center;color:rgba(255,255,255,.92)">全'+state.gameCount+"ゲーム・順位合計が一番小さい人の勝ち</p>"+
+  html+='<p class="small bold" style="margin-top:.75rem;text-align:center;color:rgba(255,255,255,.92)">全'+state.gameCount+"ゲーム・スコアが一番大きい人の勝ち</p>"+
     "</div></div>";
   setScreen("lobby",settingsSig(state),html,true);
 }
@@ -8486,7 +8488,7 @@ function renderIntro(state){
     "</div>";
   if(state.results.length>0){
     html+='<div class="card-light" style="margin-top:.75rem;padding:.75rem">'+
-      '<div class="xbold" style="margin-bottom:.25rem">現在の順位合計(小さいほど有利)</div>'+
+      '<div class="xbold" style="margin-bottom:.25rem">現在のスコア(大きいほど有利)</div>'+
       '<div class="totals">'+totals.map(function(t){
         return '<span style="background-color:'+seatColor(t.seat).soft+'">'+esc(t.name)+": "+t.total+"</span>";
       }).join("")+"</div></div>";
@@ -8639,7 +8641,7 @@ function renderResult(state){
               :"")+
           "</div>"+
           '<div style="text-align:right;flex-shrink:0">'+
-            '<div class="bold" style="font-size:.75rem;color:#3d546e">順位合計</div>'+
+            '<div class="bold" style="font-size:.75rem;color:#3d546e">スコア</div>'+
             '<div class="xbold" style="font-size:1.5rem">'+(total?total.total:"-")+"</div>"+
           "</div></div>";
       }).join("")+
@@ -8715,9 +8717,10 @@ function renderFinal(state){
       '<h2 style="margin:.25rem 0 0;font-size:1.875rem;font-weight:800;color:#fff;text-shadow:0 3px 0 rgba(30,58,95,.4)">優勝は…</h2>'+
       '<div style="margin-top:.25rem;font-size:2.25rem;font-weight:800;color:#fef08a;text-shadow:0 3px 0 rgba(30,58,95,.45);overflow-wrap:anywhere">'+
         winners.map(function(w){return esc(w.name);}).join(" &amp; ")+"!</div>"+
-      '<p class="bold" style="color:#fff;margin:.25rem 0 0">全'+state.playlist.length+"ゲーム・順位合計 "+(winners[0]?winners[0].total:"-")+" で優勝</p>"+
+      '<p class="bold" style="color:#fff;margin:.25rem 0 0">全'+state.playlist.length+"ゲーム・スコア "+(winners[0]?winners[0].total:"-")+" で優勝</p>"+
     "</div>"+
-    '<div class="final-table-wrap"><table class="final-table" style="min-width:'+(128+state.playlist.length*38)+'px">'+
+    '<div class="final-table-wrap"><table class="final-table" style="min-width:'+(160+state.playlist.length*38)+'px">'+
+      "<colgroup><col>"+state.playlist.map(function(){return '<col style="width:38px">';}).join("")+'<col style="width:64px"></colgroup>'+
       "<thead><tr><th style=\"text-align:left;padding-left:.5rem\">プレイヤー</th>"+
       state.playlist.map(function(id,i){
         var g=gameById(id);
@@ -8725,11 +8728,11 @@ function renderFinal(state){
           '<span style="display:block;font-size:1.125rem;line-height:1.2" aria-hidden="true">'+g.emoji+"</span>"+
           '<span style="display:block;font-size:.625rem;line-height:1.2;color:#5b7a99">'+(i+1)+"</span></th>";
       }).join("")+
-      '<th style="padding-right:.5rem">合計</th></tr></thead><tbody>'+
+      '<th style="text-align:right;padding-right:.75rem">スコア</th></tr></thead><tbody>'+
       totals.map(function(t){
         return '<tr class="rank-'+(t.finalRank<=3?t.finalRank:"other")+
           (t.playerId===UI.playerId?" me":"")+'">'+
-          '<td style="text-align:left;padding-left:.5rem;max-width:9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+
+          '<td style="text-align:left;padding-left:.5rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+
             '<span class="rank-badge small" role="img" aria-label="'+t.finalRank+'位" '+
               'style="background-color:'+seatColor(t.seat).main+
               ';color:'+readableTextOn(seatColor(t.seat).main)+'">'+
@@ -8745,13 +8748,13 @@ function renderFinal(state){
                 ?'<span style="display:block;font-size:.625rem;line-height:1.2;color:#b91c1c;font-weight:800">不参加</span>'
                 :"")+"</td>";
           }).join("")+
-          '<td class="xbold" style="font-size:1.25rem;font-variant-numeric:tabular-nums;padding-right:.5rem">'+t.total+"</td>"+
+          '<td class="xbold" style="font-size:1.25rem;font-variant-numeric:tabular-nums;text-align:right;padding-right:.75rem">'+t.total+"</td>"+
         "</tr>";
       }).join("")+
       "</tbody></table></div>"+
-    '<p class="small bold" style="position:relative;margin-top:.5rem;text-align:center;color:#fff">各ゲームの順位の合計が小さいほど上位です'+
+    '<p class="small bold" style="position:relative;margin-top:.5rem;text-align:center;color:#fff">スコアは各ゲームで「人数-順位+1」点の合計で、大きいほど上位です'+
       (totals.some(function(t){return t.absent.some(function(a){return a;});})
-        ?"<br>途中参加・観戦で不参加だったゲームは最下位として合計しています":"")+"</p>"+
+        ?"<br>途中参加・観戦で不参加だったゲームは最下位(1点)としてスコアに加えています":"")+"</p>"+
     (stateSpectators(state).length
       ?'<p class="bold" style="position:relative;margin-top:.25rem;text-align:center;color:#fff">👀 観戦: '+
         stateSpectators(state).map(function(p){return esc(p.name);}).join("、")+"</p>"
