@@ -491,9 +491,9 @@ var GAMES=[
    "初期配置は全員同じで、最少手数は12〜20手。制限時間75秒",
    "完成した人は手数が少ない順、同手数なら時間が短い順。未完成の人は正しい位置のタイル数が多い順、次に手数が少ない順"]},
  {id:"dial",title:"ダイヤル金庫",emoji:"🔐",color:"#475569",duration:90000,scoreMax:1000000000,rules:[
-   "金庫のダイヤルを指で円を描くように回そう。正解の位置は見えません。あたりの位置に入った瞬間に、カチッという音と光で知らせます。ダイヤルには最高速度があり、速く回しても1周約1.5秒が最速です",
+   "金庫のダイヤルを指で円を描くように回そう。ダイヤルは滑らかには回らず、目盛りごとにカチッ、カチッと段階的に進みます。正解の位置は見えません。あたりの目盛りに来た瞬間だけ、目盛りの小さな音とは違う大きなカチッという音と光で知らせます。ダイヤルには最高速度があり、速く回しても1周約1.5秒が最速です",
    "銅(目盛り8)→銀(12)→金(16)→プラチナ(20)→ダイヤモンド(24)の5段階。進むほど目盛りが細かく、許容範囲も狭くなります。解錠するたびに回す向きが逆になります(時計回り→反時計回り→時計回り…)。画面の矢印が今の向きです。PCは時計回りが→キー、反時計回りが←キーの長押しでも回せます",
-   "カチッと鳴ったら、その場で止めれば開きます。ゆっくり回せば1周で開けられますが、速く回すとあたりの範囲を通り過ぎてしまいます。範囲から出ると光は消え、もう1周して再び入るとまたカチッと鳴ります。逆向きには回らないので、行き過ぎたら戻せません",
+   "大きくカチッと鳴って光ったら、その場で止めれば開きます。ゆっくり回せば1周で開けられますが、速く回すとあたりの目盛りを通り過ぎてしまいます。通り過ぎると光は消え、もう1周して再び来るとまた大きく鳴ります。逆向きには回らないので、行き過ぎたら戻せません",
    "制限時間90秒。5個全部開けた人は時間順、開けきれなかった人は開けた個数→正解位置までの近さで順位付け。正解位置は全員同じです"]},
  {id:"turf",title:"陣取りバトル",emoji:"🎨",color:"#db2777",duration:30000,scoreMax:576,rules:[
    "全員が同じフィールドを動き回る対戦アクション! 通った場所が自分の色に塗られていきます",
@@ -1698,9 +1698,15 @@ function slideProgressValue(correct,moves){
 }
 
 /* ダイヤル金庫: 銅→銀→金→プラチナ→ダイヤモンドの5段階。
-   正解位置は見えず、あたりの範囲(正解位置±tol)に入った瞬間に
-   カチッという音と光で知らせる。その場で止めれば開くので、
-   ゆっくり回せば1周で開けられる。速く回すと範囲を通り過ぎる。
+   ダイヤルは滑らかに回らず、目盛り(360/ticks度)ごとに
+   カチッと段階的に進む。刻みの位置は「あたりの中心にちょうど
+   目盛りが来る」ように合わせるので、1周に1つだけあたりの
+   範囲(正解位置±tol)内の目盛りがあり、そこに止めれば開く
+   (目盛り間隔は許容範囲の幅より広いため、単純に刻むと
+   範囲を飛び越えて止まれない段階が出てしまう)。
+   正解位置は見えず、あたりの目盛りに来た瞬間だけ、目盛りの
+   小さなクリック音とは違う大きな音と光で知らせる。
+   ゆっくり回せば1周で開けられる。速く回すと通り過ぎる。
    回す向きは段階ごとに交互(偶数段階=時計回り、奇数段階=反時計回り)。
    逆向きには回らない。rotatedは「今の向きに回した角度」なので
    向きによらず増え続け、表示角度だけ向きで反転する。
@@ -1771,6 +1777,22 @@ function dialProgressValue(opened,remainDeg){
   if(!isFinite(remain))remain=360;
   return clamp(Math.round(opened)||0,0,DIAL_STAGES.length)*1000+
     Math.round((360-remain)/360*999);
+}
+/* CPUの段階ごとの開錠時間の中央値(秒)と、行き過ぎて1周する確率。
+   後半ほど目盛りが増えて許容範囲が狭くなり、慎重に回す分だけ
+   1段階にかかる時間が長くなる(銅→ダイヤモンドで約2.3倍)。
+   完成時間の中央値の目安: よわい約45秒/ふつう約27秒/つよい約21秒。
+   つよいは以前約17秒で、人間が1周で止めても勝ちにくかったため
+   各段階を延ばし、行き過ぎ確率も少し上げた(2026-12-17)。
+   その後約25秒では遅すぎたため、後半ほど長くなる配分は保ったまま
+   各段階を縮めて中央値約21秒にした(2026-12-17)。
+   CPUの進捗表示(開錠数の増え方)もこの配分に合わせる */
+function dialCpuConf(level){
+  return level==="weak"
+    ?{median:[4.5,5.5,7,9,11],overP:0.30}
+    :level==="strong"
+    ?{median:[2.2,2.7,3.3,4.1,5.2],overP:0.12}
+    :{median:[2.8,3.4,4.2,5.2,6.5],overP:0.18};
 }
 
 
@@ -4943,11 +4965,7 @@ function cpuPlan(gameId,level,data){
        +合わせ時間」を下回らない。回す向きは段階ごとに交互だが
        回す角度は同じなので、時間分布は向きによらない */
     var dstages=isDialStages(data)?data:generateDialStages();
-    var dconf=level==="weak"
-      ?{median:[4.5,5.5,7,9,11],overP:0.30}
-      :level==="strong"
-      ?{median:[1.9,2.3,2.8,3.5,4.4],overP:0.07}
-      :{median:[2.8,3.4,4.2,5.2,6.5],overP:0.18};
+    var dconf=dialCpuConf(level);
     var elapsedSec=0,opened=0,remainDeg=360;
     for(var di=0;di<DIAL_STAGES.length;di++){
       var med=dconf.median[di];
@@ -5930,9 +5948,20 @@ function cpuProgress(p,room,now){
     var dFinalOpened=dSolved?DIAL_STAGES.length
       :clamp(Math.floor(target/100000000),0,DIAL_STAGES.length);
     var dFrac=fracOf(Math.min(p.cpuFinishOffset||duration,duration),1.0);
-    var dOpenedNow=elapsed>=p.cpuFinishOffset?dFinalOpened
-      :Math.min(dFinalOpened,Math.floor(
-          (dSolved?DIAL_STAGES.length:dFinalOpened+0.6)*dFrac));
+    /* 開錠数は均等ペースでなく、段階ごとの所要時間の配分で増やす。
+       後半の段階ほど時間がかかるので、開錠の間隔も後半ほど長くなる。
+       未完のときは、開けきれなかった段階の分までを全体として配分する */
+    var dMedians=dialCpuConf(p.cpuLevel).median;
+    var dSpanStages=dSolved?DIAL_STAGES.length
+      :Math.min(DIAL_STAGES.length,dFinalOpened+1);
+    var dTotalMed=0;
+    for(var dsi=0;dsi<dSpanStages;dsi++)dTotalMed+=dMedians[dsi];
+    var dOpenedNow=0,dCumMed=0;
+    for(var dsj=0;dsj<dFinalOpened;dsj++){
+      dCumMed+=dMedians[dsj];
+      if(dFrac>=dCumMed/dTotalMed)dOpenedNow=dsj+1;
+    }
+    if(elapsed>=p.cpuFinishOffset)dOpenedNow=dFinalOpened;
     return{progress:dialProgressValue(dOpenedNow,180),
       label:"🔓"+dOpenedNow+"/"+DIAL_STAGES.length};
   }
@@ -12904,10 +12933,16 @@ function mountDial(el,ctx){
     ?ctx.state.dialStages:generateDialStages();
   var stageIdx=0,rotated=0,targetRotated=0;
   var pointer=null,keyHeld=false,keyHoldMs=0;
-  var velocity=0,stillMs=0,submitted=false,unlockFlashAt=0;
-  /* inRange=あたりの範囲に入っている。入った瞬間にカチッと鳴って
-     光り、出たら光が消える。再び入ったらまた鳴る */
-  var inRange=false;
+  var submitted=false,unlockFlashAt=0;
+  /* カクカク動かすための状態。rotatedは目盛りの位置だけを取り、
+     目盛り1つ分進むごとに小さなクリック音がする。displayRotatedは
+     描画用で、次の目盛りへ少しだけ寄ってからカチッと跳ぶ。
+     stepBudgetは最高速度240度/秒の制限用(目盛り1つ分まで溜まる) */
+  var displayRotated=0,stepBudget=1e9,lastStepAt=0,lastTickAt=0;
+  var lastInputAt=0;
+  /* inRange=あたりの目盛りにいる。来た瞬間に大きなカチッと鳴って
+     光り、通り過ぎたら光が消える。再び来たらまた鳴る */
+  var inRange=false,inRangeSince=0;
   var wrongHintUntil=0;
   /* 今の段階の回転方向: +1=時計回り、-1=反時計回り。解錠のたびに逆転 */
   function dir(){return stageIdx%2===0?1:-1;}
@@ -12915,7 +12950,7 @@ function mountDial(el,ctx){
   el.innerHTML='<div class="dial-wrap">'+
     '<div class="dial-stages" data-dial-stages></div>'+
     '<div class="dial-area game-area" data-dial-area role="application" '+
-      'aria-label="ダイヤル金庫。矢印の向きに指で円を描くように回して、あたりの位置でカチッと鳴ったらその場で止める。解錠するたびに回す向きが逆になる">'+
+      'aria-label="ダイヤル金庫。矢印の向きに指で円を描くように回すと目盛りごとにカチッと進み、あたりの目盛りで大きく鳴って光ったらその場で止める。解錠するたびに回す向きが逆になる">'+
       '<canvas data-dial-canvas aria-hidden="true"></canvas>'+
     "</div>"+
     '<p class="small bold" data-dial-hint style="padding-top:.25rem;margin:0;text-align:center;color:#fff"></p>'+
@@ -12953,7 +12988,7 @@ function mountDial(el,ctx){
       hintEl.textContent=stageIdx>=DIAL_STAGES.length
         ?"全部開いた!"
         :"今は"+(dir()>0?"↻ 時計回り":"↺ 反時計回り")+
-          "。あたりの位置に入るとカチッと鳴って光るから、その場で止めよう!"+
+          "。目盛りごとにカチッと進むよ。あたりでは大きく鳴って光るから、その場で止めよう!"+
           " 速く回すと通り過ぎるよ。PCは"+(dir()>0?"→":"←")+
           "キー長押しでも回せます";
     }
@@ -12966,6 +13001,40 @@ function mountDial(el,ctx){
   function remainDeg(){
     if(stageIdx>=DIAL_STAGES.length)return 0;
     return dialRemainDeg(phaseDeg(),DIAL_STAGES[stageIdx].tol);
+  }
+  /* 目盛り1つ分の角度。今の段階の目盛り数に合わせるので
+     後半ほど細かく刻む(銅45度→ダイヤモンド15度) */
+  function stepDeg(){
+    return 360/DIAL_STAGES[Math.min(stageIdx,DIAL_STAGES.length-1)].ticks;
+  }
+  /* 次の目盛りの位置。刻みは「あたりの中心(rotated=travel)に
+     ちょうど目盛りが来る」位置に合わせる。最初の目盛りは
+     travelを目盛り間隔で割った余りの位置で、以後は間隔ごと。
+     隣の目盛りは許容範囲の外なので、あたりの目盛りは1周に1つだけ */
+  function nextDetent(){
+    var step=stepDeg();
+    var travel=stagesData[Math.min(stageIdx,DIAL_STAGES.length-1)].travel;
+    var offset=travel%step;
+    if(rotated<offset-1e-9)return offset;
+    return offset+(Math.floor((rotated-offset)/step+1e-9)+1)*step;
+  }
+  /* 目盛り1つ分の小さなクリック音。あたりの大きなカチッ
+     (playClickのaccent+光+振動25ms)とは、音の高さ・大きさ・
+     長さのどれも変えて区別する */
+  function playTick(){
+    if(!audioCtx||soundMuted)return;
+    try{
+      var at=audioCtx.currentTime;
+      var osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+      osc.type="square";
+      osc.frequency.setValueAtTime(2100,at);
+      osc.frequency.exponentialRampToValueAtTime(950,at+0.025);
+      gain.gain.setValueAtTime(0.0001,at);
+      gain.gain.exponentialRampToValueAtTime(0.09,at+0.003);
+      gain.gain.exponentialRampToValueAtTime(0.001,at+0.035);
+      osc.connect(gain);gain.connect(masterGain||audioCtx.destination);
+      osc.start(at);osc.stop(at+0.05);
+    }catch(err){}
   }
   function reportProgress(force){
     /* 進捗は開けた個数だけ。正解位置までの近さは出さない
@@ -12981,8 +13050,9 @@ function mountDial(el,ctx){
   }
   function unlock(){
     stageIdx++;
-    rotated=0;targetRotated=0;velocity=0;stillMs=0;
-    inRange=false;
+    rotated=0;targetRotated=0;displayRotated=0;
+    stepBudget=1e9;lastStepAt=0;lastInputAt=0;
+    inRange=false;inRangeSince=0;
     /* 次の段階は逆回転。キーを押しっぱなしでも勝手に回らないように */
     keyHeld=false;keyHoldMs=0;
     unlockFlashAt=performance.now();
@@ -13027,8 +13097,10 @@ function mountDial(el,ctx){
     /* 今の段階の向きの回転だけ受け付ける。逆向きでは進まないし戻せない。
        最高速度を超える分は溜め込まず捨てる(指を止めたらすぐ止まる) */
     var step=delta*dir();
-    if(step>0&&!submitted)
+    if(step>0&&!submitted){
       targetRotated=Math.min(targetRotated+step,rotated+DIAL_MAX_LEAD);
+      lastInputAt=performance.now();
+    }
     else if(step<-3&&!submitted)
       wrongHintUntil=performance.now()+900;
   }
@@ -13073,45 +13145,58 @@ function mountDial(el,ctx){
          最速は指で回すときと同じ最高速度まで */
       var keySpeed=45+(DIAL_MAX_SPEED-45)*clamp(keyHoldMs/1200,0,1);
       targetRotated+=keySpeed*dt;
+      lastInputAt=t;
     }
     if(!submitted&&!ended){
-      var before=rotated;
-      var maxStep=DIAL_MAX_SPEED*dt;
-      rotated+=clamp(targetRotated-rotated,0,maxStep);
-      var instVel=dt>0?(rotated-before)/dt:0;
-      velocity=velocity*0.65+instVel*0.35;
       if(stageIdx<DIAL_STAGES.length){
-        /* あたりの範囲に入った瞬間にカチッという音と光(と振動)で
-           知らせる。範囲を出たら光は消え、再び入ったらまた鳴る。
-           近づいても音や色は変わらないので合図はこの1つだけ */
-        var nowInRange=remainDeg()===0&&rotated>0;
-        if(nowInRange&&!inRange){
-          if(audioCtx&&!soundMuted)
-            playClick(audioCtx.currentTime,true);
-          try{
-            if(navigator.vibrate)navigator.vibrate(25);
-          }catch(err){}
-        }
-        inRange=nowInRange;
-        /* 開錠判定: あたりの範囲内で止まったときだけ開く。
-           ゆっくり回せば1周目で止めて開けられる。
-           高速で通過しただけでは開かない */
-        if(inRange){
-          /* 指を離して、惰性で進んでも範囲内に止まるなら開く */
-          var coast=targetRotated-rotated;
-          var finalPhase=phaseDeg()+coast;
-          if(!pointer&&!keyHeld&&
-             dialRemainDeg(finalPhase,DIAL_STAGES[stageIdx].tol)===0){
-            unlock();
-          }else if(velocity<30){
-            stillMs+=dtMs;
-            if(stillMs>=180)unlock();
-          }else{
-            stillMs=0;
+        var step=stepDeg();
+        /* 目盛りごとにカチッと進む。最高速度240度/秒の制限は
+           「目盛り1つ分の予算が溜まるまで次へ進めない」形でかける。
+           止まっている間は予算が満タンになるので、ゆっくり回すときは
+           指が次の目盛りを越えた瞬間に進む。速く回しても
+           目盛りの間隔÷240秒より短い間隔では進まない */
+        stepBudget=Math.min(step,stepBudget+DIAL_MAX_SPEED*dt);
+        var nd=nextDetent();
+        if(targetRotated>=nd-1e-9&&stepBudget>=step-1e-9){
+          rotated=nd;
+          stepBudget-=step;
+          lastStepAt=t;
+          if(remainDeg()===0){
+            /* あたりの目盛り: 目盛りの小さな音とは違う大きな
+               カチッ+光+振動で知らせる */
+            if(audioCtx&&!soundMuted)
+              playClick(audioCtx.currentTime,true);
+            try{
+              if(navigator.vibrate)navigator.vibrate(25);
+            }catch(err){}
+          }else if(t-lastTickAt>=45){
+            /* 普通の目盛り: 小さなクリック音と短い振動 */
+            lastTickAt=t;
+            playTick();
+            try{
+              if(navigator.vibrate)navigator.vibrate(3);
+            }catch(err){}
           }
-        }else{
-          stillMs=0;
         }
+        var nowInRange=remainDeg()===0&&rotated>0;
+        if(nowInRange&&!inRange)inRangeSince=t;
+        inRange=nowInRange;
+        /* 開錠判定: あたりの目盛りで止まったときだけ開く。
+           次の目盛りまで入力が進んでいたら(行き過ぎ)開かず、
+           キー長押し中も開かない。ゆっくり回して止めれば
+           1周目で開けられる */
+        if(inRange){
+          var pending=targetRotated>=nextDetent()-1e-9;
+          var stopped=!keyHeld&&(!pointer||t-lastInputAt>=300);
+          if(!pending&&stopped&&t-inRangeSince>=120)unlock();
+        }
+        /* 描画位置: 次の目盛りへ少しだけ寄って(抵抗感)、
+           目盛りを越えたらカチッと跳んで小さく揺れて収まる */
+        var lean=clamp((targetRotated-rotated)/step,0,1)*step*0.15;
+        var wobble=0,stepAge=t-lastStepAt;
+        if(lastStepAt&&stepAge<170)
+          wobble=step*0.07*Math.sin(stepAge/22)*Math.exp(-stepAge/55);
+        displayRotated=rotated+lean+wobble;
       }
       if(t-lastProgressAt>800){
         lastProgressAt=t;
@@ -13156,8 +13241,9 @@ function mountDial(el,ctx){
       g.beginPath();g.arc(cx,cy,dialR,0,Math.PI*2);
       g.fillStyle=dialGrad;g.fill();
       g.strokeStyle="rgba(0,0,0,.35)";g.lineWidth=3;g.stroke();
-      /* 目盛り(ダイヤルと一緒に回る)。反時計回りの段階は表示も逆向き */
-      var baseAngle=(targetDeg+dir()*(rotated-travel)-90)*Math.PI/180;
+      /* 目盛り(ダイヤルと一緒に回る)。反時計回りの段階は表示も逆向き。
+         描画はdisplayRotatedで、目盛りごとにカクカク跳ぶ */
+      var baseAngle=(targetDeg+dir()*(displayRotated-travel)-90)*Math.PI/180;
       g.strokeStyle="rgba(15,23,42,.75)";
       for(var i=0;i<stage.ticks;i++){
         var a=baseAngle+i*(Math.PI*2/stage.ticks);
