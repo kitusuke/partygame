@@ -483,7 +483,7 @@ var GAMES=[
  {id:"snake",title:"ヘビサバイバル",emoji:"🐍",color:"#059669",duration:60000,scoreMax:60000,rules:[
    "全員が同じフィールドでヘビを操作する対戦アクション! ヘビは止まらず進み続け、長さは全員同じで時間とともにだんだん長くなります",
    "指を動かした方向に進みます。円を描くように動かすとその通りに曲がり、指を離しても最後の方向へ進み続けて止まりません(PCは矢印キー/WASD、2つ同時押しで斜めもOK)",
-   "自分の頭が他のヘビの体や自分の体に当たったら脱落。壁はなく、端を越えると反対側の壁から出てきます(体もつながって見えます)。最後まで生き残るか、60秒耐えたら最上位です",
+   "自分の頭が他のヘビの体や自分の体に当たったら脱落。壁はなく、端を越えると反対側の壁から出てきます(体もつながって見えます)。最後まで生き残るか、60秒耐えたら最上位です。人間が全員脱落してCPUだけが残ったらその時点で終了し、残ったCPUの順位は強さに応じた抽選(つよいほど上位になりやすい)で決まります",
    "頭同士がぶつかったときは、相手の頭の先により近い部分に触れた方だけが脱落します(ほぼ同じ近さなら両方脱落)",
    "通信はWebRTC直接接続を優先し、つながらない相手とはMQTT経由で自動的に切り替わります。画面右上に接続方式と遅延の目安が出ます"]},
  {id:"slide",title:"スライドパズル",emoji:"🧩",color:"#c026d3",duration:75000,scoreMax:100000000,rules:[
@@ -491,9 +491,9 @@ var GAMES=[
    "初期配置は全員同じで、最少手数は12〜20手。制限時間75秒",
    "完成した人は手数が少ない順、同手数なら時間が短い順。未完成の人は正しい位置のタイル数が多い順、次に手数が少ない順"]},
  {id:"dial",title:"ダイヤル金庫",emoji:"🔐",color:"#475569",duration:90000,scoreMax:1000000000,rules:[
-   "金庫のダイヤルを指で円を描くように時計回りに回そう。正解の位置は見えません。赤い線が正解の位置を通った瞬間だけ、カチッという音と光で知らせます(PCは→キー長押しでも回せます)。ダイヤルには最高速度があり、速く回しても1周約1.5秒が最速です",
+   "金庫のダイヤルを指で円を描くように時計回りに回そう。正解の位置は見えません。あたりの位置に入った瞬間に、カチッという音と光で知らせます(PCは→キー長押しでも回せます)。ダイヤルには最高速度があり、速く回しても1周約1.5秒が最速です",
    "銅(目盛り8)→銀(12)→金(16)→プラチナ(20)→ダイヤモンド(24)の5段階。進むほど目盛りが細かく、許容範囲も狭くなります",
-   "1周目でカチッの位置を覚えて、もう1周してその位置で止めると開きます。通過しただけ・1周目で止めただけでは開きません。ダイヤルは時計回りにしか回らないので、行き過ぎたら逆回転では戻せず、もう1周回して合わせ直しです",
+   "カチッと鳴ったら、その場で止めれば開きます。ゆっくり回せば1周で開けられますが、速く回すとあたりの範囲を通り過ぎてしまいます。範囲から出ると光は消え、もう1周して再び入るとまたカチッと鳴ります。ダイヤルは時計回りにしか回らないので、行き過ぎたら逆回転では戻せません",
    "制限時間90秒。5個全部開けた人は時間順、開けきれなかった人は開けた個数→正解位置までの近さで順位付け。正解位置は全員同じです"]},
  {id:"turf",title:"陣取りバトル",emoji:"🎨",color:"#db2777",duration:30000,scoreMax:576,rules:[
    "全員が同じフィールドを動き回る対戦アクション! 通った場所が自分の色に塗られていきます",
@@ -504,12 +504,12 @@ var GAMES=[
    "10秒ごとにラウンドが進む対戦アクション! 各ラウンド、生き残っている誰か1人に爆弾が渡され、10秒後に爆発して持っていた人が脱落します",
    "爆弾を持った鬼は、他の人に新たに触れた瞬間に爆弾を渡せます。重なり続けても爆弾は移らず、一度しっかり離れて触れ直したときだけ移ります。渡した直後の人には0.5秒間移りません。鬼になった直後は0.2秒スタンして動けません。鬼は少しだけ速く動けます",
    "フィールドには通れない岩が5個あります。岩を回り込んで追いかけたり、岩の陰に逃げ込んだりして駆け引きしよう",
-   "ドラッグで移動方向を指定(PCは矢印キー/WASD)。人数−1ラウンドで最後の1人が決まり、脱落が遅い順に順位付けします",
+   "ドラッグで移動方向を指定(PCは矢印キー/WASD)。人数−1ラウンドで最後の1人が決まり、脱落が遅い順に順位付けします。人間が全員脱落してCPUだけが残ったらその時点で終了し、残ったCPUの順位は強さに応じた抽選(つよいほど上位になりやすい)で決まります",
    "通信はWebRTC直接接続を優先し、つながらない相手とはMQTT経由で自動的に切り替わります。画面右上に接続方式と遅延の目安が出ます"]},
  {id:"sumo",title:"すもう",emoji:"🤼",color:"#92400e",duration:60000,scoreMax:6100000,rules:[
    "全員が円形の土俵の上で動き回る対戦アクション! 体当たりで相手を押し出そう。土俵の外に落ちたら脱落です",
-   "ドラッグで移動方向を指定(PCは矢印キー/WASD)。ぶつかったときは速度と向きで押し合いが決まります。中央が安全で、端では粘りが大事です",
-   "土俵は60秒かけて完全に縮んで消えます。収縮で土俵の外に出たら脱落するので、必ず決着がつきます。脱落が遅いほど上位です",
+   "ドラッグで移動方向を指定(PCは矢印キー/WASD)。相手に向かって押し続けると、組み合ったままじわじわ土俵際まで押し出せます。つよいCPUは正面ではなかなか動かないので、角度や体当たりの勢いで崩そう。中央が安全で、端では粘りが大事です",
+   "土俵は60秒かけて完全に縮んで消えます。収縮で土俵の外に出たら脱落するので、必ず決着がつきます。脱落が遅いほど上位です。人間が全員脱落してCPUだけが残ったらその時点で終了し、残ったCPUの順位は強さに応じた抽選(つよいほど上位になりやすい)で決まります",
    "通信はWebRTC直接接続を優先し、つながらない相手とはMQTT経由で自動的に切り替わります。画面右上に接続方式と遅延の目安が出ます"]},
  {id:"race",title:"チェックポイントレース",emoji:"🏁",color:"#0891b2",duration:45000,scoreMax:100000000,rules:[
    "自分の画面のコースを走るタイムアタック! チェックポイントが順番に表示されるので、キャラを動かして順に通過しよう。全員同じコース・同じ配置です",
@@ -600,10 +600,10 @@ var RANKING_TEXT={
  kaburi:"誰ともかぶらなかった人の中で数字が小さい順。かぶった人は全員最下位（参加人数と同じ順位）で同順位です。",
  treasure:"宝を発見した人を手数が少ない順。見つけられなかった人はその下で、最接近距離が小さい順です。同点は同順位です。",
  balance:"生存時間が長い順。60秒耐えたらクリアで最上位（クリア者は全員同順位）、同タイムは同順位です。",
- snake:"生き残った時間が長い順。60秒まで生き残った人は同順位で最上位です。判定はホストが行い、全員同じフィールドで競います。",
+ snake:"生き残った時間が長い順。60秒まで生き残った人は同順位で最上位です。人間が全員脱落してCPUだけが残ったらその時点で終了し、残ったCPUの順位は強さに応じた抽選(つよいほど上位になりやすい)で決まります。判定はホストが行い、全員同じフィールドで競います。",
  turf:"30秒終了時に塗ったマス数が多い順。同マス数は同順位です。判定はホストが行います。",
- bomb:"脱落が遅い順。最後の1人が1位です。判定はホストが行います。",
- sumo:"脱落が遅い順。60秒で決着しない場合は、生き残っている人の中で土俵の中心に近い順です。判定はホストが行います。",
+ bomb:"脱落が遅い順。最後の1人が1位です。人間が全員脱落してCPUだけが残ったらその時点で終了し、残ったCPUの順位は強さに応じた抽選(つよいほど上位になりやすい)で決まります。判定はホストが行います。",
+ sumo:"脱落が遅い順。60秒で決着しない場合は、生き残っている人の中で土俵の中心に近い順です。人間が全員脱落してCPUだけが残ったらその時点で終了し、残ったCPUの順位は強さに応じた抽選(つよいほど上位になりやすい)で決まります。判定はホストが行います。",
  race:"全チェックポイント通過のタイムが短い順。未完走の人は通過した数、次に次のチェックポイントへの近さで順位付けします。",
  origami:"正解数が多い順。同数ならミスが少ない順です。",
  fukuwarai:"正しい位置からのずれの合計が小さい順です。",
@@ -741,7 +741,7 @@ var GAME_EST_SECONDS={
   numbers:40, stroop:38, memory:53, catch:53, gauge:60,
   count:68, calc:38, whack:78, blackjack:33, color:78,
   dodge:46, target:68, kaburi:26, treasure:56, balance:56,
-  snake:75, slide:70, dial:85,
+  snake:75, slide:70, dial:50,
   turf:48, bomb:70, sumo:75, race:63, origami:78,
   fukuwarai:63, snowball:52
 };
@@ -1698,12 +1698,12 @@ function slideProgressValue(correct,moves){
 }
 
 /* ダイヤル金庫: 銅→銀→金→プラチナ→ダイヤモンドの5段階。
-   正解位置は見えず、赤い線が通過した瞬間にだけ音と光で知らせる。
-   1周目で位置を覚えて、もう1周して止めると開く(行き過ぎたらさらにもう1周)。
+   正解位置は見えず、あたりの範囲(正解位置±tol)に入った瞬間に
+   カチッという音と光で知らせる。その場で止めれば開くので、
+   ゆっくり回せば1周で開けられる。速く回すと範囲を通り過ぎる。
    ダイヤルは時計回りにしか回らない。
    travel=その段階で最初に正解位置を通るまでに回す角度(全員同じ)
-   target=正解位置(0=真上、時計回りの角度。全員同じ)
-   tolは位置を覚えて止める方式に合わせて従来より広めにしてある */
+   target=正解位置(0=真上、時計回りの角度。全員同じ) */
 var DIAL_STAGES=[
   {name:"銅",ticks:8,tol:20,main:"#b45309",light:"#f59e0b",dark:"#78350f"},
   {name:"銀",ticks:12,tol:16,main:"#94a3b8",light:"#e2e8f0",dark:"#475569"},
@@ -1712,8 +1712,8 @@ var DIAL_STAGES=[
   {name:"ダイヤモンド",ticks:24,tol:8,main:"#a78bfa",light:"#ddd6fe",dark:"#5b21b6"}
 ];
 /* ダイヤルの最高速度(度/秒)。指を速く回してもこれ以上は回らない。
-   240度/秒=最速でも1周約1.5秒で、通過のカチッ(音・光・振動)を
-   確実に知覚でき、位置を覚えて止める余裕がある速さにしている。
+   240度/秒=最速でも1周約1.5秒。あたりの範囲で止めるには
+   もっとゆっくり回す必要があり、速度調整が技術になる。
    矢印キー長押しの最速・CPUの下限時間・提出時間の下限も
    すべてこの値から決まる */
 var DIAL_MAX_SPEED=240;
@@ -1743,9 +1743,9 @@ function dialRemainDeg(phase,tol){
 }
 function dialMinTimeMs(stages){
   var list=isDialStages(stages)?stages:generateDialStages();
-  /* 各段階、最初に正解位置を通ってからもう1周しないと開けられない */
-  var travel=list.reduce(function(a,s){return a+s.travel+360;},0);
-  return Math.round(travel/DIAL_MAX_SPEED*1000+DIAL_STAGES.length*700);
+  /* 各段階、あたりの位置まで回してその場で止めれば開く(1周で可) */
+  var travel=list.reduce(function(a,s){return a+s.travel;},0);
+  return Math.round(travel/DIAL_MAX_SPEED*1000+DIAL_STAGES.length*500);
 }
 /* 順位付け: 全部開けた人は時間順。未完は開けた個数→正解位置までの残り角度 */
 function dialScore(opened,remainDeg,timeMs){
@@ -3402,6 +3402,44 @@ function snowDecodeProgress(progress){
 }
 
 
+/* 脱落制の対戦アクション(ヘビサバイバル・爆弾鬼ごっこ・すもう)で
+   人間が全員脱落してCPUだけが残ったら、CPU同士の決着を待たずに
+   その時点で終了する。残ったCPU同士の順位は強さに応じた抽選で
+   決める: 上位から1人ずつ、残りのCPUの中から強さの重み
+   (つよい6 : ふつう3 : よわい1)に比例する確率で選ぶ。
+   同じ強さ同士は均等で、逆転も起こるが、つよいがよわいより
+   下になるのは約1/7程度に抑えられる */
+function cpuSurvivorWeight(level){
+  return level==="strong"?6:level==="weak"?1:3;
+}
+function assignCpuSurvivorOrder(cpus){
+  var pool=cpus.slice(),order=0;
+  while(pool.length){
+    var total=0;
+    pool.forEach(function(q){total+=cpuSurvivorWeight(q.cpuLevel);});
+    var r=Math.random()*total,idx=0;
+    while(idx<pool.length-1&&r>=cpuSurvivorWeight(pool[idx].cpuLevel)){
+      r-=cpuSurvivorWeight(pool[idx].cpuLevel);idx++;
+    }
+    pool.splice(idx,1)[0].cpuOrder=order++;
+  }
+}
+/* 生き残っているのがCPUだけなら、順位抽選をして終了扱いにする。
+   人間が最初からいない(CPUのみ・全員観戦)場合も同じ扱い */
+function versusCpuOnlyFinish(sim){
+  if(sim.cpuOnlyFinish)return true;
+  var alive=sim.players.filter(function(q){
+    return q.alive&&q.active!==false;
+  });
+  var cpus=alive.filter(function(q){return q.isCpu;});
+  if(!cpus.length||alive.some(function(q){return !q.isCpu;}))
+    return false;
+  assignCpuSurvivorOrder(cpus);
+  sim.cpuOnlyFinish=true;
+  sim.over=true;
+  return true;
+}
+
 /* ヘビサバイバル: 全員が同じフィールドでヘビを操作する対戦アクション。
    判定はホストがこのシミュレーションで一括して行う。座標は0〜1の正方形。
    長さは全員常に同じで、時間とともに一律に伸びる(エサでは伸びない)。
@@ -3467,7 +3505,7 @@ function snakeTrailInit(x,y,heading,len){
 }
 function createSnakeSim(players,startedAt,restore){
   var sim={
-    startedAt:startedAt,seq:0,events:[],over:false,
+    startedAt:startedAt,seq:0,events:[],over:false,cpuOnlyFinish:false,
     players:players.map(function(p,i){
       var angle=(i/Math.max(1,players.length))*Math.PI*2-Math.PI/2;
       var spawnR=players.length<=4?0.32:players.length<=6?0.36:0.40;
@@ -3477,7 +3515,7 @@ function createSnakeSim(players,startedAt,restore){
         id:p.id,seat:p.seat,isCpu:!!p.isCpu,
         cpuLevel:p.cpuLevel||"normal",active:!p.left,
         x:x,y:y,heading:heading,desired:heading,
-        alive:!p.left,survivalMs:0,deathLen:0,wrapGraceUntil:0,
+        alive:!p.left,survivalMs:0,deathLen:0,wrapGraceUntil:0,cpuOrder:null,
         trail:snakeTrailInit(x,y,heading,snakeLengthAt(0)),
         trailAnchor:{x:x,y:y},
         ai:{nextThinkAt:0,desired:heading}
@@ -3495,12 +3533,14 @@ function createSnakeSim(players,startedAt,restore){
       p.heading=Number(row[3])||0;p.desired=p.heading;p.ai.desired=p.heading;
       p.alive=row[4]!==0&&p.active;
       p.survivalMs=clamp(Math.round(Number(row[5])||0),0,60000);
+      p.cpuOrder=(typeof row[6]==="number"&&row[6]>=0)?row[6]:null;
       p.trail=snakeTrailInit(p.x,p.y,p.heading,
         snakeLengthAt(p.alive?elapsedSec:p.survivalMs/1000));
       p.trailAnchor={x:p.x,y:p.y};
     });
     sim.seq=Math.max(0,Math.round(Number(restore.seq)||0));
     sim.over=!!restore.over;
+    sim.cpuOnlyFinish=!!restore.cpuOnly;
   }
   return sim;
 }
@@ -3635,6 +3675,8 @@ function snakeCpuThink(sim,p,nowMs,elapsedMs){
 /* inputs: {playerId:{x,y,at}} 人間の希望進路(方向ベクトル)。
    入力が途切れても最後の進路のまま進み続ける(止まらない) */
 function stepSnakeSim(sim,nowMs,dtMs,inputs){
+  /* CPUのみ残って終了した後は生存時間を凍結する(順位は抽選済み) */
+  if(sim.cpuOnlyFinish)return sim;
   var remaining=clamp(dtMs,0,2000);
   var t=nowMs-remaining;
   while(remaining>0){
@@ -3743,6 +3785,7 @@ function stepSnakeSim(sim,nowMs,dtMs,inputs){
     var aliveCount=sim.players.filter(function(p){
       return p.alive&&p.active!==false;
     }).length;
+    if(versusCpuOnlyFinish(sim))break;
     if(aliveCount<=1||elapsedMs>=60000)sim.over=true;
   }
   if(sim.events.length>60)sim.events=sim.events.slice(-60);
@@ -3753,11 +3796,12 @@ function snakeSnapshot(sim,nowMs,key){
   return{
     key:key||"",seq:++sim.seq,t:nowMs,
     elapsed:clamp(Math.round(nowMs-sim.startedAt),0,60000),
-    over:!!sim.over,
+    over:!!sim.over,cpuOnly:!!sim.cpuOnlyFinish,
     p:sim.players.filter(function(p){return p.active!==false;})
       .map(function(p){
         return[p.seat,r3(p.x),r3(p.y),r3(p.heading),
-          p.alive?1:0,Math.round(p.survivalMs)];
+          p.alive?1:0,Math.round(p.survivalMs),
+          typeof p.cpuOrder==="number"?p.cpuOrder:-1];
       })
   };
 }
@@ -3765,7 +3809,7 @@ function snakeSnapshot(sim,nowMs,key){
 
 /* ================= 対戦アクション共通 =================
    ヘビサバイバル・陣取りバトル・爆弾鬼ごっこ・すもう。
-   ホストがシミュレーションして20Hzでスナップショットを配信する */
+   ホストがシミュレーションして30Hzでスナップショットを配信する */
 var VERSUS_GAMES=["snake","turf","bomb","sumo"];
 function isVersusGame(id){return VERSUS_GAMES.indexOf(id)>=0;}
 function versusSpawn(players){
@@ -3773,7 +3817,7 @@ function versusSpawn(players){
     var angle=(i/Math.max(1,players.length))*Math.PI*2-Math.PI/2;
     return{
       id:p.id,seat:p.seat,isCpu:!!p.isCpu,
-      cpuLevel:p.cpuLevel||"normal",active:!p.left,
+      cpuLevel:p.cpuLevel||"normal",active:!p.left,cpuOrder:null,
       x:0.5+Math.cos(angle)*0.32,y:0.5+Math.sin(angle)*0.32,
       vx:0,vy:0,desX:0,desY:0,ai:{tx:0.5,ty:0.5,nextThinkAt:0}
     };
@@ -3800,7 +3844,7 @@ function versusMove(sim,p,nowMs,dt,inputs,maxSpeed,accelRate){
     }
   }
   /* すもうの押し合い判定用に、行きたい速度を覚えておく */
-  p.desX=desiredX;p.desY=desiredY;
+  p.desX=desiredX;p.desY=desiredY;p.maxSp=maxSpeed;
   var accel=(accelRate||4.5)*dt;
   p.vx+=clamp(desiredX-p.vx,-accel,accel);
   p.vy+=clamp(desiredY-p.vy,-accel,accel);
@@ -4058,6 +4102,7 @@ function bombPickOni(sim,elapsedMs){
 }
 function createBombSim(players,startedAt,restore){
   var sim={gameId:"bomb",startedAt:startedAt,seq:0,events:[],over:false,
+    cpuOnlyFinish:false,
     players:versusSpawn(players),round:1,oniId:null,stunUntil:0,
     touching:{},immuneUntil:{}};
   sim.players.forEach(function(p){
@@ -4071,6 +4116,7 @@ function createBombSim(players,startedAt,restore){
       p.vx=Number(row[3])||0;p.vy=Number(row[4])||0;
       p.alive=row[5]!==0&&p.active;
       p.survivalMs=clamp(Math.round(Number(row[6])||0),0,90000);
+      p.cpuOrder=(typeof row[7]==="number"&&row[7]>=0)?row[7]:null;
       if(!p.alive)p.deathRound=Math.max(1,
         Math.ceil(p.survivalMs/BOMB_ROUND_MS));
     });
@@ -4082,6 +4128,7 @@ function createBombSim(players,startedAt,restore){
     sim.stunUntil=(restore.elapsed||0)+(restore.stunRemain||0);
     sim.seq=Math.max(0,Math.round(Number(restore.seq)||0));
     sim.over=!!restore.over;
+    sim.cpuOnlyFinish=!!restore.cpuOnly;
     sim.players.forEach(function(p){if(p.alive)bombPushOut(p);});
     if(Array.isArray(restore.immune)){
       restore.immune.forEach(function(row){
@@ -4193,6 +4240,7 @@ function bombCpuSteer(p){
   return{x:p.x+sx/mag*0.2,y:p.y+sy/mag*0.2};
 }
 function stepBombSim(sim,nowMs,dtMs,inputs){
+  if(sim.cpuOnlyFinish)return sim;
   var remaining=clamp(dtMs,0,2000);
   var t=nowMs-remaining;
   while(remaining>0){
@@ -4282,6 +4330,9 @@ function stepBombSim(sim,nowMs,dtMs,inputs){
         bombPickOni(sim,elapsedMs);
       }
     }
+    /* 人間が全員脱落(離脱含む)してCPUだけ残ったら即終了。
+       爆発のタイミングを待たない */
+    if(versusCpuOnlyFinish(sim))break;
   }
   if(sim.events.length>80)sim.events=sim.events.slice(-80);
   return sim;
@@ -4292,7 +4343,8 @@ function bombSnapshot(sim,nowMs,key){
   var oni=sim.players.filter(function(q){return q.id===sim.oniId;})[0];
   return{
     key:key||"",seq:++sim.seq,t:nowMs,gameId:"bomb",
-    elapsed:elapsed,over:!!sim.over,round:sim.round,
+    elapsed:elapsed,over:!!sim.over,cpuOnly:!!sim.cpuOnlyFinish,
+    round:sim.round,
     oniSeat:oni?oni.seat:-1,
     roundRemain:clamp(sim.round*BOMB_ROUND_MS-elapsed,0,BOMB_ROUND_MS),
     stunRemain:clamp(Math.round(sim.stunUntil-elapsed),0,BOMB_STUN_MS),
@@ -4309,7 +4361,8 @@ function bombSnapshot(sim,nowMs,key){
     p:sim.players.filter(function(p){return p.active!==false;})
       .map(function(p){
         return[p.seat,r3(p.x),r3(p.y),r3(p.vx),r3(p.vy),
-          p.alive?1:0,Math.round(p.survivalMs)];
+          p.alive?1:0,Math.round(p.survivalMs),
+          typeof p.cpuOrder==="number"?p.cpuOrder:-1];
       })
   };
 }
@@ -4319,14 +4372,15 @@ var SUMO_RADIUS=0.045;       /* 体の半径 */
 var SUMO_RING_START=0.46;    /* 土俵半径(開始時) */
 var SUMO_RING_END=0;         /* 土俵半径(60秒時)。完全に縮んで消える */
 var SUMO_HUMAN_SPEED=0.5;
-/* 押しの強さ。相手へ向かう入力の速さ×この係数が押し合いを決める。
-   人間はふつうCPUをまっすぐ押せば押し切れ、つよいCPUは正面では
-   ほとんど動かない(角度・体当たりの勢いで崩す) */
+/* 押しの強さ。相手へ向かう入力が最高速の半分に達すれば全力で
+   押している扱いになる(ドラッグが浅くても押しが相殺されない)。
+   人間はよわい・ふつうCPUを押し続けば数秒で土俵際まで運べ、
+   つよいCPUは正面ではほぼ互角で、角度・体当たりの勢いで崩す */
 var SUMO_HUMAN_PUSH=1.1;
 var SUMO_CPU_CONF={
-  weak:{speed:0.38,reaction:[450,900],noise:0.14,aggr:0.25,push:0.75},
-  normal:{speed:0.45,reaction:[280,560],noise:0.07,aggr:0.6,push:0.9},
-  strong:{speed:0.50,reaction:[150,320],noise:0.03,aggr:1,push:1}
+  weak:{speed:0.36,reaction:[450,900],noise:0.14,aggr:0.25,push:0.72},
+  normal:{speed:0.43,reaction:[280,560],noise:0.07,aggr:0.6,push:0.87},
+  strong:{speed:0.50,reaction:[150,320],noise:0.03,aggr:1,push:1.03}
 };
 function sumoRingAt(sec){
   /* 60秒で半径ゼロまで完全に収縮する。前半はゆっくり、後半は速く
@@ -4344,6 +4398,7 @@ function sumoDetail(survivalMs,alive,centerDist){
 }
 function createSumoSim(players,startedAt,restore){
   var sim={gameId:"sumo",startedAt:startedAt,seq:0,events:[],over:false,
+    cpuOnlyFinish:false,
     players:versusSpawn(players)};
   sim.players.forEach(function(p){
     p.alive=p.active;p.survivalMs=0;
@@ -4362,9 +4417,11 @@ function createSumoSim(players,startedAt,restore){
       p.vx=Number(row[3])||0;p.vy=Number(row[4])||0;
       p.alive=row[5]!==0&&p.active;
       p.survivalMs=clamp(Math.round(Number(row[6])||0),0,60000);
+      p.cpuOrder=(typeof row[7]==="number"&&row[7]>=0)?row[7]:null;
     });
     sim.seq=Math.max(0,Math.round(Number(restore.seq)||0));
     sim.over=!!restore.over;
+    sim.cpuOnlyFinish=!!restore.cpuOnly;
   }
   return sim;
 }
@@ -4410,6 +4467,7 @@ function sumoCpuThink(sim,p,nowMs,ringR){
   }
 }
 function stepSumoSim(sim,nowMs,dtMs,inputs){
+  if(sim.cpuOnlyFinish)return sim;
   var remaining=clamp(dtMs,0,2000);
   var t=nowMs-remaining;
   while(remaining>0){
@@ -4445,10 +4503,15 @@ function stepSumoSim(sim,nowMs,dtMs,inputs){
         if(dist<0.0001){dx=Math.random()-0.5;dy=Math.random()-0.5;
           dist=Math.hypot(dx,dy)||0.001;}
         var nx=dx/dist,ny=dy/dist,overlap=minDist-dist;
-        var driveA=Math.max(0,(a.desX||0)*nx+(a.desY||0)*ny)*
-          (a.pushPower||1);
-        var driveB=Math.max(0,-((b.desX||0)*nx+(b.desY||0)*ny))*
-          (b.pushPower||1);
+        /* 押しの力は「相手へ向かう行きたい速度」が最高速の半分で
+           飽和する。実機のドラッグは浅くなりがちで、入力の大きさに
+           比例させると踏ん張るCPUに相殺されて全く押せなかった */
+        var driveA=(a.pushPower||1)*clamp(
+          ((a.desX||0)*nx+(a.desY||0)*ny)/
+            Math.max(0.05,(a.maxSp||SUMO_HUMAN_SPEED)*0.5),0,1);
+        var driveB=(b.pushPower||1)*clamp(
+          -((b.desX||0)*nx+(b.desY||0)*ny)/
+            Math.max(0.05,(b.maxSp||SUMO_HUMAN_SPEED)*0.5),0,1);
         /* 重なりの解消は力の強い側が少なく、弱い側が多く動く */
         var shareB=clamp((driveA*driveA+0.000001)/
           (driveA*driveA+driveB*driveB+0.000002),0.4,0.6);
@@ -4456,15 +4519,55 @@ function stepSumoSim(sim,nowMs,dtMs,inputs){
         b.x+=nx*overlap*shareB;b.y+=ny*overlap*shareB;
         var relVn=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
         if(relVn<0){
-          var impulse=-relVn*0.55;
+          /* 体当たりの勢いがあるときだけ弾き、組み合っている間は
+             跳ね返らせない。跳ね返りがあると接触のたびに速度が
+             振動して、押し合い中ずっとカクカクして見えた */
+          var impulse=-relVn*(relVn<-0.28?0.68:0.5);
           a.vx-=nx*impulse;a.vy-=ny*impulse;
           b.vx+=nx*impulse;b.vy+=ny*impulse;
         }
+        /* 組み合っている間は横滑りしにくい(まわしを掴んだ状態)。
+           これがないとCPUが横にすり抜けて接触がすぐ切れ、
+           押し続けても土俵際まで運べなかった */
+        var tx=-ny,ty=nx;
+        var relVt=(b.vx-a.vx)*tx+(b.vy-a.vy)*ty;
+        var grip=relVt*Math.min(1,12*dt)*0.5;
+        a.vx+=tx*grip;a.vy+=ty*grip;
+        b.vx-=tx*grip;b.vy-=ty*grip;
+        /* 組み合うと、押している側の向きに相手が寄っていく。
+           横にすり抜けて接触が切れるのを防ぎ、押し続ければ
+           土俵際まで運べるようにする。CPUが人間を運ぶときは
+           効かせない(逃げ場がなくなって理不尽になるため) */
+        if(Math.abs(driveA-driveB)>0.08&&
+           !(driveA>driveB?a:b).isCpu){
+          var pusher=driveA>driveB?a:b;
+          var pushed=driveA>driveB?b:a;
+          var pdx=pusher.desX||0,pdy=pusher.desY||0;
+          var pd=Math.hypot(pdx,pdy);
+          if(pd>0.05){
+            var ax=pdx/pd,ay=pdy/pd;
+            var relX=pushed.x-pusher.x,relY=pushed.y-pusher.y;
+            var offAxis=relX*(-ay)+relY*ax;
+            var cling=offAxis*Math.min(1,3.2*dt);
+            pushed.x-=(-ay)*cling;pushed.y-=ax*cling;
+            pusher.x+=(-ay)*cling*0.35;pusher.y+=ax*cling*0.35;
+          }
+        }
         /* 押し続けている間は、力の差に比例して2人ごと進む。
-           速度のサーボだけでは踏ん張る相手を動かせないため */
-        var pushVel=clamp((driveA-driveB)*0.85,-0.1,0.1);
+           速度のサーボだけでは踏ん張る相手を動かせないため。
+           速度への反映と合わせて、よわいCPUは秒速0.19、
+           ふつうは0.14ほどで運ばれ、つよいは正面では0.04程度しか動かない */
+        var pushVel=clamp((driveA-driveB)*0.36,-0.11,0.11);
         a.x+=nx*pushVel*dt;a.y+=ny*pushVel*dt;
         b.x+=nx*pushVel*dt;b.y+=ny*pushVel*dt;
+        /* 押しで進む分を速度にも反映する。位置だけ進むと
+           クライアント側の先読みとずれて、補正のたびに跳ねる */
+        var vnA=a.vx*nx+a.vy*ny,vnB=b.vx*nx+b.vy*ny;
+        var vBlend=Math.min(1,8*dt);
+        a.vx+=nx*(pushVel-vnA)*vBlend;
+        a.vy+=ny*(pushVel-vnA)*vBlend;
+        b.vx+=nx*(pushVel-vnB)*vBlend;
+        b.vy+=ny*(pushVel-vnB)*vBlend;
       }
     }
     /* 脱落: 体の中心が土俵の外に出たら(少し余裕を持たせる) */
@@ -4487,6 +4590,7 @@ function stepSumoSim(sim,nowMs,dtMs,inputs){
         if(p.alive)p.survivalMs=Math.round(elapsedMs);
       });
     }
+    if(versusCpuOnlyFinish(sim))break;
   }
   if(sim.events.length>80)sim.events=sim.events.slice(-80);
   return sim;
@@ -4496,12 +4600,13 @@ function sumoSnapshot(sim,nowMs,key){
   var elapsed=clamp(Math.round(nowMs-sim.startedAt),0,60000);
   return{
     key:key||"",seq:++sim.seq,t:nowMs,gameId:"sumo",
-    elapsed:elapsed,over:!!sim.over,
+    elapsed:elapsed,over:!!sim.over,cpuOnly:!!sim.cpuOnlyFinish,
     ringR:Math.round(sumoRingAt(elapsed/1000)*1000)/1000,
     p:sim.players.filter(function(p){return p.active!==false;})
       .map(function(p){
         return[p.seat,r3(p.x),r3(p.y),r3(p.vx),r3(p.vy),
-          p.alive?1:0,Math.round(p.survivalMs)];
+          p.alive?1:0,Math.round(p.survivalMs),
+          typeof p.cpuOrder==="number"?p.cpuOrder:-1];
       })
   };
 }
@@ -4829,29 +4934,28 @@ function cpuPlan(gameId,level,data){
   }
   if(gameId==="dial"){
     /* 段階ごとの開錠時間の中央値と、行き過ぎて1周する確率。
-       正解位置は見えず、1周目で通過の合図から位置を覚えて
-       もう1周して止める前提の時間分布(シミュレーション確認済み:
-       完成率 よわい約86%・ふつう/つよいほぼ100%、
-       完成時間中央値 よわい約76秒・ふつう約44秒・つよい約28秒)。
-       各段階の時間は「(最初の通過までの角度+1周)÷最大回転速度
+       あたりの範囲に入るとカチッと鳴るので、ゆっくり回せば
+       1周で止めて開けられる前提の時間分布。後半ほど許容範囲が
+       狭く、止めるために回転を落とすので時間がかかる。
+       各段階の時間は「あたりまでの角度÷最大回転速度
        +合わせ時間」を下回らない */
     var dstages=isDialStages(data)?data:generateDialStages();
     var dconf=level==="weak"
-      ?{median:[9.5,11,12.5,14.5,16.5],overP:0.36}
+      ?{median:[4.5,5.5,7,9,11],overP:0.30}
       :level==="strong"
-      ?{median:[3.4,4,4.7,5.5,6.5],overP:0.08}
-      :{median:[5.3,6.1,7.1,8.3,9.7],overP:0.20};
+      ?{median:[1.9,2.3,2.8,3.5,4.4],overP:0.07}
+      :{median:[2.8,3.4,4.2,5.2,6.5],overP:0.18};
     var elapsedSec=0,opened=0,remainDeg=360;
     for(var di=0;di<DIAL_STAGES.length;di++){
       var med=dconf.median[di];
       var stageSec=bell(med*0.75,med*1.3)/Math.sqrt(form);
-      var overP=clamp((dconf.overP+di*0.04)/form,0.02,0.8);
+      var overP=clamp((dconf.overP+di*0.03)/form,0.02,0.8);
       while(Math.random()<overP){
         /* 行き過ぎたらもう1周して、ゆっくり近づいて止め直す */
-        stageSec+=bell(2.8,5.4);
+        stageSec+=bell(2.2,4.5);
         overP*=0.6;
       }
-      var minSec=(dstages[di].travel+360)/DIAL_MAX_SPEED+0.35;
+      var minSec=dstages[di].travel/DIAL_MAX_SPEED+0.35;
       stageSec=Math.max(stageSec,minSec);
       if(elapsedSec+stageSec>90){
         var frac=clamp((90-elapsedSec)/stageSec,0,1);
@@ -4994,7 +5098,7 @@ function newPlayer(id,name,seat,now,spectator){
     score:null,scoreDetail:"",dice:null,rollsUsed:0,decidedAt:0,
     pick:0,cpuPick:0,colorAnswers:null,cpuAnswers:null,
     snakeMs:0,snakeAlive:false,snakeLen:0,turfCells:0,
-    bombMs:0,bombAlive:false,bombRound:0,sumoMs:0,sumoAlive:false,sumoDist:0,fukuwaraiParts:null,cpuParts:null,
+    bombMs:0,bombAlive:false,bombRound:0,sumoMs:0,sumoAlive:false,sumoDist:0,cpuOrder:null,fukuwaraiParts:null,cpuParts:null,
     cpuScore:null,cpuDetail:"",cpuFinishOffset:0};
 }
 function createRoom(code,hostId,hostName,now,hostSpectator){
@@ -5006,7 +5110,7 @@ function createRoom(code,hostId,hostName,now,hostSpectator){
     treasurePos:null,balanceWind:[],slideBoard:[],dialStages:[],
     raceCourse:null,origamiQuestions:[],fukuwaraiOrder:[],snowCourse:null,
     playlist:[],hostId:hostId,phaseEndsAt:0,gameStartsAt:0,results:[],
-    matchNo:0,createdAt:now,lastActivityAt:now,epoch:1,
+    matchNo:0,createdAt:now,lastActivityAt:now,epoch:1,versusCpuOnlySince:0,
     players:[newPlayer(hostId,hostName,0,now,hostSpectator)]
   };
 }
@@ -5114,6 +5218,7 @@ function cleanupRoom(room,now,callerId,resetAbandoned){
 }
 
 function resetForGame(room,gameId){
+  room.versusCpuOnlySince=0;
   /* キャッチは出現パターンを先に決め、その満点に対する割合でCPUを生成 */
   var drops=gameId==="catch"?generateDrops():[];
   if(gameId==="catch")room.drops=drops;
@@ -5179,7 +5284,7 @@ function resetForGame(room,gameId){
     p.pick=0;p.colorAnswers=null;p.snakeMs=0;p.snakeAlive=true;
     p.snakeLen=snakeLengthAt(0);p.turfCells=0;
     p.bombMs=0;p.bombAlive=true;p.bombRound=1;
-    p.sumoMs=0;p.sumoAlive=true;p.sumoDist=0.26;
+    p.sumoMs=0;p.sumoAlive=true;p.sumoDist=0.26;p.cpuOrder=null;
     p.cpuPick=plan?(plan.pick||0):0;
     p.cpuAnswers=plan?(plan.answers||null):null;
     p.cpuParts=plan?(plan.parts||null):null;
@@ -5200,6 +5305,19 @@ function replanCpus(room,gameId,data){
     p.cpuParts=plan.parts||null;
     p.cpuSnow=plan.snow||null;
   });
+}
+function versusAliveFlag(p,gid){
+  return gid==="snake"?!!p.snakeAlive
+    :gid==="bomb"?!!p.bombAlive:!!p.sumoAlive;
+}
+/* 脱落制対戦で生き残っているのがCPUだけか(全員脱落も含む)。
+   観戦者は参加者に数えないので、観戦者がいても同じ扱いになる */
+function versusCpuOnlyRoom(room,gid){
+  var alive=activePlayers(room).filter(function(p){
+    return !p.left&&versusAliveFlag(p,gid);
+  });
+  if(alive.some(function(p){return !p.isCpu;}))return false;
+  return alive.some(function(p){return p.isCpu;})||alive.length===0;
 }
 function computeEntries(room,now){
   var gid=currentGameId(room);
@@ -5223,13 +5341,37 @@ function computeEntries(room,now){
       if(pick)kaburiCounts[pick]=(kaburiCounts[pick]||0)+1;
     });
   }
+  /* 人間が全員脱落してCPUだけ残った場合は、残ったCPUが脱落した
+     全員より上位になり、CPU同士は抽選順(cpuOrder)で並ぶ。
+     シミュレーション側で抽選済みのはずだが、提出が先に届いた場合
+     などに備えてここでも抽選する(一度決めたら再計算でも変わらない) */
+  var versusCpuOnly=false;
+  if(gid==="snake"||gid==="bomb"||gid==="sumo"){
+    var vAlive=activePlayers(room).filter(function(p){
+      return !p.left&&versusAliveFlag(p,gid);
+    });
+    versusCpuOnly=!vAlive.some(function(p){return !p.isCpu;})&&
+      vAlive.some(function(p){return p.isCpu;});
+    if(versusCpuOnly&&vAlive.some(function(p){
+         return p.isCpu&&typeof p.cpuOrder!=="number";})){
+      assignCpuSurvivorOrder(vAlive.filter(function(p){return p.isCpu;}));
+    }
+  }
+  function cpuSurvivorBonus(p){
+    return versusCpuOnly&&p.isCpu&&!p.left&&versusAliveFlag(p,gid)&&
+      typeof p.cpuOrder==="number"
+      ?10000000-p.cpuOrder*100000:0;
+  }
+  function cpuSurvivorDetail(p,detail){
+    return cpuSurvivorBonus(p)?detail+"（残ったCPU同士は抽選）":detail;
+  }
   var scored=activePlayers(room).map(function(p){
     if(gid==="snake"){
       var snakeMs=clamp(Math.round(p.snakeMs||0),0,60000);
-      return{p:p,score:snakeMs,
-        detail:p.left?(snakeMs>0
+      return{p:p,score:snakeMs+cpuSurvivorBonus(p),
+        detail:cpuSurvivorDetail(p,p.left?(snakeMs>0
             ?snakeDetail(snakeMs,false,p.snakeLen)+"（離脱）":"離脱")
-          :snakeDetail(snakeMs,!!p.snakeAlive,p.snakeLen)};
+          :snakeDetail(snakeMs,!!p.snakeAlive,p.snakeLen))};
     }
     if(gid==="turf"){
       var cells=clamp(Math.round(p.turfCells||0),0,TURF_GRID*TURF_GRID);
@@ -5238,17 +5380,18 @@ function computeEntries(room,now){
     }
     if(gid==="bomb"){
       var bombMs=clamp(Math.round(p.bombMs||0),0,90000);
-      return{p:p,score:bombMs*10+(p.bombAlive&&!p.left?50000:0),
-        detail:p.left?"離脱"
-          :bombDetail(bombMs,!!p.bombAlive,p.bombRound||1)};
+      return{p:p,score:bombMs*10+(p.bombAlive&&!p.left?50000:0)+
+          cpuSurvivorBonus(p),
+        detail:cpuSurvivorDetail(p,p.left?"離脱"
+          :bombDetail(bombMs,!!p.bombAlive,p.bombRound||1))};
     }
     if(gid==="sumo"){
       var sumoMs=clamp(Math.round(p.sumoMs||0),0,60000);
       var sumoBonus=p.sumoAlive&&!p.left
         ?50000-Math.round(clamp(p.sumoDist||0,0,1)*10000):0;
-      return{p:p,score:sumoMs*100+sumoBonus,
-        detail:p.left?"離脱"
-          :sumoDetail(sumoMs,!!p.sumoAlive,p.sumoDist||0)};
+      return{p:p,score:sumoMs*100+sumoBonus+cpuSurvivorBonus(p),
+        detail:cpuSurvivorDetail(p,p.left?"離脱"
+          :sumoDetail(sumoMs,!!p.sumoAlive,p.sumoDist||0))};
     }
     if(gid==="kaburi"){
       var kpick=kaburiPicks[p.id]||0;
@@ -5616,7 +5759,19 @@ function tickRoom(room,now){
       return !p.isCpu&&!p.spectator;
     });
     var allSubmitted=humans2.length>0&&humans2.every(function(p){return p.submitted;});
-    if(now>=room.phaseEndsAt||allSubmitted){
+    /* 脱落制対戦でCPUだけが生き残ったら、CPU同士の決着を待たずに
+       終了する。脱落の表示を見せるため少しだけ待つ。提出が
+       届かない人や全員観戦(CPUのみ)の場合もこれで進む */
+    var gidNow=currentGameId(room),cpuOnlyDone=false;
+    if(gidNow==="snake"||gidNow==="bomb"||gidNow==="sumo"){
+      if(versusCpuOnlyRoom(room,gidNow)){
+        if(!room.versusCpuOnlySince)room.versusCpuOnlySince=now;
+        cpuOnlyDone=now-room.versusCpuOnlySince>=900;
+      }else{
+        room.versusCpuOnlySince=0;
+      }
+    }
+    if(now>=room.phaseEndsAt||allSubmitted||cpuOnlyDone){
       /* チンチロは最後に確定した人の結果を1.5秒見せてからランキングへ */
       var holdUntil=0;
       if(currentGameId(room)==="chinchiro"){
@@ -7109,7 +7264,7 @@ PartyClient.prototype.act=function(act){
 
 /* ================= 対戦アクションの通信(WebRTC+MQTTフォールバック) =================
    ホスト中心の放射型。ゲストは入力だけ送り、ホストが判定して
-   状態を20Hzで配信する。WebRTC DataChannelが張れた相手とは直接、
+   状態を30Hzで配信する。WebRTC DataChannelが張れた相手とは直接、
    張れなかった相手とは既存のMQTT経由(入力10Hz・状態5Hz)でやり取りし、
    遅くてもそのまま遊べる。シグナリングはMQTTのrtcメッセージで行う */
 var RTC_ICE_SERVERS=[
@@ -7357,6 +7512,8 @@ PartyClient.prototype.startVersusSim=function(key,now){
     self.versusSim.players.forEach(function(sp){
       var rp=findPlayer(self.room,sp.id);
       if(!rp)return;
+      if(simGameId!=="turf")
+        rp.cpuOrder=typeof sp.cpuOrder==="number"?sp.cpuOrder:null;
       if(simGameId==="snake"){
         rp.snakeMs=sp.survivalMs;
         rp.snakeAlive=sp.alive;
@@ -7399,11 +7556,11 @@ PartyClient.prototype.startVersusSim=function(key,now){
       }
     });
     /* MQTTフォールバックの相手へは5Hzで状態を流す */
-    if(needMqtt&&self.versusSnapCount%4===0){
+    if(needMqtt&&self.versusSnapCount%6===0){
       self.publish({type:"versus",snap:snap});
     }
     self.receiveVersusSnap(snap,"host");
-  },50);
+  },33);
 };
 PartyClient.prototype.hostVersusTick=function(now){
   if(this.role!=="host"||!this.room)return;
@@ -11601,6 +11758,7 @@ function mountSnake(el,ctx){
   /* スナップショット補間+自分の予測+体の軌跡はクライアントで再構成 */
   var snaps=[],lastSnapAt=0,snapIntervalEma=50;
   var myPred=null,popups=[],trails={},trailAnchors={};
+  var predCorr={x:0,y:0}; /* 予測のずれは毎フレーム少しずつ寄せる */
   var aliveMap={},survivalMap={};
   var deathAtLocal={},submitted=false,submitAtLocal=0;
   function onSnap(snap){
@@ -11638,9 +11796,9 @@ function mountSnake(el,ctx){
           var errY=snakeWrapDelta(authY-myPred.y);
           if(Math.hypot(errX,errY)>0.16){
             myPred.x=authX;myPred.y=authY;
+            predCorr.x=0;predCorr.y=0;
           }else{
-            myPred.x=snakeWrap(myPred.x+errX*0.3);
-            myPred.y=snakeWrap(myPred.y+errY*0.3);
+            predCorr.x+=errX*0.55;predCorr.y+=errY*0.55;
           }
         }
       }
@@ -11686,11 +11844,12 @@ function mountSnake(el,ctx){
         heading:prev.row[3]+angleDiff(next.row[3],prev.row[3])*f};
     }
     if(prev){
-      var age=clamp((renderT-prev.t)/1000,0,0.18);
+      var age=clamp((renderT-prev.t)/1000,0,0.3);
+      var lead=(1-Math.exp(-age*7))/7;
       return{x:snakeWrap(prev.row[1]+
-          Math.cos(prev.row[3])*SNAKE_SPEED*age),
+          Math.cos(prev.row[3])*SNAKE_SPEED*lead),
         y:snakeWrap(prev.row[2]+
-          Math.sin(prev.row[3])*SNAKE_SPEED*age),
+          Math.sin(prev.row[3])*SNAKE_SPEED*lead),
         heading:prev.row[3]};
     }
     if(next)return{x:next.row[1],y:next.row[2],heading:next.row[3]};
@@ -11729,7 +11888,11 @@ function mountSnake(el,ctx){
     var latest=snaps[snaps.length-1];
     var rows=latest?(latest.p||[]):[];
     var myMs=survivalMap[meSeat]||0;
-    var rank=1+rows.filter(function(r){return r[5]>myMs;}).length;
+    /* CPUだけ残って終了した場合は、生き残ったCPUは全員自分より上位 */
+    var rank=1+rows.filter(function(r){
+      return r[5]>myMs||
+        (!!latest.cpuOnly&&r[4]!==0&&r[0]!==meSeat);
+    }).length;
     return{game:"snake",survivalMs:myMs,alive:!!aliveMap[meSeat],
       len:snakeLengthAt(myMs/1000),rank:rank,total:rows.length};
   }
@@ -11758,7 +11921,7 @@ function mountSnake(el,ctx){
         myAlive=aliveMap[meSeat]!==false;
       }
     }else if(ctx.versus&&ctx.versus.sendInput){
-      if(t-lastInputSent>=50){
+      if(t-lastInputSent>=33){
         lastInputSent=t;
         if(heading!==null&&myAlive&&!over){
           ctx.versus.sendInput(Math.cos(heading),Math.sin(heading));
@@ -11785,6 +11948,10 @@ function mountSnake(el,ctx){
         Math.cos(myPred.heading)*SNAKE_SPEED*dt);
       myPred.y=snakeWrap(myPred.y+
         Math.sin(myPred.heading)*SNAKE_SPEED*dt);
+      var corrF=1-Math.exp(-dt*14);
+      myPred.x=snakeWrap(myPred.x+predCorr.x*corrF);
+      myPred.y=snakeWrap(myPred.y+predCorr.y*corrF);
+      predCorr.x*=(1-corrF);predCorr.y*=(1-corrF);
     }
     if(t-lastBadgeAt>500){
       lastBadgeAt=t;
@@ -11830,7 +11997,7 @@ function mountSnake(el,ctx){
         g.moveTo(ox,fy(gi/5));g.lineTo(ox+field,fy(gi/5));
         g.stroke();
       }
-      var delay=isLocal?0:clamp(snapIntervalEma*1.5,90,700);
+      var delay=isLocal?0:clamp(snapIntervalEma*1.25,55,500);
       var renderT=nowH-delay;
       var elapsedSec=Math.max(0,
         (renderT-ctx.state.gameStartsAt)/1000);
@@ -12043,9 +12210,16 @@ function mountVersusMove(el,ctx,gameId){
       var mag=Math.hypot(kx,ky);
       input={x:kx/mag,y:ky/mag};
     }else if(drag){
-      var dx=(drag.cx-drag.sx)/55,dy=(drag.cy-drag.sy)/55;
+      /* すもうは浅いドラッグでも全力で押せるよう短めに取る */
+      var dragFull=gameId==="sumo"?38:55;
+      var dx=(drag.cx-drag.sx)/dragFull,dy=(drag.cy-drag.sy)/dragFull;
       var m=Math.hypot(dx,dy);
       if(m<0.12)input={x:0,y:0};
+      else if(gameId==="sumo"){
+        /* すもうは浅いドラッグでも追いついて押せるよう強めに効かせる */
+        var sm=Math.min(1,m*1.7);
+        input={x:dx/m*sm,y:dy/m*sm};
+      }
       else if(m>1)input={x:dx/m,y:dy/m};
       else input={x:dx,y:dy};
     }else{
@@ -12085,6 +12259,7 @@ function mountVersusMove(el,ctx,gameId){
 
   var snaps=[],lastSnapAt=0,snapIntervalEma=50;
   var myPred=null,myVel={x:0,y:0},popups=[];
+  var predCorr={x:0,y:0}; /* 予測のずれは毎フレーム少しずつ寄せる */
   var aliveMap={},submitted=false,submitAtLocal=0;
   function mySpeed(snap){
     if(gameId==="turf")return TURF_HUMAN_SPEED;
@@ -12131,8 +12306,12 @@ function mountVersusMove(el,ctx,gameId){
           var errX=authX-myPred.x,errY=authY-myPred.y;
           if(Math.hypot(errX,errY)>0.18){
             myPred.x=authX;myPred.y=authY;
+            predCorr.x=0;predCorr.y=0;
           }else{
-            myPred.x+=errX*0.3;myPred.y+=errY*0.3;
+            /* その場で跳ねさせず、補正分をためて滑らかに寄せる */
+            predCorr.x+=errX*0.55;predCorr.y+=errY*0.55;
+            myVel.x+=(row[3]-myVel.x)*0.12;
+            myVel.y+=(row[4]-myVel.y)*0.12;
           }
         }
       }
@@ -12182,9 +12361,12 @@ function mountVersusMove(el,ctx,gameId){
         y:prev.row[2]+(next.row[2]-prev.row[2])*f};
     }
     if(prev){
-      var age=clamp((renderT-prev.t)/1000,0,0.15);
-      return{x:clamp(prev.row[1]+prev.row[3]*age,0,1),
-        y:clamp(prev.row[2]+prev.row[4]*age,0,1)};
+      /* 次の状態が遅れても止まって見えないよう、速度で先読みする。
+         先読みは減衰させて行き過ぎを防ぐ */
+      var age=clamp((renderT-prev.t)/1000,0,0.3);
+      var lead=(1-Math.exp(-age*7))/7;
+      return{x:clamp(prev.row[1]+prev.row[3]*lead,0,1),
+        y:clamp(prev.row[2]+prev.row[4]*lead,0,1)};
     }
     if(next)return{x:next.row[1],y:next.row[2]};
     return null;
@@ -12200,6 +12382,9 @@ function mountVersusMove(el,ctx,gameId){
     }
     var ms=mine[6]||0,alive=mine[5]!==0;
     var scoreOf=function(r){
+      /* CPUだけ残って終了した場合は、生き残ったCPUは抽選順で上位 */
+      if(snap&&snap.cpuOnly&&r[5]!==0&&r[0]!==meSeat)
+        return 10000000-(typeof r[7]==="number"&&r[7]>=0?r[7]:0)*100000;
       return gameId==="bomb"
         ?r[6]*10+(r[5]!==0?50000:0)
         :r[6]*100+(r[5]!==0
@@ -12231,7 +12416,7 @@ function mountVersusMove(el,ctx,gameId){
         latest=snaps[snaps.length-1];
       }
     }else if(ctx.versus&&ctx.versus.sendInput){
-      if(t-lastInputSent>=50){
+      if(t-lastInputSent>=33){
         lastInputSent=t;
         ctx.versus.sendInput(ended?0:input.x,ended?0:input.y);
       }
@@ -12255,6 +12440,27 @@ function mountVersusMove(el,ctx,gameId){
       var bound=gameId==="turf"?0.03:gameId==="bomb"?BOMB_RADIUS:0;
       myPred.x=clamp(myPred.x+myVel.x*dt,bound,1-bound);
       myPred.y=clamp(myPred.y+myVel.y*dt,bound,1-bound);
+      /* ホスト状態とのずれを毎フレーム少しずつ解消する */
+      var corrF=1-Math.exp(-dt*14);
+      myPred.x+=predCorr.x*corrF;myPred.y+=predCorr.y*corrF;
+      predCorr.x*=(1-corrF);predCorr.y*=(1-corrF);
+      if(gameId==="sumo"&&latest){
+        /* 予測でも相手の体にめり込まない。押し合いの手応えが出て、
+           補正で引き戻されるカクつきも減る。相手位置は最新値では
+           なく補間した表示位置を使う(最新値は更新のたびに跳ねる) */
+        var predDelay=isLocal?0:clamp(snapIntervalEma*1.25,55,500);
+        (latest.p||[]).forEach(function(row){
+          if(row[0]===meSeat||row[5]===0)return;
+          var op=interpPos(row[0],nowH-predDelay);
+          if(!op)return;
+          var odx=myPred.x-op.x,ody=myPred.y-op.y;
+          var od=Math.hypot(odx,ody),minD=SUMO_RADIUS*2;
+          if(od>0.0001&&od<minD){
+            myPred.x=op.x+odx/od*minD;
+            myPred.y=op.y+ody/od*minD;
+          }
+        });
+      }
       if(gameId==="bomb"){
         /* 自分の予測移動も岩を通り抜けないようにする */
         myPred.vx=myVel.x;myPred.vy=myVel.y;
@@ -12406,11 +12612,17 @@ function mountVersusMove(el,ctx,gameId){
           g.stroke();
         });
       }
-      var delay=isLocal?0:clamp(snapIntervalEma*1.5,90,700);
+      var delay=isLocal?0:clamp(snapIntervalEma*1.25,55,500);
       var renderT=nowH-delay;
       var seats=latest?(latest.p||[]).map(function(r){return r[0];}):[];
+      /* すもうの押し合い表現用に、表示位置を先にそろえる */
+      var renderedPos={};
       seats.forEach(function(seat){
-        var pos=!spectate&&seat===meSeat&&myPred?myPred:interpPos(seat,renderT);
+        renderedPos[seat]=!spectate&&seat===meSeat&&myPred
+          ?myPred:interpPos(seat,renderT);
+      });
+      seats.forEach(function(seat){
+        var pos=renderedPos[seat];
         if(!pos)return;
         var row=(latest.p||[]).filter(function(r){
           return r[0]===seat;
@@ -12425,8 +12637,26 @@ function mountVersusMove(el,ctx,gameId){
         g.beginPath();
         g.arc(cx,cy+r*0.18,r,0,Math.PI*2);
         g.fillStyle="rgba(0,0,0,.28)";g.fill();
+        /* すもうで組み合っている相手がいたら、押し合う向きに
+           少し潰れて力んでいるように描く */
+        var squashAng=null;
+        if(gameId==="sumo"&&alive){
+          seats.forEach(function(other){
+            if(other===seat||squashAng!==null)return;
+            var op=renderedPos[other];
+            if(!op)return;
+            var odx=op.x-pos.x,ody=op.y-pos.y;
+            if(Math.hypot(odx,ody)<SUMO_RADIUS*2.2)
+              squashAng=Math.atan2(ody,odx);
+          });
+        }
         g.beginPath();
-        g.arc(cx,cy,r,0,Math.PI*2);
+        if(squashAng!==null&&g.ellipse){
+          var tremble=1+Math.sin(t/45+seat*2)*0.02;
+          g.ellipse(cx,cy,r*0.9*tremble,r*1.06,squashAng,0,Math.PI*2);
+        }else{
+          g.arc(cx,cy,r,0,Math.PI*2);
+        }
         g.fillStyle=c.main;g.fill();
         var isOni=gameId==="bomb"&&latest.oniSeat===seat&&alive;
         g.lineWidth=seat===meSeat||isOni?4:2.5;
@@ -12455,6 +12685,27 @@ function mountVersusMove(el,ctx,gameId){
         g.fillText(label,cx,cy-r-(isOni?34:10));
         g.globalAlpha=1;
       });
+      /* すもうの接触点に力みの印を出す */
+      if(gameId==="sumo"&&latest&&!over){
+        for(var si=0;si<seats.length;si++){
+          for(var sj=si+1;sj<seats.length;sj++){
+            var pa=renderedPos[seats[si]],pb=renderedPos[seats[sj]];
+            if(!pa||!pb)continue;
+            var rowA=(latest.p||[]).filter(function(r){
+              return r[0]===seats[si];})[0]||[];
+            var rowB=(latest.p||[]).filter(function(r){
+              return r[0]===seats[sj];})[0]||[];
+            if(rowA[5]===0||rowB[5]===0)continue;
+            if(Math.hypot(pb.x-pa.x,pb.y-pa.y)>=SUMO_RADIUS*2.2)
+              continue;
+            var mx=fx((pa.x+pb.x)/2),my=fy((pa.y+pb.y)/2);
+            var pulse=0.75+Math.sin(t/60+si+sj)*0.25;
+            g.font=Math.round(field*0.045*pulse)+"px sans-serif";
+            g.textAlign="center";g.textBaseline="middle";
+            g.fillText("💢",mx,my-field*SUMO_RADIUS*1.15);
+          }
+        }
+      }
       /* 爆弾の残り時間 */
       if(gameId==="bomb"&&latest&&!over){
         var remainSec=Math.ceil((latest.roundRemain||0)/1000);
@@ -12648,19 +12899,19 @@ function mountDial(el,ctx){
   var stageIdx=0,rotated=0,targetRotated=0;
   var pointer=null,keyHeld=false,keyHoldMs=0;
   var velocity=0,stillMs=0,submitted=false,unlockFlashAt=0;
-  /* passed=正解位置を1回以上通過した / armed=通過後に許容範囲を
-     抜けた(次に範囲内で止まれば開く)。通過の合図は一瞬だけ出す */
-  var passed=false,armed=false,passFlashAt=0;
+  /* inRange=あたりの範囲に入っている。入った瞬間にカチッと鳴って
+     光り、出たら光が消える。再び入ったらまた鳴る */
+  var inRange=false;
   var startAt=ctx.state.gameStartsAt;
   el.innerHTML='<div class="dial-wrap">'+
     '<div class="dial-stages" data-dial-stages></div>'+
     '<div class="dial-area game-area" data-dial-area role="application" '+
-      'aria-label="ダイヤル金庫。指で円を描くように回して、カチッと音がした位置を覚え、もう1周して止める">'+
+      'aria-label="ダイヤル金庫。指で円を描くように回して、あたりの位置でカチッと鳴ったらその場で止める">'+
       '<canvas data-dial-canvas aria-hidden="true"></canvas>'+
     "</div>"+
     '<p class="small bold" style="padding-top:.25rem;margin:0;text-align:center;color:#fff">'+
-      "正解の位置は見えないよ。回してカチッと音がした位置を覚えて、もう1周して止めよう!"+
-      " PCは→キー長押しでも回せます</p>"+
+      "正解の位置は見えないよ。あたりの位置に入るとカチッと鳴って光るから、その場で止めよう!"+
+      " 速く回すと通り過ぎるよ。PCは→キー長押しでも回せます</p>"+
     '<div style="text-align:center">'+
       '<button type="button" class="leave-btn" data-dial-giveup '+
         'style="margin-top:.4rem">あきらめて提出</button></div>'+
@@ -12714,7 +12965,7 @@ function mountDial(el,ctx){
   function unlock(){
     stageIdx++;
     rotated=0;targetRotated=0;velocity=0;stillMs=0;
-    passed=false;armed=false;passFlashAt=0;
+    inRange=false;
     unlockFlashAt=performance.now();
     drawStages();
     reportProgress(true);
@@ -12801,26 +13052,22 @@ function mountDial(el,ctx){
       var instVel=dt>0?(rotated-before)/dt:0;
       velocity=velocity*0.65+instVel*0.35;
       if(stageIdx<DIAL_STAGES.length){
-        var stageTravel=stagesData[stageIdx].travel;
-        /* 赤い線が正解位置を通過した瞬間だけ、カチッという音と
-           光(と振動)で知らせる。近づいても音や色は変わらないし、
-           目盛り通過の音も出さないので合図はこの1つだけ */
-        if(Math.floor((rotated-stageTravel)/360)>
-           Math.floor((before-stageTravel)/360)){
-          passed=true;
-          passFlashAt=t;
+        /* あたりの範囲に入った瞬間にカチッという音と光(と振動)で
+           知らせる。範囲を出たら光は消え、再び入ったらまた鳴る。
+           近づいても音や色は変わらないので合図はこの1つだけ */
+        var nowInRange=remainDeg()===0&&rotated>0;
+        if(nowInRange&&!inRange){
           if(audioCtx&&!soundMuted)
             playClick(audioCtx.currentTime,true);
           try{
             if(navigator.vibrate)navigator.vibrate(25);
           }catch(err){}
         }
-        /* 通過後に許容範囲を抜けたら、次に範囲内で止まれば開く。
-           通過直後にその場で止めても開かない(もう1周が必須) */
-        if(passed&&phaseDeg()>DIAL_STAGES[stageIdx].tol)armed=true;
-        /* 開錠判定: 1周覚えたあと、許容範囲内で止まったときだけ開く。
+        inRange=nowInRange;
+        /* 開錠判定: あたりの範囲内で止まったときだけ開く。
+           ゆっくり回せば1周目で止めて開けられる。
            高速で通過しただけでは開かない */
-        if(armed&&remainDeg()===0&&rotated>0){
+        if(inRange){
           /* 指を離して、惰性で進んでも範囲内に止まるなら開く */
           var coast=targetRotated-rotated;
           var finalPhase=phaseDeg()+coast;
@@ -12861,8 +13108,7 @@ function mountDial(el,ctx){
       bodyGrad.addColorStop(1,"#1e293b");
       g.fillStyle=bodyGrad;g.fill();
       g.strokeStyle="rgba(255,255,255,.35)";g.lineWidth=3;g.stroke();
-      /* 金庫側のリベット(全周に均一。正解位置の印ではなく、
-         カチッの位置を覚えるための目安) */
+      /* 金庫側のリベット(全周に均一。正解位置の印ではない) */
       for(var rv=0;rv<12;rv++){
         var rvAngle=(rv*30-90)*Math.PI/180;
         g.beginPath();
@@ -12912,26 +13158,21 @@ function mountDial(el,ctx){
       g.font="800 "+Math.round(R*0.17)+"px sans-serif";
       g.textAlign="center";g.textBaseline="middle";
       g.fillText(stageIdx>=DIAL_STAGES.length?"🔓":"🔐",cx,cy+2);
-      /* 通過フラッシュ: 正解位置を通った瞬間だけ光る(350msで消える。
-         残る印は付けないので、位置は覚えるしかない) */
-      var passAge=t-passFlashAt;
-      if(passFlashAt&&passAge<350&&stageIdx<DIAL_STAGES.length){
-        var passAlpha=1-passAge/350;
-        var passAngle=(targetDeg-90)*Math.PI/180;
-        var passX=cx+Math.cos(passAngle)*R*0.9;
-        var passY=cy+Math.sin(passAngle)*R*0.9;
-        g.globalAlpha=passAlpha;
+      /* あたりの範囲に入っている間だけ光る。出たら消える。
+         正解位置そのものに印は付けない */
+      var showInRange=inRange&&stageIdx<DIAL_STAGES.length&&!submitted;
+      if(showInRange){
+        var glowPulse=0.75+Math.sin(t/90)*0.25;
+        g.globalAlpha=glowPulse;
         g.beginPath();g.arc(cx,cy,R*0.86,0,Math.PI*2);
-        g.strokeStyle="#fde047";g.lineWidth=R*0.035;g.stroke();
-        g.beginPath();
-        g.arc(passX,passY,R*(0.05+0.09*passAge/350),0,Math.PI*2);
-        g.strokeStyle="#ffffff";g.lineWidth=Math.max(2,R*0.02);g.stroke();
-        g.beginPath();g.arc(passX,passY,R*0.035,0,Math.PI*2);
-        g.fillStyle="#fde047";g.fill();
+        g.strokeStyle="#fde047";g.lineWidth=R*0.04;g.stroke();
+        g.beginPath();g.arc(cx,cy,dialR*1.02,0,Math.PI*2);
+        g.strokeStyle="rgba(253,224,71,.55)";
+        g.lineWidth=R*0.07;g.stroke();
+        g.globalAlpha=1;
         g.fillStyle="#ffffff";
         g.font="800 "+Math.round(R*0.16)+"px sans-serif";
-        g.fillText("カチッ!",cx,cy+R*0.62);
-        g.globalAlpha=1;
+        g.fillText("カチッ! 止めて!",cx,cy+R*0.62);
       }
       /* 開錠フラッシュ */
       var flashAge=t-unlockFlashAt;
@@ -12944,14 +13185,11 @@ function mountDial(el,ctx){
         g.font="800 "+Math.round(R*0.22)+"px sans-serif";
         g.fillText(stageIdx>=DIAL_STAGES.length?"全部開いた!":"開いた!",
           cx,cy+R*0.62);
-      }else if(stageIdx<DIAL_STAGES.length&&!submitted&&
-               !(passFlashAt&&passAge<350)){
+      }else if(stageIdx<DIAL_STAGES.length&&!submitted&&!showInRange){
         g.fillStyle="rgba(255,255,255,.92)";
         g.font="800 "+Math.max(13,Math.round(R*0.11))+"px sans-serif";
-        g.fillText(stage.name+"の金庫・"+
-          (!passed?"回してカチッの位置を覚えよう"
-           :!armed?"その位置を覚えて、もう1周!"
-           :"覚えた位置で止めよう"),cx,cy+R*0.9);
+        g.fillText(stage.name+"の金庫・ゆっくり回してカチッで止めよう",
+          cx,cy+R*0.9);
       }
       if(ended&&stageIdx<DIAL_STAGES.length){
         g.fillStyle="rgba(15,23,42,.45)";
@@ -14897,6 +15135,9 @@ var PartyGameExports={
   snakeWrap:snakeWrap,snakeWrapDelta:snakeWrapDelta,
   snakeBodyDist:snakeBodyDist,
   VERSUS_GAMES:VERSUS_GAMES,isVersusGame:isVersusGame,
+  assignCpuSurvivorOrder:assignCpuSurvivorOrder,
+  versusCpuOnlyFinish:versusCpuOnlyFinish,
+  versusCpuOnlyRoom:versusCpuOnlyRoom,
   createVersusSim:createVersusSim,stepVersusSim:stepVersusSim,
   versusSnapshot:versusSnapshot,
   createTurfSim:createTurfSim,stepTurfSim:stepTurfSim,
