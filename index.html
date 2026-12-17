@@ -244,13 +244,23 @@ button.exclude-chip:active{transform:scale(.97);}
 .count-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;width:100%;max-width:24rem;margin-top:.25rem;}
 .count-steps button{border-radius:1rem;padding:.8rem 0;font-size:1.125rem;font-weight:800;background:#fff;color:#1e3a5f;box-shadow:0 4px 12px rgba(0,0,0,.18);touch-action:manipulation;min-height:3rem;}
 .count-steps button:active{transform:scale(.95);}
-.calc-question{margin-top:.75rem;width:18rem;max-width:100%;height:9rem;display:flex;align-items:center;justify-content:center;border-radius:2.5rem;background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.25);color:#1e3a5f;}
-.calc-question span{font-size:3.5rem;font-weight:800;font-variant-numeric:tabular-nums;}
-.calc-btns{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;width:100%;max-width:24rem;margin-top:1rem;}
-.calc-btns button{border-radius:1.5rem;padding:1rem 0;font-size:1.75rem;font-weight:800;background:#fff;color:#1e3a5f;box-shadow:0 6px 16px rgba(0,0,0,.2);touch-action:none;min-height:4rem;font-variant-numeric:tabular-nums;outline:none;-webkit-tap-highlight-color:transparent;}
-/* 回答前は4択が完全に同一の見た目になるよう、フォーカス枠と押下時の変形は出さない
-   (前問で押した位置の状態が次問に残って見えるのを防ぐ) */
-.calc-btns button:focus,.calc-btns button:focus-visible,.calc-btns button:active{outline:none;transform:none;}
+.calc-question{margin-top:.6rem;width:21rem;max-width:100%;min-height:6.5rem;display:flex;align-items:center;justify-content:center;gap:.45rem;border-radius:2.5rem;background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.25);color:#1e3a5f;padding:.5rem .9rem;}
+.calc-question .calc-q{font-size:2.6rem;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.calc-question .calc-eq{font-size:2.2rem;font-weight:800;color:#94a3b8;}
+/* 入力欄: 答えの桁数ぶんの枠(_)。入力した数字が左から入る */
+.calc-input{font-size:2.6rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.12em;color:#d97706;background:#fef3c7;border-radius:1rem;padding:.05rem .55rem .05rem .7rem;min-width:3.2rem;text-align:center;white-space:nowrap;}
+.calc-input.ng{color:#16a34a;background:#dcfce7;}
+.calc-note{min-height:1.6rem;margin-top:.35rem;font-weight:800;color:#fecaca;text-shadow:0 2px 4px rgba(0,0,0,.3);font-size:1.05rem;}
+.calc-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;width:100%;max-width:19rem;margin-top:.4rem;}
+.calc-pad button{border-radius:1.25rem;padding:.5rem 0;font-size:1.7rem;font-weight:800;background:#fff;color:#1e3a5f;box-shadow:0 6px 16px rgba(0,0,0,.2);touch-action:none;min-height:3.4rem;font-variant-numeric:tabular-nums;outline:none;-webkit-tap-highlight-color:transparent;}
+.calc-pad button:active{transform:scale(.93);background:#fef3c7;}
+.calc-pad button.calc-erase{background:rgba(255,255,255,.35);color:#fff;font-size:1.3rem;}
+.calc-pad button.calc-erase:active{background:rgba(255,255,255,.55);}
+@media (max-height:640px){
+  .calc-question{min-height:5rem;}
+  .calc-question .calc-q,.calc-input{font-size:2.1rem;}
+  .calc-pad button{min-height:2.7rem;font-size:1.4rem;}
+}
 .whack-grid{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;width:100%;max-width:24rem;margin-top:.75rem;}
 /* 叩いた穴の位置に出るポイント増減(+1/+3/-2)。穴の中ではなく
    グリッド上のオーバーレイに置くので、モグラの描き替えで消えない */
@@ -443,9 +453,9 @@ var GAMES=[
    "点はラウンドごとに増えます(最初は5〜10個、最後は22〜36個)。配置は全員同じ",
    "スライダーと±ボタンで数字を選んで決定。回答は各ラウンド10秒、時間切れは選択中の数字で確定。誤差の合計が小さいほど上位"]},
  {id:"calc",title:"早押し計算",emoji:"🧮",color:"#d97706",duration:20000,scoreMax:100000,rules:[
-   "計算問題が4択で出ます。正しい答えをタップ! 正解したらすぐ次の問題へ",
-   "間違えると赤く光って0.7秒ロックしてから次へ。問題は進むほど少し難しくなります",
-   "制限時間20秒。正解数が多いほど上位、同数ならミスが少ない順。問題の並びは全員同じ"]},
+   "計算問題が出ます。答えを数字キーで入力! 答えの桁数ぶん入力すると自動で判定され、正解したらすぐ次の問題へ",
+   "間違えると赤く光って正解が表示され、少し待ってから次へ。入力中は⌫で1文字、Cで全部消して入れ直せます。問題は進むほど少し難しくなります",
+   "制限時間20秒。正解数が多いほど上位、同数ならミスが少ない順。問題の並びは全員同じ。PCは数字キー・Backspace・Enterでも入力できます"]},
  {id:"whack",title:"もぐらたたき",emoji:"🔨",color:"#92400e",duration:60000,scoreMax:1000,rules:[
    "3×3の穴から出てくるモグラをタップして叩こう! 通常+1点、金色の金モグラ+3点",
    "爆弾を抱えた爆弾モグラを叩くと-2点で少し硬直します。出てくるパターンは全員同じ",
@@ -941,19 +951,21 @@ function countResult(answers,rounds){
   return{score:10000-totalError*10,totalError:totalError,
     detail:"合計誤差"+totalError+"個（正解 "+counts.join("/")+"・回答 "+answers.join("/")+"）"};
 }
-/* 早押し計算: 問題の並びはホストが生成して全員同じ順序にする。
-   進むほど少し難しくなる(1桁の± → ×÷と20までの± → 2桁の計算) */
+/* 早押し計算(入力式): 問題の並びはホストが生成して全員同じ順序にする。
+   進むほど少し難しくなる(1桁の± → ×÷と20までの± → 2桁の計算)。
+   入力の手間ぶん20秒で解ける問題数が減るので、難易度の切り替えは
+   4択時代より早め(4問目・9問目・15問目から)にしている */
 function makeCalcQuestion(i){
   var a,b,op,r=Math.random();
-  if(i<6){
+  if(i<4){
     if(r<0.5){a=randInt(2,9);b=randInt(2,9);op="+";}
     else{a=randInt(3,9);b=randInt(1,a-1);op="−";}
-  }else if(i<12){
+  }else if(i<9){
     if(r<0.3){a=randInt(2,9);b=randInt(2,9);op="×";}
     else if(r<0.55){b=randInt(2,9);a=b*randInt(2,9);op="÷";}
     else if(r<0.8){a=randInt(6,19);b=randInt(3,9);op="+";}
     else{a=randInt(11,20);b=randInt(2,9);op="−";}
-  }else if(i<20){
+  }else if(i<15){
     if(r<0.3){a=randInt(15,49);b=randInt(6,29);op="+";}
     else if(r<0.55){a=randInt(25,69);b=randInt(6,Math.min(39,a-2));op="−";}
     else if(r<0.8){a=randInt(11,19);b=randInt(3,6);op="×";}
@@ -965,24 +977,7 @@ function makeCalcQuestion(i){
     else{b=randInt(4,9);a=b*randInt(12,25);op="÷";}
   }
   var answer=op==="+"?a+b:op==="−"?a-b:op==="×"?a*b:a/b;
-  var offsets=[1,-1,2,-2,10,-10,3,-3,5,-5,20,-20];
-  for(var j=offsets.length-1;j>0;j--){
-    var k=Math.floor(Math.random()*(j+1)),tmp=offsets[j];offsets[j]=offsets[k];offsets[k]=tmp;
-  }
-  var choices=[answer];
-  for(var m=0;m<offsets.length&&choices.length<4;m++){
-    var cand=answer+offsets[m];
-    if(cand>=0&&choices.indexOf(cand)<0)choices.push(cand);
-  }
-  var extra=1;
-  while(choices.length<4){
-    if(choices.indexOf(answer+extra)<0)choices.push(answer+extra);
-    extra++;
-  }
-  for(var n=choices.length-1;n>0;n--){
-    var k2=Math.floor(Math.random()*(n+1)),tmp2=choices[n];choices[n]=choices[k2];choices[k2]=tmp2;
-  }
-  return{text:a+" "+op+" "+b,answer:answer,choices:choices};
+  return{text:a+" "+op+" "+b,answer:answer};
 }
 function generateCalcQuestions(){
   var out=[];
@@ -4780,9 +4775,10 @@ function cpuPlan(gameId,level,data){
       finishOffset:Math.round(26000+Math.random()*18000)};
   }
   if(gameId==="calc"){
-    /* 20秒の正解数目安 よわい7〜11問 / ふつう11〜15問 / つよい15〜20問 */
-    var crange2=level==="weak"?[7,11]:level==="strong"?[15,20]:[11,15];
-    var ccap=level==="weak"?14:level==="strong"?24:19;
+    /* 入力式の20秒正解数目安 よわい5〜8問 / ふつう8〜11問 / つよい11〜14問
+       (4択時代より入力の手間ぶん少なめ。人間が競える水準) */
+    var crange2=level==="weak"?[5,8]:level==="strong"?[11,14]:[8,11];
+    var ccap=level==="weak"?10:level==="strong"?17:13;
     var ccorrect=Math.round(clamp(bell(crange2[0],crange2[1])*form,3,ccap));
     var cmrange=level==="weak"?[2,5]:level==="strong"?[0,2]:[1,3];
     var cmisses=Math.round(clamp(bell(cmrange[0],cmrange[1])/form,0,8));
@@ -10323,69 +10319,87 @@ function mountCount(el,ctx){
   }};
 }
 
-/* ---------- 12. 早押し計算 ---------- */
+/* ---------- 12. 早押し計算(入力式) ---------- */
+/* 答えをテンキーで入力する。答えの桁数ぶん入力した瞬間に自動判定:
+   正解ならすぐ次問へ、不正解はミス+1で正解を表示して少し待ってから次問へ
+   (同じ問題で数字を総当たりできないよう、不正解では必ず次へ進む)。
+   入力の途中は⌫で1文字、Cで全部消して入れ直せる。
+   PCは数字キー・Backspace・Enter(入力中の数字で判定)も使える。
+   DOMは最初に1回だけ作り、数字を打つたびに文字だけ書き換える
+   (ボタンを作り直すと連打・両手タップを取りこぼすため)。 */
 function mountCalc(el,ctx){
   var questions=(ctx.state.calcQuestions&&ctx.state.calcQuestions.length)
     ?ctx.state.calcQuestions.map(function(q){
         q=q||{};
         return{text:String(q.text||""),
-          answer:safeInt(q.answer,-9999,9999),
-          choices:(Array.isArray(q.choices)?q.choices:[]).slice(0,4)
-            .map(function(c){return safeInt(c,-9999,9999);})};
-      }).filter(function(q){return q.choices.length===4;})
+          answer:safeInt(q.answer,0,9999)};
+      }).filter(function(q){return q.text;})
     :generateCalcQuestions();
   if(!questions.length)questions=generateCalcQuestions();
-  var index=0,correct=0,misses=0,submitted=false,lockUntil=0,flash=null,flashChoice=null;
-  var flashSeq=0,flashTimer=null,destroyed=false;
+  var index=0,correct=0,misses=0,submitted=false,destroyed=false;
+  var input="",flash=null,flashTimer=null,flashSeq=0;
+  var keys=["1","2","3","4","5","6","7","8","9","C","0","⌫"];
+  el.innerHTML='<div class="game-area game-center" style="padding:.5rem">'+
+    '<div style="display:flex;gap:.5rem" class="xbold">'+
+      '<span class="pill ghost" data-calc-correct>正解 0問</span>'+
+      '<span class="pill ghost" data-calc-miss>ミス 0回</span></div>'+
+    '<div class="calc-question" data-calc-box style="outline:6px solid transparent">'+
+      '<span class="calc-q pop-in" data-calc-q></span>'+
+      '<span class="calc-eq">=</span>'+
+      '<span class="calc-input" data-calc-input aria-live="polite"></span></div>'+
+    '<div class="calc-note" data-calc-note></div>'+
+    '<div class="calc-pad">'+
+      keys.map(function(k){
+        var erase=(k==="C"||k==="⌫");
+        var label=k==="C"?"全部消す":k==="⌫"?"1文字消す":k;
+        return '<button type="button" data-calc-key="'+k+'" aria-label="'+label+'"'+
+          (erase?' class="calc-erase"':"")+">"+k+"</button>";
+      }).join("")+
+    "</div></div>";
+  var boxEl=el.querySelector("[data-calc-box]");
+  var qEl=el.querySelector("[data-calc-q]");
+  var inputEl=el.querySelector("[data-calc-input]");
+  var noteEl=el.querySelector("[data-calc-note]");
+  var correctEl=el.querySelector("[data-calc-correct]");
+  var missEl=el.querySelector("[data-calc-miss]");
+  function curQ(){return questions[index%questions.length];}
   function draw(){
-    var q=questions[index%questions.length];
-    el.innerHTML='<div class="game-area game-center" style="padding:.5rem">'+
-      '<div style="display:flex;gap:.5rem" class="xbold">'+
-        '<span class="pill ghost">正解 '+correct+'問</span>'+
-        '<span class="pill ghost">ミス '+misses+'回</span></div>'+
-      '<div class="calc-question'+(flash==="ng"?" shake-x":"")+'" style="outline:6px solid '+
-        (flash==="ok"?"#22c55e":flash==="ng"?"#ef4444":"transparent")+'">'+
-        '<span class="pop-in">'+esc(q.text)+' = ?</span></div>'+
-      '<div class="calc-btns">'+
-        q.choices.map(function(c){
-          /* 選択肢のハイライトは不正解時・同じ問題の中でのみ出す。
-             正解時はすぐ次問へ進むので選択肢は光らせない
-             (前問の答えと同じ値の選択肢が次問で光る漏れの防止)。 */
-          var bg="#fff",fg="#1e3a5f";
-          if(flash==="ng"&&c===flashChoice){bg="#ef4444";fg="#fff";}
-          else if(flash==="ng"&&c===q.answer){bg="#22c55e";fg="#fff";}
-          return '<button type="button" data-calc-choice="'+c+'" aria-label="答え '+c+
-            '" style="background-color:'+bg+";color:"+fg+'">'+c+"</button>";
-        }).join("")+
-      "</div></div>";
-    /* 新しい問題では前問のフォーカス状態を持ち越さない */
-    if(document.activeElement&&el.contains(document.activeElement))
-      document.activeElement.blur();
-    el.querySelectorAll("[data-calc-choice]").forEach(function(btn){
-      btn.addEventListener("pointerdown",function(e){
-        e.preventDefault();answer(Number(btn.getAttribute("data-calc-choice")));
-      });
-      btn.addEventListener("pointerup",function(){btn.blur();});
-      btn.addEventListener("pointercancel",function(){btn.blur();});
-      btn.addEventListener("contextmenu",function(e){e.preventDefault();});
-    });
+    var q=curQ();
+    correctEl.textContent="正解 "+correct+"問";
+    missEl.textContent="ミス "+misses+"回";
+    qEl.textContent=q.text;
+    boxEl.style.outlineColor=
+      flash==="ok"?"#22c55e":flash==="ng"?"#ef4444":"transparent";
+    if(flash==="ng"){
+      /* 不正解の間は入力欄に正解を緑で出す */
+      inputEl.textContent=String(q.answer);
+      inputEl.className="calc-input ng";
+    }else{
+      var slots=String(q.answer).length,shown=input;
+      while(shown.length<slots)shown+="_";
+      inputEl.textContent=shown;
+      inputEl.className="calc-input";
+    }
   }
-  /* flash表示を消す。advance=trueなら消してから次問へ進む。
-     連打で次の回答が来たら古いタイマーは無効化する(flashSeq)。 */
+  function popQuestion(){
+    qEl.classList.remove("pop-in");void qEl.offsetWidth;
+    qEl.classList.add("pop-in");
+  }
+  /* flash表示を消す。advance=trueなら消してから次問へ進む */
   function clearFlashLater(ms,advance){
     var seq=++flashSeq;
     if(flashTimer)clearTimeout(flashTimer);
     flashTimer=setTimeout(function(){
       flashTimer=null;
       if(destroyed||seq!==flashSeq)return;
-      flash=null;flashChoice=null;
+      flash=null;
+      boxEl.classList.remove("shake-x");
+      noteEl.textContent="";
       if(advance){
-        index++;
-        if(!submitted)draw();
-      }else{
-        /* ボタンを作り直さず問題枠の色だけ戻す(タップを取りこぼさない) */
-        var box=el.querySelector(".calc-question");
-        if(box)box.style.outlineColor="transparent";
+        index++;input="";
+        if(!submitted){draw();popQuestion();}
+      }else if(!submitted){
+        draw();
       }
     },ms);
   }
@@ -10393,33 +10407,68 @@ function mountCalc(el,ctx){
     if(submitted)return;submitted=true;
     ctx.submitResult({game:"calc",correct:correct,misses:misses});
   }
-  function answer(choice){
-    if(submitted||destroyed||!questions.length)return;
-    if(ctx.nowHost()<lockUntil)return;
-    /* 不正解の正解表示中は回答を受け付けない(表示中の緑を押して正解扱いになるのを防ぐ) */
-    if(flash==="ng")return;
-    var q=questions[index%questions.length];
-    if(choice===q.answer){
+  /* 入力中の数字で判定する(桁数がそろった時とEnterの時) */
+  function judge(){
+    if(submitted||destroyed||flash==="ng"||!input)return;
+    var q=curQ();
+    if(Number(input)===q.answer){
       correct++;
       ctx.submitProgress(correct,correct+"問");
-      /* 次問へ進む前に前問のハイライト状態を断つ。
-         正解の合図は問題枠の緑だけで、選択肢は光らせない。 */
-      index++;
-      flash="ok";flashChoice=null;
-      draw();
-      clearFlashLater(150,false);
+      index++;input="";
+      flash="ok";
+      noteEl.textContent="";
+      draw();popQuestion();
+      clearFlashLater(180,false);
     }else{
-      misses++;flash="ng";flashChoice=choice;
-      lockUntil=ctx.nowHost()+700;
+      misses++;
+      flash="ng";
+      noteEl.textContent="✕ あなたの答え: "+Number(input);
       draw();
-      clearFlashLater(700,true);
+      boxEl.classList.remove("shake-x");void boxEl.offsetWidth;
+      boxEl.classList.add("shake-x");
+      clearFlashLater(850,true);
     }
   }
+  function press(key){
+    if(submitted||destroyed||flash==="ng")return;
+    if(ctx.nowHost()>=ctx.endsAt)return;
+    if(key==="⌫"){input=input.slice(0,-1);draw();return;}
+    if(key==="C"){input="";draw();return;}
+    if(!/^[0-9]$/.test(key))return;
+    var q=curQ();
+    if(input.length>=String(q.answer).length)return;
+    input+=key;
+    if(input.length>=String(q.answer).length)judge();
+    else draw();
+  }
+  el.querySelectorAll("[data-calc-key]").forEach(function(btn){
+    btn.addEventListener("pointerdown",function(e){
+      e.preventDefault();
+      press(btn.getAttribute("data-calc-key"));
+    });
+    /* キーボードでフォーカスしてEnter/Spaceを押した場合(detail=0)だけ拾う。
+       ポインタ操作はpointerdownで処理済みなので二重に数えない */
+    btn.addEventListener("click",function(e){
+      if(e.detail===0)press(btn.getAttribute("data-calc-key"));
+      btn.blur();
+    });
+    btn.addEventListener("contextmenu",function(e){e.preventDefault();});
+  });
   var offKey=onKey(function(e){
-    var n=["1","2","3","4"].indexOf(e.key);
-    if(n<0||submitted)return;
-    var q=questions[index%questions.length];
-    if(q&&q.choices[n]!==undefined)answer(q.choices[n]);
+    if(submitted||destroyed)return;
+    if(e.key>="0"&&e.key<="9"){
+      if(!e.repeat)press(e.key);
+    }else if(e.key==="Backspace"){
+      e.preventDefault();press("⌫");
+    }else if(e.key==="Delete"||e.key==="Escape"){
+      press("C");
+    }else if(e.key==="Enter"){
+      /* フォーカス中のボタンがあるとclickも飛ぶので、判定はここだけにする */
+      e.preventDefault();
+      if(document.activeElement&&el.contains(document.activeElement))
+        document.activeElement.blur();
+      judge();
+    }
   });
   draw();
   var timer=setInterval(function(){
