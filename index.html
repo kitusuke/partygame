@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- index.html書き出し時: 2026/12/21 14:23 を生成時刻(日本時間・分まで、例 2026/12/21 13:49)に置換すること -->
+<!-- index.html書き出し時: GENERATED_AT の値を生成時刻(日本時間・分まで、例 2026/12/21 13:49)に置換すること -->
 <html lang="ja">
 <head>
 <meta charset="utf-8" />
@@ -206,7 +206,9 @@ button.exclude-chip:active{transform:scale(.97);}
 .rhythm-stats{display:flex;align-items:center;gap:.5rem;font-size:.875rem;font-weight:800;color:#fff;flex-wrap:wrap;justify-content:center;}
 .rhythm-stage{position:relative;width:min(13rem,33dvh,72vw);height:min(13rem,33dvh,72vw);display:flex;align-items:center;justify-content:center;margin-top:.5rem;}
 .rhythm-ring{position:absolute;inset:0;margin:auto;width:82%;height:82%;border-radius:999px;border:4px solid rgba(255,255,255,.9);will-change:transform;}
-.rhythm-core{width:5rem;height:5rem;border-radius:999px;background:#ec4899;color:#fff;display:flex;align-items:center;justify-content:center;font-size:2.25rem;box-shadow:0 8px 20px rgba(0,0,0,.25);}
+/* 中心円はステージの38.5%。リング(82%)の外側が拍の瞬間に中心円の
+   外側とちょうど重なる倍率(38.5/82)をJS側とそろえる */
+.rhythm-core{width:38.5%;height:38.5%;flex-shrink:0;border-radius:999px;background:#ec4899;color:#fff;display:flex;align-items:center;justify-content:center;font-size:2.25rem;box-shadow:0 8px 20px rgba(0,0,0,.25);}
 .judge{position:absolute;top:-.5rem;left:0;right:0;text-align:center;font-size:1.875rem;font-weight:800;text-shadow:0 2px 0 rgba(30,58,95,.5);animation:judge-pop .3s ease-out both;pointer-events:none;}
 .judge small{display:block;font-size:1rem;color:#fff;}
 .combo{height:1.75rem;font-weight:800;color:#fff;}
@@ -351,7 +353,7 @@ button.exclude-chip:active{transform:scale(.97);}
 .treasure-result-grid span{aspect-ratio:1;border-radius:.3rem;background:rgba(245,158,11,.35);display:flex;align-items:center;justify-content:center;font-size:.95rem;}
 .treasure-result-grid span.treasure-cell{background:#facc15;outline:2px solid #fff;}
 .balance-wrap{flex:1;min-height:0;display:flex;flex-direction:column;padding:.25rem;}
-.balance-area{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:2rem;background:linear-gradient(#7dd3fc,#e0f2fe 62%,#fef3c7);box-shadow:0 12px 30px rgba(0,0,0,.22);margin-top:.25rem;touch-action:none;}
+.balance-area{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:2rem;background:linear-gradient(#7dd3fc,#e0f2fe 62%,#fef3c7);box-shadow:0 12px 30px rgba(0,0,0,.22);touch-action:none;}
 .balance-area canvas{position:absolute;inset:0;width:100%;height:100%;}
 .rank-row{display:flex;align-items:center;gap:.75rem;border-radius:1.5rem;background:rgba(255,255,255,.96);padding:.75rem;box-shadow:0 4px 14px rgba(0,0,0,.14);color:#1e3a5f;}
 .rank-row.rank-1{background:linear-gradient(90deg,#fef3c7,#fde68a);}
@@ -386,8 +388,11 @@ button.exclude-chip:active{transform:scale(.97);}
 @keyframes float-up{0%{transform:translateY(0) scale(1);opacity:1;}100%{transform:translateY(-90px) scale(1.3);opacity:0;}}
 @keyframes confetti-fall{0%{transform:translateY(-10vh) rotate(0);opacity:1;}100%{transform:translateY(105vh) rotate(720deg);opacity:.7;}}
 .versus-wrap{flex:1;min-height:0;display:flex;flex-direction:column;padding:.25rem;}
+/* すもう等は指を置いたまま押し続けるので、Safariの長押しルーペ・
+   コピー・コールアウトが出ないよう操作面とその中身すべてに明示する */
+.versus-wrap,.versus-wrap *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;}
 .versus-area{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:2rem;background:rgba(255,255,255,.2);margin-top:.25rem;touch-action:none;}
-.versus-area canvas{position:absolute;inset:0;width:100%;height:100%;}
+.versus-area canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
 .net-badge{position:absolute;top:.5rem;right:.5rem;z-index:4;background:rgba(15,23,42,.72);color:#fff;border-radius:999px;padding:.22rem .65rem;font-size:.75rem;font-weight:800;pointer-events:none;}
 .slide-board{position:relative;width:min(24rem,calc(100vw - 3rem),48dvh);aspect-ratio:1;margin-top:.75rem;border-radius:1.5rem;background:rgba(30,58,95,.35);box-shadow:0 12px 30px rgba(0,0,0,.25);touch-action:none;}
 .slide-tile{position:absolute;left:0;top:0;width:33.333%;height:33.333%;display:flex;align-items:center;justify-content:center;font-size:2.4rem;font-weight:800;color:#1e3a5f;background:linear-gradient(145deg,#ffffff,#e0f2fe);border:3px solid rgba(30,58,95,.25);border-radius:1.1rem;box-shadow:inset 0 -5px 0 rgba(30,58,95,.15);transition:transform .13s ease,background .15s;touch-action:none;}
@@ -555,7 +560,7 @@ button.exclude-chip:active{transform:scale(.97);}
 /* index.htmlの生成時刻。書き出し時にプレースホルダを生成時刻
    (日本時間・分まで、例 2026/12/21 13:49)に置換する。
    置換前はタイトル画面に表示しない */
-var GENERATED_AT="2026/12/21 14:23";
+var GENERATED_AT="2026/12/21 15:14";
 /* 長押しのコンテキストメニュー・テキスト選択・ドラッグを全体で抑止する
    (入力欄の中だけは通常通り)。CSSのuser-select/touch-calloutと併用 */
 (function(){
@@ -7741,8 +7746,9 @@ function cpuPlan(gameId,level,data){
   }
   if(gameId==="color"){
     var targets=(data&&data.length===3)?data:generateColorTargets();
-    /* RGB各成分のばらつき。誤差の目安は よわい約72 / ふつう約45 / つよい約22 */
-    var rgbSd=(level==="weak"?45:level==="strong"?14:28)/Math.sqrt(form);
+    /* RGB各成分のばらつき。3ラウンド合計誤差の目安は
+       よわい約230 / ふつう約165 / つよい約100(シミュレーション確認) */
+    var rgbSd=(level==="weak"?54:level==="strong"?21:37)/Math.sqrt(form);
     var canswers=targets.map(function(tg){
       var t=normalizeRgb(tg);
       return{r:Math.round(clamp(t.r+normalRandom(0,rgbSd),0,255)),
@@ -13915,7 +13921,7 @@ function mountRhythm(el,ctx){
     "</div>"+
     '<div class="combo" data-combo></div>'+
     '<button type="button" class="tap-btn" data-tap aria-label="リズムに合わせてタップ">タップ!</button>'+
-    '<p class="small bold" style="margin-top:.5rem;color:#fff">リングが中心に重なる瞬間にタップ(スペースキーもOK)。空振りもミスでライフが減ります</p>'+
+    '<p class="small bold" style="margin-top:.5rem;color:#fff">リングの外側がピンクの円に重なる瞬間=音のタイミングでタップ(スペースキーもOK)。空振りもミスでライフが減ります</p>'+
   "</div>";
   var ring=el.querySelector("[data-ring]");
   var bpmEl=el.querySelector("[data-bpm]");
@@ -14046,9 +14052,13 @@ function mountRhythm(el,ctx){
     }
     var nextBeat=nextIdx>=0?RHYTHM_BEATS[nextIdx]:null;
     var prevBeat=nextIdx>0?RHYTHM_BEATS[nextIdx-1]:0;
+    /* frac=1(拍の瞬間=音の瞬間)でリングの外側が中心円の外側に
+       ちょうど重なる。拍を過ぎたらそのまま縮んで中心円の裏に消える
+       ので、重なる瞬間が音・判定と一致する */
     var frac=nextBeat!==null
-      ?clamp((elapsed-prevBeat)/Math.max(1,nextBeat-prevBeat),0,1):1;
-    ring.style.transform="scale("+((190-frac*110)/190)+")";
+      ?clamp((elapsed-prevBeat)/Math.max(1,nextBeat-prevBeat),0,1.35):1;
+    var ringEnd=38.5/82;
+    ring.style.transform="scale("+(1-frac*(1-ringEnd))+")";
     var bpm=nextIdx>=0?rhythmBpm(nextIdx):rhythmBpm(RHYTHM_BEATS.length-1);
     if(bpm!==lastBpm){lastBpm=bpm;bpmEl.textContent="BPM "+bpm;}
     raf=requestAnimationFrame(loop);
@@ -16562,18 +16572,14 @@ function mountBalance(el,ctx){
   var startAt=ctx.state.gameStartsAt;
   var wind=isBalanceWind(ctx.state.balanceWind)
     ?ctx.state.balanceWind:generateBalanceWind();
+  /* 上の文字表示は置かない(邪魔なうえ、文字量で折り返して
+     ゲーム画面の大きさが途中で変わるため)。生存時間は上の進捗表示、
+     風は画面内の矢印で分かる */
   el.innerHTML='<div class="game-area balance-wrap">'+
-    '<div style="display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap" class="xbold">'+
-      '<span class="pill ghost">生存 <span data-balance-time>0.0</span> / 60秒</span>'+
-      '<span class="pill ghost" data-balance-wind>風 —</span>'+
-      '<span class="pill ghost" data-balance-note>指の位置で板が傾くよ!</span></div>'+
     '<div class="balance-area" data-balance-area><canvas data-balance-canvas></canvas></div>'+
     "</div>";
   var area=el.querySelector("[data-balance-area]");
   var canvas=el.querySelector("[data-balance-canvas]");
-  var timeEl=el.querySelector("[data-balance-time]");
-  var windEl=el.querySelector("[data-balance-wind]");
-  var noteEl=el.querySelector("[data-balance-note]");
   var phys={ballX:0,ballV:0,tilt:0};
   /* ボールの位置・速度と判定済み時刻を保存し、入り直しても
      中央へ戻れないようにする */
@@ -16583,8 +16589,7 @@ function mountBalance(el,ctx){
   }
   var pointerTilt=0,hasPointer=false,keys={};
   var submitted=false,dead=false,cleared=false,deadAt=0,fallDir=1;
-  var raf=0,lastT=performance.now(),lastProgressSec=-1,lastWindLevel=null;
-  var lastStage=-1;
+  var raf=0,lastT=performance.now(),lastProgressSec=-1;
   /* simMs: 物理を進めたゲーム内時刻。実時間の経過とずれたら
      catchUpで空白ぶんをまとめて進める(タブ非表示・再入室対策) */
   var simMs=0;
@@ -16618,11 +16623,9 @@ function mountBalance(el,ctx){
     if(res.cleared){
       /* 上限まで耐えたらクリア優先(全員60000で同順位) */
       cleared=true;
-      if(noteEl)noteEl.textContent="🎉 60秒クリア!";
       submit(BALANCE_LIMIT_MS);
     }else if(res.dead){
       dead=true;fallDir=phys.ballX>0?1:-1;deadAt=performance.now();
-      if(noteEl)noteEl.textContent="💥 落ちた!";
       submit(simMs);
     }
   }
@@ -16725,27 +16728,7 @@ function mountBalance(el,ctx){
     catchUp(elapsed);
     if(dead||cleared)phys.tilt+=(0-phys.tilt)*Math.min(1,dt*4);
     var windAccel=balanceWindAccel(wind,Math.min(simMs,BALANCE_LIMIT_MS));
-    if(!dead&&!cleared){
-      var stage=simMs<30000?0:simMs<45000?1:2;
-      if(stage!==lastStage){
-        lastStage=stage;
-        if(noteEl&&stage===1)noteEl.textContent="🌪️ 後半:風が強くなる!";
-        else if(noteEl&&stage===2)noteEl.textContent="🌪️ ラスト:かなり厳しい!";
-      }
-    }
     draw(simMs,windAccel);
-    /* 表示は0.1秒切り捨て(59.99秒で「60.0」と出さない)。
-       離れている間に落ちていたら、その時点の生存時間で止まる */
-    if(timeEl)timeEl.textContent=
-      (Math.floor(Math.min(simMs,BALANCE_LIMIT_MS)/100)/10).toFixed(1);
-    var windLevel=Math.round(clamp(windAccel,-1.5,1.5)/0.5);
-    if(windEl&&windLevel!==lastWindLevel){
-      lastWindLevel=windLevel;
-      var arrows2="";
-      for(var wi=0;wi<Math.abs(windLevel);wi++)
-        arrows2+=(windLevel>0?"→":"←");
-      windEl.textContent="風 "+(arrows2||"—");
-    }
     var sec=Math.floor(simMs/100);
     if(sec!==lastProgressSec&&!submitted){
       lastProgressSec=sec;
@@ -16792,9 +16775,8 @@ function mountBalance(el,ctx){
   var progressMs=mySurvivalProgressMs(ctx,BALANCE_LIMIT_MS);
   if(mySubmitted(ctx)){
     submitted=true;simMs=progressMs;deadAt=performance.now();
-    if(progressMs>=BALANCE_LIMIT_MS){cleared=true;
-      if(noteEl)noteEl.textContent="🎉 60秒クリア!";}
-    else{dead=true;if(noteEl)noteEl.textContent="💥 落ちた!";}
+    if(progressMs>=BALANCE_LIMIT_MS)cleared=true;
+    else{dead=true;}
   }else if(ctx.saved&&typeof ctx.saved.simMs==="number"){
     /* 保存したボールの状態から、離れていた時間を無操作で
        シミュレーションして再開する */
@@ -17421,6 +17403,17 @@ function mountVersusMove(el,ctx,gameId){
   area.addEventListener("pointermove",onPointerMove);
   area.addEventListener("pointerup",onPointerEnd);
   area.addEventListener("pointercancel",onPointerEnd);
+  /* すもうは指を置いたまま押し続けるため、Safariの長押しルーペ・
+     コピーが出やすい。touch系の既定動作も止める(移動はpointer系で
+     受けているので操作には影響しない) */
+  ["touchstart","touchmove"].forEach(function(type){
+    area.addEventListener(type,function(e){e.preventDefault();},
+      {passive:false});
+  });
+  ["contextmenu","selectstart","dragstart","gesturestart"].forEach(
+    function(type){
+      area.addEventListener(type,function(e){e.preventDefault();});
+    });
   function onKeyDown(e){
     if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown",
         "KeyW","KeyA","KeyS","KeyD"].indexOf(e.code)>=0){
@@ -19127,15 +19120,21 @@ function mountOrigami(el,ctx){
     misses=safeInt(ctx.saved.misses,0,100000);
   }
   var startAt=ctx.state.gameStartsAt;
-  el.innerHTML='<div class="game-center" style="justify-content:flex-start;gap:.5rem;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))">'+
-    '<div class="xbold" style="color:#fff;display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center">'+
-      '<span class="pill ghost" data-origami-score>0問正解</span>'+
-      '<span class="pill ghost" data-origami-qno></span></div>'+
+  /* スマホ縦画面でスクロールなしに1画面へ収めるため、見出しは1行に
+     圧縮し、手順図と選択肢の大きさは実際の表示領域の高さに合わせて
+     fitOrigami()で決める(進捗表示の行数が変わっても収まる) */
+  el.innerHTML='<div class="game-center" data-origami-wrap style="justify-content:center;gap:.4rem;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))">'+
+    '<div class="xbold" data-origami-head style="color:#fff;display:flex;gap:.4rem;flex-wrap:nowrap;justify-content:center;max-width:100%">'+
+      '<span class="pill ghost" data-origami-score style="font-size:.78rem;padding:.25rem .6rem;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis">0問正解</span>'+
+      '<span class="pill ghost" data-origami-qno style="font-size:.78rem;padding:.25rem .6rem;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis"></span></div>'+
     '<canvas data-origami-stages width="680" height="240" '+
-      'style="width:min(88vw,520px,86dvh);height:auto" aria-label="折る過程と切る位置の図"></canvas>'+
-    '<p class="small bold" style="margin:0;color:#fff">開いたら、どの形になる? 12×12のマス目を目安に位置を比べよう(赤い破線は折り目、灰色はすでに開いた穴)</p>'+
-    '<div data-origami-choices style="display:grid;grid-template-columns:1fr 1fr;gap:.45rem;width:min(94vw,440px,47dvh)"></div>'+
+      'style="display:block;width:min(88vw,520px);height:auto" aria-label="折る過程と切る位置の図"></canvas>'+
+    '<p class="bold" data-origami-note style="margin:0;color:#fff;font-size:.82rem;line-height:1.35;text-align:center">開いたらどの形になる? 12×12マス目で位置を比べよう。赤破線は折り目、灰色はすでに開いた穴</p>'+
+    '<div data-origami-choices style="display:grid;grid-template-columns:1fr 1fr;gap:.45rem;width:min(94vw,440px)"></div>'+
   "</div>";
+  var wrapEl=el.querySelector("[data-origami-wrap]");
+  var headEl=el.querySelector("[data-origami-head]");
+  var noteEl=el.querySelector("[data-origami-note]");
   var scoreEl=el.querySelector("[data-origami-score]");
   var qnoEl=el.querySelector("[data-origami-qno]");
   var stagesCanvas=el.querySelector("[data-origami-stages]");
@@ -19145,20 +19144,54 @@ function mountOrigami(el,ctx){
     (function(i){
       var btn=document.createElement("button");
       btn.type="button";
-      btn.style.cssText="background:rgba(255,255,255,.14);border:3px solid rgba(255,255,255,.55);border-radius:14px;padding:.35rem;cursor:pointer";
+      /* 正誤で枠が太くなっても外寸が変わらないよう正方形に固定する */
+      btn.style.cssText="background:rgba(255,255,255,.14);border:3px solid rgba(255,255,255,.55);border-radius:14px;padding:.3rem;cursor:pointer;width:100%;aspect-ratio:1;box-sizing:border-box";
       btn.setAttribute("aria-label","選択肢"+(i+1));
       var cv=document.createElement("canvas");
       cv.width=220;cv.height=220;
-      cv.style.cssText="width:100%;height:auto;display:block";
+      cv.style.cssText="width:100%;height:100%;display:block";
       btn.appendChild(cv);
       btn.addEventListener("click",function(){answer(i);});
       choicesEl.appendChild(btn);
       choiceBtns.push({btn:btn,canvas:cv});
     })(i);
   }
+  var lastFitH=-1;
+  function fitOrigami(){
+    if(!wrapEl||!wrapEl.clientHeight||!wrapEl.clientWidth)return;
+    lastFitH=wrapEl.clientHeight;
+    var cs=getComputedStyle(wrapEl);
+    var availW=wrapEl.clientWidth-
+      parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+    var availH=wrapEl.clientHeight-
+      parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+    if(availW<=0||availH<=0)return;
+    /* 見出し+説明+すき間(3か所)を除いた残りを、手順図の高さと
+       選択肢グリッドの高さ(=その幅)で分け合う */
+    var fixed=headEl.offsetHeight+noteEl.offsetHeight+6.4*3;
+    var budget=availH-fixed;
+    var maxChoices=Math.min(440,availW);
+    var idealStagesW=Math.min(520,availW);
+    var choicesW,stagesW;
+    if(budget>=maxChoices+idealStagesW*240/680){
+      choicesW=maxChoices;stagesW=idealStagesW;
+    }else{
+      choicesW=clamp(budget*0.74,0,maxChoices);
+      var stagesH=Math.max(0,budget-choicesW);
+      stagesW=Math.min(idealStagesW,stagesH*680/240);
+      choicesW=clamp(budget-stagesW*240/680,0,maxChoices);
+    }
+    stagesCanvas.style.width=Math.floor(stagesW)+"px";
+    choicesEl.style.width=Math.floor(choicesW)+"px";
+  }
+  function onOrigamiResize(){fitOrigami();}
+  window.addEventListener("resize",onOrigamiResize);
+  if(window.visualViewport)
+    window.visualViewport.addEventListener("resize",onOrigamiResize);
   function current(){return questions[Math.min(idx,questions.length-1)];}
   function show(markChosen){
     var q=current();
+    fitOrigami();
     drawOrigamiStages(stagesCanvas,q);
     choiceBtns.forEach(function(cb,i){
       var mark=null;
@@ -19172,15 +19205,15 @@ function mountOrigami(el,ctx){
         :mark==="wrong"?"#dc2626":"rgba(255,255,255,.55)";
       cb.btn.style.borderWidth=mark?"5px":"3px";
     });
-    scoreEl.textContent=correct+"問正解(ミス"+misses+")";
+    scoreEl.textContent=correct+"問正解・ミス"+misses;
     var stars="";
     for(var s=0;s<5;s++)stars+=s<(q.level||1)?"★":"☆";
-    var baseNames={circle:"円の紙",rectH:"長方形の紙",rectV:"長方形の紙",
-      corner:"角が切れた紙",notch:"切り欠きのある紙"};
-    var typeTag=q.midCut?" 途中切り"
-      :(q.base&&baseNames[q.base.kind])?" "+baseNames[q.base.kind]:"";
+    var baseNames={circle:"円",rectH:"長方形",rectV:"長方形",
+      corner:"角欠け",notch:"切り欠き"};
+    var typeTag=q.midCut?"・途中切り"
+      :(q.base&&baseNames[q.base.kind])?"・"+baseNames[q.base.kind]:"";
     qnoEl.textContent="第"+Math.min(idx+1,questions.length)+"/"+
-      questions.length+"問 難易度"+stars+typeTag;
+      questions.length+"問 "+stars+typeTag;
   }
   function report(force){
     ctx.submitProgress(correct*100+misses,correct+"問正解",force);
@@ -19217,15 +19250,25 @@ function mountOrigami(el,ctx){
     ctx.submitResult({game:"origami",correct:correct,misses:misses});
   }
   var timer=setInterval(function(){
+    if(wrapEl&&wrapEl.clientHeight!==lastFitH)fitOrigami();
     if(ctx.nowHost()-startAt>=ORIGAMI_DURATION_MS){
       clearInterval(timer);submit();
     }
   },200);
+  fitOrigami();
+  if(typeof requestAnimationFrame!=="undefined")
+    requestAnimationFrame(fitOrigami);
   if(idx>=questions.length){show(null);submit();}
   else{show(null);report(true);}
   return{
     update:function(state){ctx.state=state;},
-    destroy:function(){clearInterval(timer);submit();}
+    destroy:function(){
+      clearInterval(timer);
+      window.removeEventListener("resize",onOrigamiResize);
+      if(window.visualViewport)
+        window.visualViewport.removeEventListener("resize",onOrigamiResize);
+      submit();
+    }
   };
 }
 
