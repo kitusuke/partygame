@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- index.html書き出し時: 2026/12/21 14:16 を生成時刻(日本時間・分まで、例 2026/12/21 13:49)に置換すること -->
 <html lang="ja">
 <head>
 <meta charset="utf-8" />
@@ -75,6 +76,7 @@ input,select{font-family:inherit;}
 h1.title{font-size:2.4rem;font-weight:800;letter-spacing:.05em;color:#fff;margin:.25rem 0;text-shadow:0 3px 0 rgba(30,58,95,.35);text-align:center;}
 h2.screen-title{font-size:1.7rem;font-weight:800;color:#fff;margin:.75rem 0 0;text-shadow:0 2px 0 rgba(30,58,95,.35);}
 .lead{font-weight:700;color:rgba(255,255,255,.97);text-align:center;margin:.25rem 0;line-height:1.55;}
+.generated-at{margin:.45rem 0 0;text-align:center;font-size:.78rem;font-weight:700;color:rgba(255,255,255,.88);text-shadow:0 1px 0 rgba(30,58,95,.35);font-variant-numeric:tabular-nums;}
 .game-icons{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:.13rem;width:min(17.5rem,calc(100vw - 2rem));margin:0 auto;}
 .game-icons span{width:100%;max-width:1.55rem;aspect-ratio:1;justify-self:center;display:flex;align-items:center;justify-content:center;border-radius:.42rem;font-size:min(.82rem,3.6vw);overflow:hidden;box-shadow:0 3px 8px rgba(0,0,0,.18);}
 label.f-label{font-weight:800;display:block;}
@@ -399,31 +401,54 @@ button.exclude-chip:active{transform:scale(.97);}
 .role-choice button{border-radius:1rem;padding:.7rem .25rem;font-weight:800;font-size:1rem;background:#fff;color:#1e3a5f;border:3px solid #bae6fd;min-height:3rem;}
 .role-choice button.selected{background:#0ea5e9;color:#fff;border-color:#0284c7;}
 .role-choice button:disabled{opacity:.6;}
-.spectator-bar{display:flex;align-items:center;justify-content:center;gap:.5rem;flex-wrap:wrap;background:rgba(15,23,42,.55);color:#fff;border-radius:999px;padding:.4rem .8rem;font-weight:800;text-align:center;}
-.watch-edge{position:fixed;top:0;bottom:0;width:min(13vw,56px);z-index:40;display:flex;align-items:center;justify-content:center;background:transparent;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent;}
-.watch-edge span{display:flex;align-items:center;justify-content:center;width:2.2rem;height:3.4rem;border-radius:999px;background:rgba(15,23,42,.45);color:#fff;font-size:1.3rem;font-weight:800;}
+.spectator-bar{display:flex;align-items:center;justify-content:center;gap:.5rem;flex-wrap:wrap;background:rgba(15,23,42,.55);color:#fff;border-radius:999px;padding:.25rem .7rem;font-weight:800;font-size:.92rem;text-align:center;}
+/* 観戦対象の切り替えは画面左右端のタップのまま、矢印などの
+   UI表示は出さない(透明なタップ領域だけ残す) */
+.watch-edge{position:fixed;top:0;bottom:0;width:min(13vw,56px);z-index:40;background:transparent;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .watch-edge.left{left:0;}
 .watch-edge.right{right:0;}
-.watch-edge:active span{background:rgba(14,165,233,.75);}
-.spectate-img{width:min(92vw,420px);max-height:46dvh;object-fit:contain;border-radius:1rem;border:3px solid rgba(255,255,255,.65);background:rgba(255,255,255,.15);}
-.spectate-screen{width:min(92vw,420px);height:min(44dvh,460px);display:flex;flex-direction:column;overflow:hidden;border-radius:1rem;border:3px solid rgba(255,255,255,.65);background:rgba(255,255,255,.15);pointer-events:none;position:relative;}
+/* 観戦中は上部のバー・役割ボタン・スコア表示を圧縮し、
+   残りの高さ全部を観戦画面に回す */
+.spectate-role .chunky{min-height:2.4rem;padding:.4rem 1rem;font-size:.98rem;}
+.play-head.compact{padding:.35rem .5rem;border-radius:1rem;}
+.play-head.compact .gicon{width:1.6rem;height:1.6rem;border-radius:.55rem;font-size:1rem;}
+.play-head.compact h2{font-size:1rem;}
+.play-head.compact .timer-row{margin-top:.2rem;}
+.play-head.compact .timer-track{height:.5rem;}
+.play-head.compact .timer-sec{width:3rem;font-size:.85rem;}
+.play-head.compact .progress-row{gap:.2rem;margin-top:.2rem;}
+.play-head.compact .progress-cell{border-radius:.45rem;padding:.04rem .15rem;line-height:1.25;}
+.play-head.compact .progress-cell .pc-name{font-size:.62rem;}
+.play-head.compact .progress-cell .pc-val{font-size:.78rem;}
+.play-head.compact .xbold{margin-top:.2rem!important;font-size:.95rem;}
+.spectate-wrap{flex:1;min-height:0;display:flex;flex-direction:column;gap:.3rem;padding:.3rem 0 0;}
+.spectate-head{display:flex;align-items:baseline;gap:.5rem;flex-shrink:0;min-width:0;padding:0 .15rem;}
+.spectate-title{flex-shrink:0;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;font-weight:800;font-size:1rem;text-shadow:0 1px 0 rgba(30,58,95,.4);}
+.spectate-note{flex:1;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;color:#fff;font-weight:700;font-size:.85rem;text-shadow:0 1px 0 rgba(30,58,95,.4);}
+.spectate-img{flex:1 1 0;min-height:0;width:100%;object-fit:contain;border-radius:.85rem;border:2px solid rgba(255,255,255,.65);background:rgba(255,255,255,.15);}
+.spectate-screen{flex:1 1 0;min-height:0;width:100%;display:flex;flex-direction:column;overflow:hidden;border-radius:.85rem;border:2px solid rgba(255,255,255,.65);background:rgba(255,255,255,.15);pointer-events:none;position:relative;}
+.spectate-screen[hidden],.spectate-img[hidden]{display:none!important;}
 .spectate-screen>*{flex:1;min-height:0;}
 .spectate-screen img{max-width:100%;}
+.spectate-placeholder{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:1rem;text-align:center;color:#fff;font-weight:800;font-size:1.05rem;line-height:1.6;}
+.spectate-totals{flex-shrink:0;justify-content:center;gap:.22rem;padding:0 .1rem;}
+.spectate-totals:empty{display:none;}
+.spectate-totals span{padding:.1rem .45rem;font-size:.72rem;line-height:1.35;}
 /* CPU観戦: 実際の画面が無いので、ゲームの色と進捗で画面らしく再現する */
-.cpu-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.55rem;padding:1rem;text-align:center;color:#fff;height:100%;box-sizing:border-box;text-shadow:0 2px 6px rgba(0,0,0,.35);}
-.cpu-screen .cpu-game{font-weight:900;font-size:1.05rem;background:rgba(15,23,42,.35);border-radius:999px;padding:.3rem .9rem;}
-.cpu-avatar{width:4.4rem;height:4.4rem;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:2.5rem;box-shadow:0 8px 20px rgba(0,0,0,.3);border:3px solid rgba(255,255,255,.8);}
-.cpu-who{font-weight:900;font-size:1.1rem;}
-.cpu-progress-label{font-weight:900;font-size:2.1rem;line-height:1.15;word-break:break-word;}
-.cpu-segments{display:flex;gap:.35rem;flex-wrap:wrap;justify-content:center;max-width:19rem;}
-.cpu-segments span{width:1.9rem;height:1.9rem;border-radius:.55rem;background:rgba(15,23,42,.35);display:flex;align-items:center;justify-content:center;font-size:1.05rem;opacity:.55;}
+.cpu-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(.8rem,1.6dvh);padding:1rem;text-align:center;color:#fff;height:100%;box-sizing:border-box;text-shadow:0 2px 6px rgba(0,0,0,.35);}
+.cpu-screen .cpu-game{font-weight:900;font-size:1.15rem;background:rgba(15,23,42,.35);border-radius:999px;padding:.35rem 1rem;}
+.cpu-avatar{width:min(6rem,13dvh);height:min(6rem,13dvh);border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:min(3.4rem,7.5dvh);box-shadow:0 8px 20px rgba(0,0,0,.3);border:3px solid rgba(255,255,255,.8);}
+.cpu-who{font-weight:900;font-size:1.25rem;}
+.cpu-progress-label{font-weight:900;font-size:min(2.9rem,6.5dvh);line-height:1.15;word-break:break-word;}
+.cpu-segments{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center;max-width:22rem;}
+.cpu-segments span{width:min(2.4rem,5.5dvh);height:min(2.4rem,5.5dvh);border-radius:.65rem;background:rgba(15,23,42,.35);display:flex;align-items:center;justify-content:center;font-size:1.3rem;opacity:.55;}
 .cpu-segments span.on{background:#fff;opacity:1;}
-.cpu-numgrid{display:grid;grid-template-columns:repeat(5,2.1rem);gap:.3rem;justify-content:center;}
-.cpu-numgrid span{height:2.1rem;border-radius:.55rem;background:rgba(15,23,42,.35);display:flex;align-items:center;justify-content:center;font-weight:900;opacity:.6;}
+.cpu-numgrid{display:grid;grid-template-columns:repeat(5,min(2.7rem,6dvh));gap:.35rem;justify-content:center;}
+.cpu-numgrid span{height:min(2.7rem,6dvh);border-radius:.65rem;background:rgba(15,23,42,.35);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.15rem;opacity:.6;}
 .cpu-numgrid span.on{background:#fff;color:#166534;opacity:1;text-shadow:none;}
-.cpu-bar{width:min(16rem,82%);height:.95rem;border-radius:999px;background:rgba(15,23,42,.4);overflow:hidden;}
+.cpu-bar{width:min(19rem,86%);height:1.1rem;border-radius:999px;background:rgba(15,23,42,.4);overflow:hidden;}
 .cpu-bar i{display:block;height:100%;background:#fff;border-radius:999px;}
-.cpu-meta{font-weight:800;font-size:.95rem;background:rgba(15,23,42,.35);border-radius:999px;padding:.3rem .9rem;}
+.cpu-meta{font-weight:800;font-size:1.05rem;background:rgba(15,23,42,.35);border-radius:999px;padding:.35rem 1rem;}
 
 /* もりもりバーガー: 注文・積んでいるバーガー・具ボタン・
    キャンセル操作がスクロールなしで1画面に収まるレイアウト。
@@ -520,6 +545,10 @@ button.exclude-chip:active{transform:scale(.97);}
 </div>
 <script>
 "use strict";
+/* index.htmlの生成時刻。書き出し時にプレースホルダを生成時刻
+   (日本時間・分まで、例 2026/12/21 13:49)に置換する。
+   置換前はタイトル画面に表示しない */
+var GENERATED_AT="2026/12/21 14:16";
 /* 長押しのコンテキストメニュー・テキスト選択・ドラッグを全体で抑止する
    (入力欄の中だけは通常通り)。CSSのuser-select/touch-calloutと併用 */
 (function(){
@@ -683,10 +712,10 @@ var GAMES=[
    "1ラウンド正解で100点、6ラウンド全部正解で600点満点。正解数が多いほど上位。盤面は全員同じです"]},
  {id:"balloon",title:"ふうせんふくらませ",emoji:"🫧",color:"#f43f5e",duration:40000,scoreMax:300,rules:[
    "最初に目標の大きさの風船が出ます。大きさを覚えて!",
-   "次に小さい風船が出るので、画面を長押しして膨らませ、目標の大きさだと思うところで離して決定。風船は少し左右に揺れるので、大きさが見分けにくいよ。全3ラウンド、進むほど膨らむ速さが上がります",
-   "目標に近いほど高得点(1ラウンド100点)。目標の大きさを超えたらその場で割れて0点! 超えないように、少し手前で止めるのがコツ"]},
+   "次に小さい風船が出るので、画面を長押しして膨らませ、割れないと思うギリギリで離して決定。風船は少し左右に揺れるので、大きさが見分けにくいよ。全3ラウンド、進むほど膨らむ速さが上がります",
+   "得点は、目標の風船の縦の長さ(最大直径)に対して何%まで膨らませたかで決まります(1ラウンド100点。縦の長さの90%まで膨らませたら90点)。目標を超えたらその場で割れて0点! ギリギリを狙うほど高得点だけど、割れるリスクも上がるよ"]},
  {id:"fruitsort",title:"くだものしわけ",emoji:"🍎",color:"#84cc16",duration:45000,scoreMax:1000,rules:[
-   "ベルトコンベアで流れてくる8種類の果物（りんご・みかん・バナナ・ぶどう・いちご・もも・なし・すいか）を、それぞれ同じ果物の箱へ運ぼう!",
+   "ベルトコンベアで流れてくる8種類の果物（りんご・みかん・バナナ・ぶどう・いちご・もも・なし・すいか）を、それぞれ同じ果物の箱へ運ぼう! 出てくる果物は完全ランダムで、同じ果物が続いたり偏ったりします",
    "果物をドラッグして箱に入れるか、タップで選んで箱を押してもOK。PCは数字キー1〜8で箱を選べます",
    "まちがえた箱に入れると仕分け成功にならず、果物はベルトに戻って-1点。だんだん果物の量が増えてベルトも速くなり、拾われなかった果物はゴミ箱行き（減点なし）!",
    "制限時間45秒。正解+1点、まちがいは-1点、ゴミ箱行きは減点なし。出現パターンは全員同じです"]},
@@ -700,8 +729,8 @@ var GAMES=[
    "壁みたいな障害物は割れませんが進めなくなります。針の玉に当たると割れて終了!",
    "制限時間45秒。上がった高さで順位付け。障害物の配置は全員同じです"]},
  {id:"ghost",title:"ゴーストバスター",emoji:"👻",color:"#1e293b",duration:25000,scoreMax:27,rules:[
-   "暗闇の部屋に18匹のおばけが隠れています。ライトを動かして照らして探そう!(PCはマウス・矢印キー、スマホはドラッグ)",
-   "おばけを光の中心で照らし続けると捕まえられます。大きいおばけは3点で照射時間が長く、金色のおばけは2点でよく動きます。通常は1点です",
+   "暗闇の部屋に18匹のおばけが隠れています。画面を押してスティックを倒すと、その向きにライトが動きます。倒し具合で速さも変わるよ!(PCはマウスドラッグ・矢印キー/WASDでもOK)",
+   "おばけはうろうろ動き回ります。光の中心で照らし続けると捕まえられます。大きいおばけは3点で照射時間が長く、金色のおばけは2点で特に速く動きます。通常は1点です",
    "暗闇ではおばけは見えません。ライトで照らして探そう。制限時間25秒、合計27点満点。配置は全員同じです"]},
  {id:"burger",title:"もりもりバーガー",emoji:"🍔",color:"#c2410c",duration:60000,scoreMax:20000,rules:[
    "最初の4個は絵の注文! 完成品の絵（横から見た具の並び）を見て、同じ順番に積み上げよう。上下のバンズは固定です",
@@ -718,7 +747,7 @@ var GAMES=[
    "「衝動」がだんだんたまっていきます(ゲージと衝動の種類は自分にだけ見えます)。衝動にはダンス・ムーンウォーク・おなら・酔っぱらい・回転の5種類があり、発散ボタン長押しでこっそり発散できます。発散中もその衝動らしい動きをさせられます（ムーンウォークなら勝手に後ろへ歩き出し、ダンスならその場で踊り、酔っぱらいなら千鳥足になります）。暴発よりは目立ちませんが、音・記号も出るので、壁や箱などの遮蔽の裏など、誰にも見られていない所で発散しよう",
    "衝動が100%になると我慢しきれず暴発して、約7秒間その衝動らしい動きを大きくやらされてしまいます（ムーンウォークは後ろへ歩き続け、回転は回りながら動き、おならは勢いで前へ進みます）。その間は操作が効かず攻撃もできないので、見つかれば倒されます。じっと隠れていると衝動は速くたまります",
    "ドラッグ/矢印キー・WASDで移動。「倒す!」ボタン(PCはスペースキー)は距離制限なしで、遮蔽に遮られていない一番近い相手を攻撃します。遠くの相手にも届きますが、一番近いのがNPCなら誤爆になります。誰が倒したかは分からず、倒れた相手の演出だけが見えます。間違えてNPCを倒すと、しばらく無防備になります(攻撃できず、動きも鈍くなります)",
-   "遮蔽物は移動を妨げ、視野も遮ります。遮蔽の向こう側は見えません。移動は弱く倒すとNPC並みの歩きで紛れられますが、💨強く倒した時だけダッシュになって速く動ける代わりに、NPCらしくない速さと土煙・速度線で一目でバレやすくなります（PCはShift併用で強く倒した扱い）。普段は弱めに倒して歩き、追われた時だけ強く倒して逃げよう。発散はPCではFキー長押しでもOK",
+   "遮蔽物は移動を妨げ、視野も遮ります。遮蔽の向こう側は見えません。移動は歩きの間、倒し具合によらず一定速度で、NPCやCPUの歩きとまったく同じ速さです。💨強く倒した時だけダッシュになって速く動ける代わりに、NPCらしくない速さと土煙・速度線で一目でバレやすくなります（PCはShift併用で強く倒した扱い）。普段は歩きで紛れて、追われた時だけ強く倒して逃げよう。発散はPCではFキー長押しでもOK",
    "見えるのは自分の周りだけ。制限時間75秒。最後まで生き残った1人が勝ちで、順位は生存順に倒した人数を加味して決まります。隠れているだけでは勝てません。倒されたら脱落して観戦になります",
    "通信はWebRTC直接接続を優先し、つながらない相手とはMQTT経由で自動的に切り替わります。画面右上に接続方式と遅延の目安が出ます"]}
 ];
@@ -803,14 +832,14 @@ var RANKING_TEXT={
  dial:"5個全部開けた人は開錠時間が短い順。開けきれなかった人はその下で、開けた個数が多い順、次に現在の金庫で正解位置までの残り角度が小さい順です。",
  cardflick:"正しくめくれた枚数が多い順。同数ならミスが少ない順です。",
  emojimemory:"6ラウンドの正解数が多い順（1ラウンド正解で100点・600点満点）。各ラウンド、指定された絵文字のマスを1つ当てれば正解です。同点は同順位です。",
- balloon:"3ラウンドの合計点が高い順（300点満点）。目標の大きさに近いほど高得点で、目標を超えて割れたラウンドは0点です。",
+ balloon:"3ラウンドの合計点が高い順（300点満点）。各ラウンド、目標の風船の縦の長さ（最大直径）に対して何％まで膨らませたかがそのまま点数になり（90％なら90点）、目標を超えて割れたラウンドは0点です。",
  fruitsort:"スコアが高い順（8種類の果物を同じ果物の箱へ運んで正解+1点。まちがえた箱だと戻って-1点。拾えずゴミ箱行きになっても減点はありません）。",
  stepping:"進んだ距離が長い順。同距離なら落ちた回数が少ない順です。",
  balloonfly:"上がった高さが高い順。割れずに最後まで飛んだ人は、同じ高さなら割れた人より上位です。",
  ghost:"スコアが高い順（通常1点・金色2点・大きいおばけ3点、27点満点）。同点は同順位です。",
  burger:"完成したバーガーの個数＋作りかけの完成度（％）の合計が多い順。同点は同順位です。",
  slipstop:"3ラウンドの合計点が高い順（300点満点）。的の中心に近いほど高得点で、同点は同順位です。",
- hide:"最後まで生き残った1人が1位。順位は生存順（脱落が遅い順）に、倒した人数を加味して決まります（1人倒すと約4秒長く生き残った扱い）。移動は弱く倒すとNPC並みの歩き、強く倒した時だけダッシュになって速い代わりにバレやすくなります。衝動を発散せずに100%になると約7秒間暴発して、その衝動らしい動きをやらされます（発散中も小さい同じ動き）。「倒す」は距離制限なしで一番近い相手に届きます。NPCを間違えて倒すと無防備になります。人間が全員脱落してCPUだけが残ったらその時点で終了します。判定はホストが行います。"
+ hide:"最後まで生き残った1人が1位。順位は生存順（脱落が遅い順）に、倒した人数を加味して決まります（1人倒すと約4秒長く生き残った扱い）。移動は歩きの間、倒し具合によらず一定速度でNPC・CPUの歩きと同じ速さ。強く倒した時だけダッシュになって速い代わりにバレやすくなります。衝動を発散せずに100%になると約7秒間暴発して、その衝動らしい動きをやらされます（発散中も小さい同じ動き）。「倒す」は距離制限なしで一番近い相手に届きます。NPCを間違えて倒すと無防備になります。人間が全員脱落してCPUだけが残ったらその時点で終了します。判定はホストが行います。"
 };
 var PLAYER_COLORS=[
  {main:"#ef4444",soft:"#fee2e2",dark:"#b91c1c"},
@@ -3835,11 +3864,14 @@ function isBalloonTargets(v){
       return t&&isFinite(t.r)&&t.r>0.1&&t.r<0.4&&isFinite(t.rate);
     });
 }
-/* 目標との相対誤差で減点。目標を超えたら割れて0点 */
+/* 得点は、目標の風船の縦の長さ(最大直径)に対して
+   何%まで膨らませたかそのまま(90%なら90点)。
+   縦の長さはどちらも半径×2×1.12に比例するので、
+   比率は size/targetR と同じになる。
+   目標を超えたら割れて0点 */
 function balloonPoints(size,targetR){
   if(!(size>0)||size>targetR*BALLOON_POP_RATIO)return 0;
-  var err=Math.abs(size-targetR)/targetR;
-  return Math.max(0,Math.round(100-err*250));
+  return Math.min(100,Math.round(size/targetR*100));
 }
 function balloonResult(sizes,targets){
   var total=0,points=[],popped=0;
@@ -3892,29 +3924,22 @@ function fruitIconHtml(cat){
 }
 var FRUITSORT_DURATION=45000;
 /* ベルトを渡り切るまでの時間。後半ほど速い
-   （6000ms→3350ms。序盤はほぼ従来通りで、終盤は約1割速い） */
+   （5700ms→3150ms。従来より少し速くして難しくした） */
 function fruitTravelMs(atMs){
-  return Math.round(6000-2650*clamp(atMs/FRUITSORT_DURATION,0,1));
+  return Math.round(5700-2550*clamp(atMs/FRUITSORT_DURATION,0,1));
 }
 function generateFruitDrops(){
-  var drops=[],t=800,bag=[],lastCat=-1;
+  var drops=[],t=800;
   while(t<FRUITSORT_DURATION-1500){
-    if(!bag.length){
-      /* 8種類がまんべんなく出るよう、袋から引く方式 */
-      bag=[0,1,2,3,4,5,6,7];
-      for(var i=bag.length-1;i>0;i--){
-        var j=Math.floor(Math.random()*(i+1)),tmp=bag[i];
-        bag[i]=bag[j];bag[j]=tmp;
-      }
-      if(bag[0]===lastCat){var t0=bag[0];bag[0]=bag[1];bag[1]=t0;}
-    }
-    var cat=bag.shift();lastCat=cat;
+    /* 出てくる果物は完全ランダム。種類ごとの個数を
+       そろえず、同じ果物が続くことも偏ることもある */
+    var cat=Math.floor(Math.random()*FRUIT_TYPES.length);
     drops.push({atMs:Math.round(t),cat:cat,
       fruit:FRUIT_TYPES[cat].emoji});
     var f=clamp(t/FRUITSORT_DURATION,0,1);
-    /* だんだん量が多くなる（出現間隔1470ms→550ms。
-       序盤はほぼ従来通りで、終盤の増え方を強めた。全45個前後） */
-    var interval=(1470-920*f)*(0.88+Math.random()*0.24);
+    /* だんだん量が多くなる（出現間隔1400ms→510ms。
+       従来より少し詰めて、全48個前後） */
+    var interval=(1400-890*f)*(0.88+Math.random()*0.24);
     t+=interval;
   }
   return drops;
@@ -4052,13 +4077,15 @@ function stepStepping(state,course,elapsedMs,dt,dir){
    石は動かないので、人間と同じく「次の石の向きを選んで跳ぶ」
    だけ。強さで反応の速さと向きまちがいが変わる。
    空中時間0なので、反応時間は人間の「見て判断してタップする
-   間隔」そのもの。目安: 弱75m前後／普通100m前後／強140m前後 */
+   間隔」そのもの。目安: 弱105m前後／普通145m前後／強190m前後
+   （調子込みシミュレーションの平均・中央値ともほぼこの値。
+   コースは170石=338m分あり、調子が良い強CPUでも届かない） */
 function simulateSteppingCpu(course,level,form){
   var conf=level==="weak"
-    ?{reactMs:660,mistakeP:0.06}
+    ?{reactMs:421,mistakeP:0.05}
     :level==="strong"
-    ?{reactMs:360,mistakeP:0.015}
-    :{reactMs:500,mistakeP:0.03};
+    ?{reactMs:245,mistakeP:0.012}
+    :{reactMs:316,mistakeP:0.025};
   var reactMs=conf.reactMs/Math.sqrt(Math.max(0.4,form||1));
   var state=createStepState(course);
   var dt=1/120,traj=[],nextSample=0;
@@ -4353,10 +4380,16 @@ function simulateFlyCpu(course,level,form){
 /* ---------- ゴーストバスター ---------- */
 var GHOST_DURATION=25000;
 var GHOST_LIGHT_R=0.12;
+/* スティックを最大まで倒した時のライトの速さ(画面幅/秒)。
+   人間・CPUの探索速度の基準 */
+var GHOST_LIGHT_SPEED=1.15;
+/* drift=うろうろする振幅、period=往復の周期(秒)。
+   最大速度は通常0.11・大きい0.05・金色0.31 画面幅/秒で、
+   光の中心(半径0.066)からすぐ外れるので追い続ける必要がある */
 var GHOST_KINDS=[
-  {points:1,dwellMs:700,drift:0.012,period:3.2,scale:1},
-  {points:3,dwellMs:1400,drift:0.008,period:4.0,scale:1.5},
-  {points:2,dwellMs:450,drift:0.030,period:1.8,scale:0.8}
+  {points:1,dwellMs:700,drift:0.035,period:2.0,scale:1},
+  {points:3,dwellMs:1400,drift:0.022,period:2.6,scale:1.5},
+  {points:2,dwellMs:450,drift:0.060,period:1.2,scale:0.8}
 ];
 var GHOST_MAX_POINTS=27;
 function generateGhosts(){
@@ -4400,11 +4433,15 @@ function ghostDetail(points,caught){
    掃くように探し、光に入ったおばけに気づいて中心に捉え、
    人間と同じ照射時間で捕まえる */
 function simulateGhostCpu(ghosts,level,form){
+  /* おばけが速く動き回ると光に飛び込んでくる分、CPUが
+     取りすぎるので探索速度と狙いの精度を落としてある。
+     人間はスティック操作で、シミュレーション中央値は
+     よわい約10点・ふつう約13点・つよい約19点(27点満点) */
   var conf=level==="weak"
-    ?{speed:0.38,reactMs:450,aimNoise:0.040}
+    ?{speed:0.24,reactMs:750,aimNoise:0.070}
     :level==="strong"
-    ?{speed:0.68,reactMs:220,aimNoise:0.018}
-    :{speed:0.52,reactMs:330,aimNoise:0.029};
+    ?{speed:0.40,reactMs:380,aimNoise:0.038}
+    :{speed:0.33,reactMs:520,aimNoise:0.050};
   var speed=conf.speed*Math.sqrt(clamp(form||1,0.6,1.4));
   var aimNoise=conf.aimNoise/Math.sqrt(clamp(form||1,0.6,1.4));
   var light={x:0.5,y:0.5};
@@ -6379,7 +6416,8 @@ function sumoSnapshot(sim,nowMs,key){
    遮蔽物(壁・箱・柱)は移動を妨げ、視線も遮る。遮蔽の裏は
    衝動を発散する隠れ場所になる。CPU・NPCは壁に当たったら
    壁沿いの向きへ方向を変えて歩き、止まり続けない。
-   移動は弱く倒すとNPC並みの歩きで、強く倒した時だけ
+   移動は歩きの間、倒し具合によらず一定速度で、NPC・
+   CPUの歩きとまったく同じ速さ。強く倒した時だけ
    ダッシュになってNPCよりずっと速く動けるが、土煙と
    速さで一目で目立ち、CPUにも気づかれやすくなる。
    CPUも追跡・逃走で強く倒した扱いの時だけダッシュする。
@@ -6396,23 +6434,25 @@ function sumoSnapshot(sim,nowMs,key){
 var HIDE_DURATION=75000;
 var HIDE_NPC_COUNT=26;
 var HIDE_RADIUS=0.026;
-var HIDE_WALK_SPEED=0.105;   /* 歩きの係数(弱く倒した時の目安) */
-var HIDE_FAST_WALK_SPEED=0.098;/* 歩きの上限(NPC最大と同じ速さ) */
+/* 歩き速度は全員共通で一定。人間は倒し具合によらず
+   (少しでも倒せば)この速さで、NPC・CPUの歩きも同じ。
+   強く倒した時だけダッシュになる */
+var HIDE_WALK_SPEED=0.09;
+var HIDE_FAST_WALK_SPEED=HIDE_WALK_SPEED;/* 旧名(歩き速度そのもの) */
 var HIDE_DASH_INPUT=0.88;    /* 強く倒した時だけダッシュになる境目 */
-var HIDE_DASH_SPEED=0.155;   /* ダッシュの速さ(NPC最大の約1.6倍で目立つ) */
+var HIDE_DASH_SPEED=0.155;   /* ダッシュの速さ(歩きの約1.7倍で目立つ) */
 var HIDE_DASH_NOTICE_SPEED=0.115;/* この速さ以上はダッシュとして気づかれやすい */
-var HIDE_CPU_CHASE_SPEED=0.11;/* CPUが近距離で追う時の早歩き(ダッシュではない) */
-/* 入力の大きさ→目標速度。弱く倒す間はNPC並みの歩き
-   (上限はNPC最大と同じ速さ)で、強く倒した時だけ
-   ダッシュになって一気に速くなる(=バレやすい)。
+var HIDE_CPU_CHASE_SPEED=HIDE_WALK_SPEED;/* CPUが追う時も歩きは一定。詰めるのはダッシュ時だけ */
+/* 入力の大きさ→目標速度。歩きの間は倒し具合によらず
+   NPC・CPUと同じ一定速度で、強く倒した時だけダッシュに
+   なって一気に速くなる(=バレやすい)。
    いつでも使える代わりに、速さと土煙で目立つ */
 function hideDesiredSpeed(mag){
   mag=clamp(Number(mag)||0,0,1);
-  if(mag<=HIDE_DASH_INPUT)
-    return mag/HIDE_DASH_INPUT*HIDE_FAST_WALK_SPEED;
-  return HIDE_FAST_WALK_SPEED+
+  if(mag<=HIDE_DASH_INPUT)return HIDE_WALK_SPEED;
+  return HIDE_WALK_SPEED+
     (mag-HIDE_DASH_INPUT)/(1-HIDE_DASH_INPUT)*
-    (HIDE_DASH_SPEED-HIDE_FAST_WALK_SPEED);
+    (HIDE_DASH_SPEED-HIDE_WALK_SPEED);
 }
 var HIDE_VENT_SPEED=0.04;    /* 発散中の衝動らしい動きの速さの目安(暴発より小さい) */
 var HIDE_EXPOSED_SPEED=0.062;/* 誤爆後の無防備な間の上限 */
@@ -6825,7 +6865,7 @@ function createHideSim(players,startedAt,restore){
   for(var i=0;i<HIDE_NPC_COUNT;i++){
     var np=hideRandomPos();
     var npc={x:np.x,y:np.y,vx:0,vy:0,tx:np.x,ty:np.y,
-      speed:0.068+Math.random()*0.03,
+      speed:HIDE_WALK_SPEED,
       pauseUntil:startedAt+Math.random()*2000,
       alive:true,respawnAt:0,faceX:0,faceY:1,stuckMs:0};
     hideNavInit(npc);
@@ -7227,13 +7267,14 @@ function stepHideSim(sim,nowMs,dtMs,inputs){
           var targetExposed=!!p.ai.target.venting||
             t<(p.ai.target.burstUntil||0);
           if(p.cpuLevel==="strong"){
-            /* つよいはダッシュで近づかず、NPC並みの歩きで
-               紛れながら機会を伺う。好機の時だけ少し速く詰める */
-            speedCap=targetExposed?HIDE_CPU_CHASE_SPEED:0.095;
+            /* つよいはダッシュで近づかず、NPCと同じ一定の
+               歩きで紛れながら機会を伺う */
+            speedCap=HIDE_WALK_SPEED;
           }else{
-            /* 近くでは早歩き、離れている時だけ強く倒して
-               ダッシュで詰める。よわいは近くてもダッシュしがち */
-            var dashDist=p.cpuLevel==="weak"?0.10:0.17;
+            /* 歩きは一定速度なので、詰めるのは強く倒して
+               ダッシュする時だけ。攻撃できる距離まで
+               ダッシュで詰める(よわいはより近くまで) */
+            var dashDist=p.cpuLevel==="weak"?0.055:0.07;
             speedCap=cdist>dashDist?HIDE_DASH_SPEED
               :HIDE_CPU_CHASE_SPEED;
           }
@@ -7252,13 +7293,13 @@ function stepHideSim(sim,nowMs,dtMs,inputs){
           }
         }else if(p.ai.mode==="hide"){
           ventWanted=!!p.ai.vent;
-          /* 発散場所へは弱く倒して歩いて行く */
-          speedCap=0.09;
+          /* 発散場所へは歩いて行く */
+          speedCap=HIDE_WALK_SPEED;
         }else{
           /* 徘徊中はNPCと同じくらいの速さで歩く。
              逃走で強く倒すと決めた間だけダッシュする */
           speedCap=t<(p.ai.fleeDashUntil||0)
-            ?HIDE_DASH_SPEED:0.09;
+            ?HIDE_DASH_SPEED:HIDE_WALK_SPEED;
         }
         if(ventWanted||(t<p.ai.pauseUntil&&p.ai.mode==="wander")){
           dirX=0;dirY=0;
@@ -7267,7 +7308,7 @@ function stepHideSim(sim,nowMs,dtMs,inputs){
           var adx=p.ai.tx-p.x,ady=p.ai.ty-p.y;
           var adist=Math.hypot(adx,ady);
           if(adist>0.015){
-            var mag=Math.min(1,adist/0.05);
+            /* 歩きは一定速度。目的地の手前でも減速しない */
             /* 壁に当たったら方向を変えて歩く(NPCと同じ避け方)。
                迂回を繰り返しても近づけない時は、徘徊先や
                発散場所を変えて止まり続けないようにする */
@@ -7284,7 +7325,7 @@ function stepHideSim(sim,nowMs,dtMs,inputs){
               p.navFail=0;p.navUntil=0;p.navPath=null;
               steer={x:adx/adist,y:ady/adist};
             }
-            dirX=steer.x*mag;dirY=steer.y*mag;
+            dirX=steer.x;dirY=steer.y;
             cpuWantMove=true;
             cpuDirX=steer.x;cpuDirY=steer.y;
           }
@@ -7354,8 +7395,8 @@ function stepHideSim(sim,nowMs,dtMs,inputs){
       }
       var desiredX=dirX*speedCap,desiredY=dirY*speedCap;
       if(humanInput&&!bursting&&!p.venting&&!exposed){
-        /* 弱く倒すとNPC並みの歩き、強く倒した時だけ
-           ダッシュになる(いつでも使えるがバレやすい) */
+        /* 歩きは倒し具合によらずNPC・CPUと同じ一定速度。
+           強く倒した時だけダッシュになる(バレやすい) */
         var inMag=Math.hypot(dirX,dirY);
         if(inMag>0.001){
           var dSpeed=hideDesiredSpeed(inMag);
@@ -7950,9 +7991,9 @@ function cpuPlan(gameId,level,data){
   }
 
   if(gameId==="cardflick"){
-    var cfrange=level==="weak"?[14,21]:level==="strong"?[31,40]:[22,30];
+    var cfrange=level==="weak"?[15,22]:level==="strong"?[33,43]:[23,32];
     var cfcorrect=Math.round(clamp(
-      bell(cfrange[0],cfrange[1])*Math.pow(form,0.7),6,55));
+      bell(cfrange[0],cfrange[1])*Math.pow(form,0.7),6,58));
     var cfmissRate=level==="weak"?0.12:level==="strong"?0.05:0.08;
     var cfmisses=Math.round(cfcorrect*cfmissRate/(1-cfmissRate)*
       (0.5+Math.random()));
@@ -7988,10 +8029,14 @@ function cpuPlan(gameId,level,data){
     var blTargets=isBalloonTargets(data)?data:generateBalloonTargets();
     var blSd=(level==="weak"?0.17:level==="strong"?0.062:0.105)/
       Math.sqrt(clamp(form,0.7,1.25));
-    /* 目標を超えると即破裂で0点なので、CPUも人間と同じく
-       少し手前を狙う。誤差の大きさ(sd)は従来通りで、
-       狙いの中心だけ目標の少し下に置く */
-    var blAim=level==="weak"?0.88:level==="strong"?0.91:0.89;
+    /* 得点は最大直径(縦の長さ)の何%かそのままなので、
+       早めに止めても少ししか損をせず、割れると全て失う。
+       従来の誤差減点より手前で止める方が得になるため、
+       CPUの狙いも下げる。誤差の大きい弱いCPUほど
+       限界から離して狙う(狙い 弱80%/普通85%/強90%、
+       割れる確率1ラウンドあたり約12%/8%/5%、
+       期待合計は約201/231/254点) */
+    var blAim=level==="weak"?0.80:level==="strong"?0.90:0.85;
     var blSizes=blTargets.map(function(t){
       return Math.round(t.r*(blAim+normalRandom(0,blSd))*1000)/1000;
     });
@@ -8002,19 +8047,20 @@ function cpuPlan(gameId,level,data){
   if(gameId==="fruitsort"){
     var fsDrops=isFruitDrops(data)?data:generateFruitDrops();
     var fsTotal=fsDrops.length;
-    /* ベルトを速く・量を増やした分、CPUの正解割合も少し下げる。
-       ゴミ箱行きは減点なしなので、得点は正解-まちがいだけ。
-       正解割合（腕前）は従来通りで、目安スコアは
-       弱18点前後／普通27点前後／強34点前後 */
-    var fsRange=level==="weak"?[0.43,0.55]
-      :level==="strong"?[0.75,0.86]:[0.60,0.71];
+    /* 果物が完全ランダムになり、ベルトも少し速く・量も
+       少し増えた分、CPUの正解割合を下げてまちがいも
+       少し増やす。ゴミ箱行きは減点なしなので、得点は
+       正解-まちがいだけ。目安スコアは
+       弱17点前後／普通26点前後／強34点前後 */
+    var fsRange=level==="weak"?[0.39,0.51]
+      :level==="strong"?[0.71,0.82]:[0.56,0.67];
     var fsFrac=clamp(bell(fsRange[0],fsRange[1])*
       (1+(form-1)*0.4),0.2,0.97);
     var fsCorrect=Math.round(fsTotal*fsFrac);
     /* まちがえた果物は戻って再挑戦できるので、最終的には
        正解かゴミ箱行きのどちらかになる */
     var fsTrash=fsTotal-fsCorrect;
-    var fsWrongRate=level==="weak"?0.18:level==="strong"?0.06:0.10;
+    var fsWrongRate=level==="weak"?0.20:level==="strong"?0.07:0.11;
     var fsWrong=Math.round(fsCorrect*fsWrongRate*
       (0.5+Math.random()));
     return{score:fruitsortScore(fsCorrect,fsWrong,fsTrash),
@@ -9566,7 +9612,7 @@ function cpuProgress(p,room,now){
     var cfCorrect3=Math.max(0,Math.round(target/1000));
     var cfTimes=cpuEventTimes(seed,cfCorrect3,duration,
       {minW:0.5,stallP:0.10,stallMul:2.2,trend:0.2,endFrac:0.99,
-       firstMinMs:350,minGapMs:220});
+       firstMinMs:260,minGapMs:170});
     var cfNow=cpuCountAt(cfTimes,elapsed);
     return{progress:cfNow,label:cfNow+"枚"};
   }
@@ -10333,7 +10379,7 @@ function applyAction(room,playerId,act,now){
       blRes2.score,blRes2.detail,blRes2.score,now)};
   }
   if(kind==="fruitsort"){
-    var fsTotal2=isFruitDrops(room.fruitDrops)?room.fruitDrops.length:46;
+    var fsTotal2=isFruitDrops(room.fruitDrops)?room.fruitDrops.length:48;
     var fsElapsed=Math.max(0,now-room.gameStartsAt);
     var fsSpawned=isFruitDrops(room.fruitDrops)
       ?room.fruitDrops.filter(function(d){return d.atMs<=fsElapsed;}).length
@@ -12096,6 +12142,8 @@ function renderEntry(){
       '<h1 class="title">パーティーゲーム</h1>'+
       '<p class="lead">ミニゲームで順位を競おう!<br>スコア(人数-順位+1の合計)が一番大きい人の勝ち<br>ゲーム数と順番はホストが選べます</p>'+
       '<p style="margin:.6rem 0 0"><span class="pill online-pill" data-online-count role="status">'+esc(onlineLabel())+"</span></p>"+
+      (GENERATED_AT.indexOf("__")===0?""
+        :'<p class="generated-at">生成: '+esc(GENERATED_AT)+"</p>")+
     "</div>"+
     '<div class="card" style="margin-top:1.25rem;width:100%">'+
       '<label class="f-label" for="player-name">なまえ</label>'+
@@ -12736,11 +12784,15 @@ function progressCellHtml(state,p,game){
     '<div class="pc-name">'+(isLeader?"👑 ":"")+esc(p.name)+"</div>"+
     '<div class="pc-val" style="color:'+c.dark+'">'+esc(val)+"</div></div>";
 }
-function playingHtml(state,headerExtra){
+function playingHtml(state,headerExtra,spectating){
   var game=gameById(state.playlist[state.gameIndex]);
-  return '<div style="flex:1;min-height:0;display:flex;flex-direction:column;padding:.5rem .75rem calc(.4rem + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))">'+
+  /* 観戦中は余白とスコア表示を圧縮して観戦画面を大きくする */
+  var pad=spectating
+    ?".35rem .35rem calc(.25rem + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))"
+    :".5rem .75rem calc(.4rem + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))";
+  return '<div style="flex:1;min-height:0;display:flex;flex-direction:column;padding:'+pad+'">'+
     (headerExtra||"")+
-    '<div class="play-head">'+
+    '<div class="play-head'+(spectating?" compact":"")+'">'+
       '<div class="row">'+
         '<span class="gicon" style="background-color:'+game.color+'" aria-hidden="true">'+game.emoji+"</span>"+
         "<h2>"+game.emoji+" "+esc(game.title)+"</h2>"+
@@ -12993,7 +13045,7 @@ function stepSpectateScene(state,p){
   if(!view||!isFinite(view.x)||!isFinite(view.y)||
      !isStoneCourse(course))return "";
   var html='<div aria-hidden="true" style="position:relative;'+
-    'width:min(19rem,88vw);height:min(8.6rem,30dvh);border-radius:1rem;'+
+    'width:min(26rem,96%);aspect-ratio:19/8.6;border-radius:1rem;'+
     'overflow:hidden;text-shadow:none;'+
     'background:linear-gradient(#0284c7,#38bdf8 55%,#7dd3fc);'+
     'box-shadow:inset 0 0 0 3px rgba(255,255,255,.65)">'+
@@ -13014,7 +13066,7 @@ function stepSpectateScene(state,p){
   });
   var fx=clamp(view.x*100,4,96);
   var fh=clamp(Number(view.h)||0,0,1);
-  var fsize=(2*(1+fh*0.4)).toFixed(2);
+  var fsize=(2.7*(1+fh*0.4)).toFixed(2);
   html+='<span style="position:absolute;left:'+fx.toFixed(1)+'%;'+
     'top:'+(68-fh*7).toFixed(1)+'%;'+
     'transform:translate(-50%,-50%);font-size:'+fsize+'rem;'+
@@ -13031,7 +13083,7 @@ function flySpectateScene(state,p){
   var yScale=100*19/8.6;
   function Y(wy){return 62-(wy-view.y)*yScale;}
   var html='<div aria-hidden="true" style="position:relative;'+
-    'width:min(19rem,88vw);height:min(8.6rem,30dvh);border-radius:1rem;'+
+    'width:min(26rem,96%);aspect-ratio:19/8.6;border-radius:1rem;'+
     'overflow:hidden;text-shadow:none;'+
     'background:linear-gradient(#38bdf8,#e0f2fe);'+
     'box-shadow:inset 0 0 0 3px rgba(255,255,255,.65)">';
@@ -13057,7 +13109,7 @@ function flySpectateScene(state,p){
   });
   html+='<span style="position:absolute;left:'+
     clamp(view.x*100,3,97).toFixed(1)+'%;top:62%;'+
-    'transform:translate(-50%,-50%);font-size:2.2rem;line-height:1">'+
+    'transform:translate(-50%,-50%);font-size:3rem;line-height:1">'+
     (view.popped?"💥":"🎈")+"</span>";
   return html+"</div>";
 }
@@ -13069,15 +13121,15 @@ function burgerSpectateScene(state,p){
   var idx=Math.min(view.completed,orders.length-1);
   var full=burgerFullOrder(orders[idx]);
   var prefix=clamp(view.prefix||0,0,full.length);
-  var html='<div aria-hidden="true" style="width:min(15rem,80vw);'+
-    'border-radius:1rem;padding:.7rem .9rem .55rem;text-shadow:none;'+
+  var html='<div aria-hidden="true" style="width:min(19rem,92%);'+
+    'border-radius:1rem;padding:.8rem 1rem .65rem;text-shadow:none;'+
     'background:linear-gradient(#fff7ed,#ffedd5);'+
     'box-shadow:inset 0 0 0 3px rgba(255,255,255,.65)">';
   html+='<div style="display:flex;flex-direction:column-reverse;'+
-    'min-height:5.8rem;justify-content:flex-start">';
+    'min-height:min(8rem,26dvh);justify-content:flex-start">';
   for(var i=0;i<prefix;i++){
     var variant=i===full.length-1?"top":"";
-    html+='<div style="height:'+(variant==="top"?"1.7rem":"1.05rem")+
+    html+='<div style="height:'+(variant==="top"?"2.1rem":"1.35rem")+
       ';margin-top:-.12rem">'+burgerLayerSvg(full[i],variant)+"</div>";
   }
   html+="</div>";
@@ -13194,12 +13246,16 @@ function mountSpectator(el,ctx,gameId,watch){
     ctx.spectate={seat:-1,name:""};
     return mountGame(el,gameId,ctx);
   }
-  el.innerHTML='<div class="game-area game-center" style="gap:.6rem;padding:.75rem">'+
-    '<div class="xbold" data-spec-title style="color:#fff;font-size:1.15rem"></div>'+
+  /* 観戦画面が残りの高さ全部を使う。名前と進捗は1行にまとめ、
+     合計スコアは圧縮して下に小さく出す */
+  el.innerHTML='<div class="game-area spectate-wrap">'+
+    '<div class="spectate-head">'+
+      '<div class="spectate-title" data-spec-title></div>'+
+      '<p class="spectate-note" data-spec-note></p>'+
+    "</div>"+
     '<div class="spectate-screen" data-spec-screen hidden></div>'+
     '<img class="spectate-img" data-spec-img alt="見ているプレイヤーの画面" hidden>'+
-    '<p class="bold" data-spec-note style="margin:0;color:#fff;text-align:center"></p>'+
-    '<div class="totals" data-spec-totals></div>'+
+    '<div class="totals spectate-totals" data-spec-totals></div>'+
   "</div>";
   var titleEl=el.querySelector("[data-spec-title]");
   var screenEl=el.querySelector("[data-spec-screen]");
@@ -13213,7 +13269,12 @@ function mountSpectator(el,ctx,gameId,watch){
     var p=cur.player;
     if(!p){
       titleEl.textContent="👀 プレイヤーがいません";
-      screenEl.hidden=true;imgEl.hidden=true;lastHtml=null;
+      if(lastHtml!=="__none__"){
+        lastHtml="__none__";
+        screenEl.innerHTML=
+          '<div class="spectate-placeholder">プレイヤーがいません</div>';
+      }
+      screenEl.hidden=false;imgEl.hidden=true;
       noteEl.textContent="";
       totalsEl.innerHTML="";
       return;
@@ -13248,10 +13309,17 @@ function mountSpectator(el,ctx,gameId,watch){
       imgEl.hidden=false;screenEl.hidden=true;lastHtml=null;
       noteEl.textContent=p.progressLabel||"";
     }else{
-      imgEl.hidden=true;screenEl.hidden=true;lastHtml=null;
-      noteEl.textContent=(fresh&&view.text)
+      /* 画面がまだ届いていない間も観戦画面の大きさは保つ */
+      var waitText=(fresh&&view.text)
         ?view.text
         :"画面を取得中… 進捗: "+(p.progressLabel||"");
+      if(lastHtml!=="__wait__"+waitText){
+        lastHtml="__wait__"+waitText;
+        screenEl.innerHTML='<div class="spectate-placeholder">'+
+          esc(waitText)+"</div>";
+      }
+      imgEl.hidden=true;screenEl.hidden=false;
+      noteEl.textContent=p.progressLabel||"";
     }
     var totals=computeTotals(state);
     totalsEl.innerHTML=totals.map(function(t){
@@ -13379,22 +13447,21 @@ function renderPlaying(state){
   if(UI.screenKey!==key){
     var headerExtra="";
     if(spectating){
-      headerExtra='<div class="spectator-bar" role="status">'+
-        (versus
-          ?"<span>👀 観戦中(みんなのフィールド)</span>"
-          :"<span>👀 "+(watch.player
-            ?esc(watchLabel(watch.player))+"を観戦中("+
-              (watch.index+1)+"/"+watch.list.length+")"
-            :"観戦中")+"</span>"+
-           "<span>画面の左右端タップで切替</span>")+
-      "</div>"+
-      '<div data-role-slot style="margin-top:.5rem">'+
+      /* 独立型は観戦画面の見出しに名前が出るので上部バーは省き、
+         その分観戦画面を大きくする。左右端タップでの切り替えは
+         残すが、矢印や案内のUI表示は出さない */
+      headerExtra=(versus
+        ?'<div class="spectator-bar" role="status">'+
+           "<span>👀 観戦中(みんなのフィールド)</span></div>"
+        :"")+
+      '<div class="spectate-role" data-role-slot style="margin:'+
+        (versus?".35rem 0":"0 0 .35rem")+'">'+
         roleButtonHtml(state)+"</div>"+
       (versus?""
-        :'<button type="button" class="watch-edge left" data-action="watch-prev" aria-label="前のプレイヤーを見る"><span>◀</span></button>'+
-         '<button type="button" class="watch-edge right" data-action="watch-next" aria-label="次のプレイヤーを見る"><span>▶</span></button>');
+        :'<button type="button" class="watch-edge left" data-action="watch-prev" aria-label="前のプレイヤーを見る"></button>'+
+         '<button type="button" class="watch-edge right" data-action="watch-next" aria-label="次のプレイヤーを見る"></button>');
     }
-    setScreen(key,key,playingHtml(state,headerExtra),false);
+    setScreen(key,key,playingHtml(state,headerExtra,spectating),false);
     var area=document.getElementById("game-area");
     var ctx=makeCtx(state,{
       progress:!spectating,
@@ -18396,6 +18463,9 @@ function makeMoveInput(area){
       }
       return{x:0,y:0};
     },
+    stick:function(){
+      return drag?{ax:drag.ax,ay:drag.ay,cx:drag.cx,cy:drag.cy}:null;
+    },
     destroy:function(){
       window.removeEventListener("keydown",onKeyDown);
       window.removeEventListener("keyup",onKeyUp);
@@ -19702,10 +19772,17 @@ function mountCardFlick(el,ctx){
       '<span class="xbold" style="color:#1e3a5f;font-size:1.15rem">'+
         DIR_LABEL[dirs[i]]+"へ!</span></div>";
   }
-  function draw(shake){
+  function draw(shake,enter){
     countEl.textContent=correct+"枚";
     missEl.textContent="ミス"+misses+"回";
     stack.innerHTML=cardHtml(idx+1,true)+cardHtml(idx,false);
+    if(enter){
+      var top=stack.querySelector("[data-cf-card]:last-child");
+      if(top)top.animate([
+        {transform:"translateY(8px) scale(.94)",opacity:.6},
+        {transform:"translateY(0) scale(1)",opacity:1}
+      ],{duration:70,easing:"ease-out"});
+    }
     if(shake){
       var card=stack.querySelector("[data-cf-card]:last-child")||
         stack.querySelector("[data-cf-card]");
@@ -19716,7 +19793,7 @@ function mountCardFlick(el,ctx){
           {transform:"translateX(0)"},{transform:"translateX(-9px)"},
           {transform:"translateX(9px)"},{transform:"translateX(-6px)"},
           {transform:"translateX(0)"}
-        ],{duration:320});
+        ],{duration:190});
       }
     }
   }
@@ -19734,7 +19811,7 @@ function mountCardFlick(el,ctx){
   function judge(dir){
     var now=ctx.nowHost();
     if(submitted||now>=ctx.endsAt||now<stunUntil)return;
-    if(now-lastJudgeAt<110)return;
+    if(now-lastJudgeAt<45)return;
     lastJudgeAt=now;
     if(idx>=dirs.length){submit();return;}
     if(dir===dirs[idx]){
@@ -19748,22 +19825,22 @@ function mountCardFlick(el,ctx){
         "font-size:3.4rem;background:#fff;border-radius:1rem;"+
         "box-shadow:0 10px 24px rgba(0,0,0,.3);pointer-events:none;z-index:30";
       document.body.appendChild(fly);
-      var dx=dir==="left"?-220:dir==="right"?220:0;
-      var dy=dir==="up"?-260:dir==="down"?260:0;
+      var dx=dir==="left"?-260:dir==="right"?260:0;
+      var dy=dir==="up"?-300:dir==="down"?300:0;
       var anim=fly.animate([
         {transform:"translate(0,0) rotate(0deg)",opacity:1},
         {transform:"translate("+dx+"px,"+dy+"px) rotate("+
           (dx?dx/6:0)+"deg)",opacity:0}
-      ],{duration:240,easing:"ease-out"});
+      ],{duration:110,easing:"cubic-bezier(.2,.8,.3,1)"});
       anim.onfinish=function(){if(fly.parentNode)fly.parentNode.removeChild(fly);};
       correct++;idx++;
-      draw(false);
+      draw(false,true);
       if(idx>=dirs.length)submit();
     }else{
       misses++;
-      stunUntil=now+600;
+      stunUntil=now+450;
       draw(true);
-      setTimeout(function(){if(!submitted)draw(false);},620);
+      setTimeout(function(){if(!submitted)draw(false);},470);
     }
     saveState();report(false);
   }
@@ -19775,7 +19852,7 @@ function mountCardFlick(el,ctx){
   function onMove(e){
     if(!drag||e.pointerId!==drag.id||drag.judged)return;
     var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-    if(Math.hypot(dx,dy)>=30){
+    if(Math.hypot(dx,dy)>=18){
       drag.judged=true;
       judge(Math.abs(dx)>=Math.abs(dy)
         ?(dx>0?"right":"left"):(dy>0?"down":"up"));
@@ -20057,7 +20134,8 @@ function mountBalloon(el,ctx){
     }else{
       var pts=balloonResult(sizes,targets).points[round]||0;
       head=popped?"割れた… 0点":pts+"点!";
-      sub="破線が目標の大きさ";
+      sub=popped?"破線が目標の大きさ"
+        :"破線が目標の大きさ（縦の長さの"+pts+"%）";
     }
     var showR=phase==="show"?target.r:radius;
     el.innerHTML='<div class="game-area game-center" style="padding:.5rem">'+
@@ -21201,7 +21279,7 @@ function mountFly(el,ctx){
 function mountGhost(el,ctx){
   var ghosts=isGhosts(ctx.state.ghosts)?ctx.state.ghosts:generateGhosts();
   var startAt=ctx.state.gameStartsAt;
-  var light={x:0.5,y:0.5},target={x:0.5,y:0.5};
+  var light={x:0.5,y:0.5};
   var caught={},points=0,caughtCount=0,submitted=false;
   var progress={},popups=[];
   if(ctx.saved){
@@ -21215,7 +21293,6 @@ function mountGhost(el,ctx){
       });
     light.x=clamp(Number(ctx.saved.lx)||0.5,0,1);
     light.y=clamp(Number(ctx.saved.ly)||0.5,0,1);
-    target={x:light.x,y:light.y};
   }
   function saveState(soon){
     var data={caught:Object.keys(caught).map(Number),
@@ -21224,49 +21301,21 @@ function mountGhost(el,ctx){
   }
   el.innerHTML='<div class="versus-wrap">'+
     '<div class="versus-area game-area" data-ghost-area role="application" '+
-      'aria-label="ゴーストバスター。ライトを動かして隠れたおばけを照らして捕まえよう">'+
+      'aria-label="ゴーストバスター。スティックを倒してライトを動かし、隠れたおばけを照らして捕まえよう">'+
       '<canvas data-ghost-canvas aria-hidden="true"></canvas>'+
     "</div>"+
     '<p class="small bold" data-ghost-status style="padding-top:.25rem;'+
       'margin:0;text-align:center;color:#fff">'+
-      "ライトを動かして探そう。おばけを光の中心で照らし続けると捕まえられる!"+
+      "スティックを倒してライトを動かそう。おばけを光の中心で照らし続けると捕まえられる!"+
       "大きいおばけは3点、金色は2点</p>"+
   "</div>";
   var area=el.querySelector("[data-ghost-area]");
   var canvas=el.querySelector("[data-ghost-canvas]");
   var statusEl=el.querySelector("[data-ghost-status]");
   var fit=fitSquareCanvas(area,canvas);
-  var keys={},touchId=null;
-  function setTargetFromClient(clientX,clientY){
-    var rect=area.getBoundingClientRect();
-    if(rect.width<=0||rect.height<=0)return;
-    target.x=clamp((clientX-rect.left)/rect.width,0,1);
-    target.y=clamp((clientY-rect.top)/rect.height,0,1);
-  }
-  function onDown(e){
-    e.preventDefault();
-    if(e.pointerType==="touch")touchId=e.pointerId;
-    setTargetFromClient(e.clientX,e.clientY);
-  }
-  function onMove(e){
-    if(e.pointerType==="touch"&&e.pointerId!==touchId)return;
-    setTargetFromClient(e.clientX,e.clientY);
-  }
-  function onEnd(e){
-    if(e.pointerId===touchId)touchId=null;
-  }
-  area.addEventListener("pointerdown",onDown);
-  window.addEventListener("pointermove",onMove);
-  window.addEventListener("pointerup",onEnd);
-  window.addEventListener("pointercancel",onEnd);
-  function onKeyDown(e){
-    if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].indexOf(e.code)>=0){
-      e.preventDefault();keys[e.code]=true;
-    }
-  }
-  function onKeyUp(e){delete keys[e.code];}
-  window.addEventListener("keydown",onKeyDown);
-  window.addEventListener("keyup",onKeyUp);
+  /* 仮想スティック: 押した場所が支点になり、倒した向きと
+     倒し具合でライトが動く。離すと止まる */
+  var input=makeMoveInput(area);
   function report(force){
     ctx.submitProgress(points,points+"点",force);
   }
@@ -21351,6 +21400,21 @@ function mountGhost(el,ctx){
       g.fillText("+"+p.points,p.x*W,p.y*H-age*H*0.06);
       g.globalAlpha=1;
     });
+    /* 仮想スティック(押している間だけ表示) */
+    var stick=input.stick();
+    if(stick){
+      var rect=area.getBoundingClientRect();
+      var bx=stick.ax-rect.left,by=stick.ay-rect.top;
+      var kx=stick.cx-stick.ax,ky=stick.cy-stick.ay;
+      var kmag=Math.hypot(kx,ky);
+      if(kmag>55){kx*=55/kmag;ky*=55/kmag;}
+      g.beginPath();g.arc(bx,by,55,0,Math.PI*2);
+      g.fillStyle="rgba(255,255,255,.10)";g.fill();
+      g.strokeStyle="rgba(255,255,255,.45)";g.lineWidth=2;g.stroke();
+      g.beginPath();g.arc(bx+kx,by+ky,22,0,Math.PI*2);
+      g.fillStyle="rgba(254,240,138,.75)";g.fill();
+      g.strokeStyle="rgba(255,255,255,.8)";g.stroke();
+    }
     var label=points+"点・"+caughtCount+"匹 / 全"+ghosts.length+"匹";
     if(statusEl.textContent!==label)statusEl.textContent=label;
   }
@@ -21359,20 +21423,10 @@ function mountGhost(el,ctx){
     var dt=Math.min(0.05,(t-lastT)/1000);lastT=t;
     var elapsed=clamp(ctx.nowHost()-startAt,0,GHOST_DURATION);
     if(!submitted){
-      var kx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);
-      var ky=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);
-      if(kx||ky){
-        target.x=clamp(light.x+kx*0.2,0,1);
-        target.y=clamp(light.y+ky*0.2,0,1);
-      }
-      /* ライトは決まった速さで指・マウスをたどる */
-      var dx=target.x-light.x,dy=target.y-light.y;
-      var dist=Math.hypot(dx,dy);
-      var maxStep=2.0*dt;
-      if(dist>0.001){
-        var step=Math.min(dist,maxStep);
-        light.x+=dx/dist*step;light.y+=dy/dist*step;
-      }
+      /* スティックを倒した向き・倒し具合でライトが動く */
+      var vec=input.vector();
+      light.x=clamp(light.x+vec.x*GHOST_LIGHT_SPEED*dt,0,1);
+      light.y=clamp(light.y+vec.y*GHOST_LIGHT_SPEED*dt,0,1);
       ghosts.forEach(function(ghost,i){
         if(caught[i])return;
         var pos=ghostPosAt(ghost,elapsed);
@@ -21404,12 +21458,7 @@ function mountGhost(el,ctx){
   report(true);
   raf=requestAnimationFrame(loop);
   return{destroy:function(){
-    cancelAnimationFrame(raf);fit.destroy();
-    window.removeEventListener("pointermove",onMove);
-    window.removeEventListener("pointerup",onEnd);
-    window.removeEventListener("pointercancel",onEnd);
-    window.removeEventListener("keydown",onKeyDown);
-    window.removeEventListener("keyup",onKeyUp);
+    cancelAnimationFrame(raf);fit.destroy();input.destroy();
     submit();
   }};
 }
@@ -22067,7 +22116,7 @@ function mountHide(el,ctx){
     '<p class="small bold" data-versus-status style="padding:0 .5rem;'+
       'margin:0;text-align:center;color:#fff">'+
       (spectate?"👀 観戦中(みんなのフィールド)"
-        :"NPCに混ざって生き残ろう! 弱く動かしてNPCらしく歩こう"+
+        :"NPCに混ざって生き残ろう! 歩きはNPCと同じ一定速度"+
          "（強く倒すとダッシュ💨でバレやすい）")+"</p>"+
   "</div>";
   var area=el.querySelector("[data-versus-area]");
@@ -22554,8 +22603,8 @@ function mountHide(el,ctx){
         :Math.hypot(input.x,input.y)>HIDE_DASH_INPUT
         ?"💨ダッシュ中! NPCらしくない速さでバレやすい…"+
           "弱く動かすと歩きに戻る"
-        :"残り"+aliveCount+"人・あと"+remainSec+
-          "秒。弱く動かしてNPCらしく歩こう"+
+          :"残り"+aliveCount+"人・あと"+remainSec+
+          "秒。歩きはNPCと同じ一定速度"+
           "（強く倒すとダッシュでバレやすい）";
       if(statusEl.textContent!==status)statusEl.textContent=status;
     }
