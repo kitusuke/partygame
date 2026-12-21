@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- index.html書き出し時: 2026/12/21 14:16 を生成時刻(日本時間・分まで、例 2026/12/21 13:49)に置換すること -->
+<!-- index.html書き出し時: 2026/12/21 14:23 を生成時刻(日本時間・分まで、例 2026/12/21 13:49)に置換すること -->
 <html lang="ja">
 <head>
 <meta charset="utf-8" />
@@ -148,6 +148,13 @@ button.exclude-chip:active{transform:scale(.97);}
 .exclude-chip.excluded{opacity:.6;border-color:#ef4444;}
 .exclude-chip.excluded .x-name{text-decoration:line-through;}
 .slot-note{margin:.15rem 0 0 2.4rem;font-size:.75rem;font-weight:800;color:#dc2626;}
+.kick-btn{flex-shrink:0;border-radius:999px;background:#ef4444;color:#fff;font-weight:800;font-size:.72rem;padding:.28rem .5rem;min-height:1.9rem;box-shadow:0 2px 6px rgba(0,0,0,.18);}
+.kick-btn:active{transform:scale(.95);}
+.kick-btn.cancel{background:rgba(255,255,255,.9);color:#1e3a5f;}
+.only-btn{display:flex;align-items:center;justify-content:space-between;gap:.5rem;width:100%;margin-top:.75rem;border-radius:1rem;padding:.7rem .9rem;background:#fff;color:#1e3a5f;border:2px solid #bae6fd;font-weight:800;font-size:1rem;min-height:3.2rem;text-align:left;transition:transform .08s;}
+.only-btn:active{transform:scale(.98);}
+.only-btn.active{background:#7c3aed;color:#fff;border-color:#7c3aed;}
+.only-btn .o-state{font-size:.85rem;font-weight:800;white-space:nowrap;}
 .estimate{margin:.75rem 0 0;text-align:center;font-weight:800;color:#1e3a5f;font-size:1.05rem;}
 .estimate span{font-size:.8rem;color:#5b7a99;font-weight:700;}
 .warn{background:#ef4444;color:#fff;border-radius:1rem;padding:.5rem .75rem;text-align:center;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.2);margin-bottom:.5rem;}
@@ -548,7 +555,7 @@ button.exclude-chip:active{transform:scale(.97);}
 /* index.htmlの生成時刻。書き出し時にプレースホルダを生成時刻
    (日本時間・分まで、例 2026/12/21 13:49)に置換する。
    置換前はタイトル画面に表示しない */
-var GENERATED_AT="2026/12/21 14:16";
+var GENERATED_AT="2026/12/21 14:23";
 /* 長押しのコンテキストメニュー・テキスト選択・ドラッグを全体で抑止する
    (入力欄の中だけは通常通り)。CSSのuser-select/touch-calloutと併用 */
 (function(){
@@ -926,7 +933,20 @@ function trimSlotsToCap(slots,maxRepeat){
 /* スロットの確定: 指定スロットはランダム除外中でもそのまま出る(指定優先)。
    ランダム枠は除外ゲームを絶対に選ばない。抽選できるゲームが
    残っていない場合は null を入れる(開始前に playlistImpossible で弾く) */
-function resolvePlaylist(slots,maxRepeat,excluded){
+/* オンリーモード: 1番目と同じゲームで残り全部を埋める。
+   1番目がランダムなら抽選で決まった1種で全部を埋める。
+   最大重複数はオンリー中は効かない(全枠同種のため) */
+function resolvePlaylist(slots,maxRepeat,excluded,onlyMode){
+  if(onlyMode){
+    var first=slots[0]||null;
+    if(!first){
+      var exSet={};
+      normalizeExcluded(excluded).forEach(function(id){exSet[id]=true;});
+      var pool=GAME_IDS.filter(function(g){return !exSet[g];});
+      first=pool.length?pool[Math.floor(Math.random()*pool.length)]:null;
+    }
+    return slots.map(function(){return first;});
+  }
   var excludedSet={};
   normalizeExcluded(excluded).forEach(function(id){excludedSet[id]=true;});
   var counts={};
@@ -950,8 +970,15 @@ function resolvePlaylist(slots,maxRepeat,excluded){
 }
 /* ランダム枠をすべて埋められるか。除外・最大重複数で抽選可能数が
    足りない場合は開始不可 */
-function playlistImpossible(gameCount,maxRepeat,slots,excluded){
+function playlistImpossible(gameCount,maxRepeat,slots,excluded,onlyMode){
   var count=clampGameCount(gameCount);
+  if(onlyMode){
+    var norm=normalizeSlots(count,Array.isArray(slots)?slots:[]);
+    if(norm[0])return false;
+    var exOnly={};
+    normalizeExcluded(excluded).forEach(function(id){exOnly[id]=true;});
+    return !GAME_IDS.some(function(id){return !exOnly[id];});
+  }
   var trimmed=trimSlotsToCap(
     normalizeSlots(count,Array.isArray(slots)?slots:[]),maxRepeat);
   var randomCount=trimmed.filter(function(s){return !s;}).length;
@@ -995,12 +1022,18 @@ function fmtMinutes(sec,roundFn){
 }
 /* スロット構成から試合全体の所要時間目安を出す。
    ランダム枠は全ゲームの平均±ばらつきで幅を持たせる */
-function estimateLabel(slots,excluded){
+function estimateLabel(slots,excluded,onlyMode){
   var fixed=0,randomCount=0;
-  slots.forEach(function(slot){
-    if(slot&&GAME_EST_SECONDS[slot])fixed+=GAME_EST_SECONDS[slot];
-    else randomCount++;
-  });
+  if(onlyMode){
+    if(slots[0]&&GAME_EST_SECONDS[slots[0]])
+      return "約"+fmtMinutes(GAME_EST_SECONDS[slots[0]]*slots.length,Math.round)+"分";
+    randomCount=slots.length;
+  }else{
+    slots.forEach(function(slot){
+      if(slot&&GAME_EST_SECONDS[slot])fixed+=GAME_EST_SECONDS[slot];
+      else randomCount++;
+    });
+  }
   if(!randomCount)return "約"+fmtMinutes(fixed,Math.round)+"分";
   /* ランダム枠の平均は除外されていないゲームだけで見積もる */
   var excludedSet={};
@@ -1015,7 +1048,7 @@ function estimateLabel(slots,excluded){
     },0)/pool.length);
   }
   var mean=fixed+randomCount*avg;
-  var spread=Math.sqrt(randomCount)*sd;
+  var spread=(onlyMode?randomCount:Math.sqrt(randomCount))*sd;
   var lo=fmtMinutes(Math.max(30,mean-spread),Math.floor);
   var hi=fmtMinutes(mean+spread,Math.ceil);
   if(lo===hi)hi=fmtMinutes(mean+spread+30,Math.ceil);
@@ -8131,7 +8164,7 @@ function newPlayer(id,name,seat,now,spectator){
 function createRoom(code,hostId,hostName,now,hostSpectator){
   return{
     code:code,phase:"lobby",gameIndex:0,gameCount:4,
-    slots:[null,null,null,null],maxRepeat:1,excludedGames:[],
+    slots:[null,null,null,null],maxRepeat:1,excludedGames:[],onlyMode:false,kickedIds:[],
     cueAt:0,cueDir:"",board:[],questions:[],sequence:[],drops:[],zones:[],countRounds:[],calcQuestions:[],
     whackSpawns:[],colorTargets:[],dodgeObstacles:[],targetPositions:[],targetWinds:[],
     treasurePos:null,balanceWind:[],slideBoard:[],dialStages:[],
@@ -9810,6 +9843,7 @@ function serializeRoom(room,now){
     playlist:room.playlist.slice(),hostId:room.hostId,
     maxRepeat:clampMaxRepeat(room.maxRepeat),
     excludedGames:normalizeExcluded(room.excludedGames),
+    onlyMode:!!room.onlyMode,
     cueAt:room.cueAt,
     cueDir:FLICK_DIRS.indexOf(room.cueDir)>=0?room.cueDir:null,
     board:(inGame&&gid==="numbers")?room.board:[],
@@ -9883,6 +9917,9 @@ function serializeRoom(room,now){
    (入室を拒否しない)。戻り値 {ok,spectator,autoSpectator} /
    {ok:false,error} / {ok:false,gone:true} */
 function joinRoomEngine(room,playerId,name,now,wantSpectator){
+  if((room.kickedIds||[]).indexOf(playerId)>=0){
+    return{ok:false,error:"この部屋ではホストにkickされているため入室できません。"};
+  }
   var existing=findPlayer(room,playerId);
   var reclaim=room.players.filter(function(p){
     return !p.isCpu&&p.id!==playerId&&p.name===name&&(p.left||p.lastSeen<now-RECLAIM_MS);
@@ -10004,7 +10041,7 @@ function applyAction(room,playerId,act,now){
   }
   /* 観戦者はゲーム操作をしない(ホスト操作と役割・観戦先・離脱は可) */
   if(me.spectator&&["ping","addCpu","removeCpu","settings","start",
-       "rematch","next","backToLobby","leave"].indexOf(kind)<0){
+       "rematch","next","backToLobby","leave","kick"].indexOf(kind)<0){
     return{ok:true,changed:false};
   }
   function hostOnly(){
@@ -10063,8 +10100,12 @@ function applyAction(room,playerId,act,now){
     var e3=hostOnly();if(e3)return{ok:false,error:e3};
     if(room.phase!=="lobby"&&room.phase!=="final")return{ok:false,error:"試合中は設定を変更できません。"};
     var maxRepeat=clampMaxRepeat(act.maxRepeat);
+    if(act.onlyMode!==undefined)room.onlyMode=!!act.onlyMode;
     room.gameCount=clampGameCount(act.gameCount);
-    room.slots=trimSlotsToCap(normalizeSlots(room.gameCount,act.slots),maxRepeat);
+    /* オンリー中は全枠同種になるので最大重複数で切り捨てない */
+    room.slots=room.onlyMode
+      ?normalizeSlots(room.gameCount,act.slots)
+      :trimSlotsToCap(normalizeSlots(room.gameCount,act.slots),maxRepeat);
     room.maxRepeat=maxRepeat;
     if(act.excludedGames!==undefined)
       room.excludedGames=normalizeExcluded(act.excludedGames);
@@ -10080,11 +10121,15 @@ function applyAction(room,playerId,act,now){
     applyPendingRoles(room);
     if(activePlayers(room).length<2)return{ok:false,error:"プレイヤーが2人以上で開始できます。CPUを追加するか、観戦者がプレイヤーになってください。"};
     if(playlistImpossible(clampGameCount(room.gameCount),room.maxRepeat,
-         room.slots,room.excludedGames)){
-      return{ok:false,error:"この組み合わせでは開始できません。ランダム除外を減らすか、ゲーム数を減らすか、同じゲームの最大重複数を上げてください。"};
+         room.slots,room.excludedGames,room.onlyMode)){
+      return{ok:false,error:room.onlyMode
+        ?"オンリーモードでは開始できません。1番目にゲームを指定するか、ランダム除外を減らしてください。"
+        :"この組み合わせでは開始できません。ランダム除外を減らすか、ゲーム数を減らすか、同じゲームの最大重複数を上げてください。"};
     }
-    room.playlist=resolvePlaylist(trimSlotsToCap(room.slots,room.maxRepeat),
-      room.maxRepeat,room.excludedGames);
+    room.playlist=resolvePlaylist(
+      room.onlyMode?normalizeSlots(clampGameCount(room.gameCount),room.slots)
+        :trimSlotsToCap(room.slots,room.maxRepeat),
+      room.maxRepeat,room.excludedGames,room.onlyMode);
     room.phase="intro";room.gameIndex=0;room.results=[];
     room.matchNo+=1;room.phaseEndsAt=now+INTRO_MS;room.gameStartsAt=0;
     room.cueAt=0;room.cueDir="";
@@ -10479,6 +10524,24 @@ function applyAction(room,playerId,act,now){
         atk:clamp(Math.round(num(act.atk,0,1000000)),0,1000000)}};
     }
     return{ok:true,changed:false};
+  }
+  if(kind==="kick"){
+    var eKick=hostOnly();if(eKick)return{ok:false,error:eKick};
+    if(room.phase!=="lobby"&&room.phase!=="intro")
+      return{ok:false,error:"kickできるのはロビーとゲーム待機画面だけです。"};
+    var target=findPlayer(room,String(act.targetId||""));
+    if(!target||target.isCpu||target.id===playerId)
+      return{ok:false,error:"そのプレイヤーはkickできません。"};
+    if(room.phase==="intro"&&!target.spectator&&
+       activePlayers(room).length<=1)
+      return{ok:false,error:"プレイヤーがいなくなるためkickできません。"};
+    room.players=room.players.filter(function(p){return p.id!==target.id;});
+    if(!Array.isArray(room.kickedIds))room.kickedIds=[];
+    if(room.kickedIds.indexOf(target.id)<0)room.kickedIds.push(target.id);
+    /* かぶり回避のCPUの数字は人数で決まるので引き直す */
+    if(room.phase==="intro"&&currentGameId(room)==="kaburi")
+      replanCpus(room,"kaburi",activePlayers(room).length);
+    return{ok:true,changed:true,kicked:{id:target.id,name:target.name}};
   }
   if(kind==="leave"){
     if(room.phase==="lobby"||room.phase==="final"||me.spectator){
@@ -10889,6 +10952,15 @@ PartyClient.prototype.onMessage=function(msg){
     }
     return;
   }
+  if(msg.type==="kicked"){
+    if((this.role==="guest"||this.role==="joining")&&
+       msg.to===this.playerId&&msg.from===this.hostId){
+      this.onNotice(msg.message||"ホストにkickされました。部屋から退出しました。");
+      this.close();
+      this.onExit("kicked");
+    }
+    return;
+  }
   if(msg.type==="room-closed"){
     if(this.role==="guest"||this.role==="joining"){
       if(msg.reason==="conflict"){
@@ -10943,6 +11015,14 @@ PartyClient.prototype.onStateMessage=function(msg,now){
   var isMyHost=st.hostId===this.hostId;
   var isSuccessor=st.createdAt===this.createdAt&&(st.epoch||1)>this.epoch;
   if(!isMyHost&&!isSuccessor)return;
+  /* 自分の席が消えていたらkick(または席削除)された扱いで退出する。
+     kick通知が届かなかった場合の保険 */
+  if(!st.players.some(function(p){return p.id===this.playerId;}.bind(this))){
+    this.onNotice("部屋から退出しました（ホストにkickされたか、長時間不在で席が削除されました）。");
+    this.close();
+    this.onExit("kicked");
+    return;
+  }
   this.hostId=st.hostId;
   this.epoch=st.epoch||1;
   this.createdAt=st.createdAt;
@@ -10997,6 +11077,12 @@ PartyClient.prototype.hostOnHello=function(msg){
     this.publish({type:"reject",to:msg.from,reqId:msg.reqId,error:res.error});
   }
 };
+PartyClient.prototype.notifyKicked=function(res){
+  if(res&&res.kicked){
+    this.publish({type:"kicked",to:res.kicked.id,
+      message:"ホストにkickされました。部屋から退出しました。"});
+  }
+};
 PartyClient.prototype.hostOnAct=function(msg){
   var now=Date.now();
   var act=msg.act||{};
@@ -11011,6 +11097,7 @@ PartyClient.prototype.hostOnAct=function(msg){
     return;
   }
   var res=applyAction(this.room,msg.from,act,now);
+  this.notifyKicked(res);
   if(res.versusInput){
     this.versusInputs[msg.from]=
       {x:res.versusInput.x,y:res.versusInput.y,
@@ -11197,6 +11284,7 @@ PartyClient.prototype.act=function(act){
     this.pendingReady=null;
     var now=Date.now();
     var res=applyAction(this.room,this.playerId,act,now);
+    this.notifyKicked(res);
     if(res.versusInput){
       this.versusInputs[this.playerId]=
         {x:res.versusInput.x,y:res.versusInput.y,
@@ -11837,7 +11925,7 @@ var UI={
   tickFn:null,leaveConfirm:false,
   progressLast:0,
   joinAsSpectator:false,watchId:"",spectateViews:{},viewTimer:null,
-  excludeTabOpen:false
+  excludeTabOpen:false,kickConfirmId:""
 };
 function showNotice(msg){
   var el=document.getElementById("notice");
@@ -11897,6 +11985,18 @@ function playerChipHtml(state,p,rightHtml){
     (isHost?'<span aria-label="ホスト" title="ホスト">👑</span>':"")+
     (rightHtml||"")+
   "</div>";
+}
+/* ホスト専用kickボタン(ロビー・ゲーム待機画面)。誤タップ防止に2段階確認 */
+function kickButtonHtml(state,p){
+  if(state.hostId!==UI.playerId||p.isCpu||p.id===UI.playerId)return "";
+  if(UI.kickConfirmId===p.id){
+    return '<span style="display:inline-flex;gap:.25rem;flex-shrink:0">'+
+      '<button type="button" class="kick-btn" data-action="kick-confirm" data-target="'+esc(p.id)+
+        '" aria-label="'+esc(p.name)+'をkickする">kickする</button>'+
+      '<button type="button" class="kick-btn cancel" data-action="kick-cancel" aria-label="kickをやめる">やめる</button></span>';
+  }
+  return '<button type="button" class="kick-btn" data-action="kick" data-target="'+esc(p.id)+
+    '" aria-label="'+esc(p.name)+'をkickする">kick</button>';
 }
 function computeTotals(state){
   var gameTotal=Math.max(state.playlist.length,state.results.length);
@@ -12188,7 +12288,8 @@ function settingsSig(state){
     return[p.id,p.name,p.isCpu,p.cpuLevel,p.seat,p.left,
       p.spectator,p.pendingSpectator];
   }),state.hostId,state.gameCount,state.slots,state.maxRepeat,
-    state.excludedGames,UI.leaveConfirm,UI.excludeTabOpen]);
+    state.excludedGames,!!state.onlyMode,UI.leaveConfirm,UI.excludeTabOpen,
+    UI.kickConfirmId]);
 }
 function renderLobby(state){
   var isHost=state.hostId===UI.playerId;
@@ -12198,11 +12299,11 @@ function renderLobby(state){
   var active=stateActive(state);
   var spectators=stateSpectators(state);
   var impossible=playlistImpossible(state.gameCount,state.maxRepeat,
-    state.slots,state.excludedGames);
+    state.slots,state.excludedGames,state.onlyMode);
   var gridItems=active.map(function(p){
     var right=(isHost&&p.isCpu)
       ?'<button type="button" aria-label="'+esc(p.name)+'を外す" data-action="remove-cpu" data-cpu="'+esc(p.id)+'" style="width:2rem;height:2rem;border-radius:999px;background:rgba(255,255,255,.85);color:#ef4444;font-weight:800">✕</button>'
-      :"";
+      :kickButtonHtml(state,p);
     return playerChipHtml(state,p,right);
   });
   for(var i=active.length;i<MAX_PLAYERS;i++){
@@ -12223,7 +12324,7 @@ function renderLobby(state){
     html+='<div class="xbold" style="margin-top:.75rem;color:#fff">👀 観戦者(プレイヤー枠の外)</div>'+
       '<div class="member-grid" style="margin-top:.35rem">'+
       spectators.map(function(p){
-        return playerChipHtml(state,p,"");
+        return playerChipHtml(state,p,kickButtonHtml(state,p));
       }).join("")+"</div>";
   }
   html+='<div style="margin-top:.75rem">'+roleButtonHtml(state)+"</div>";
@@ -12241,7 +12342,9 @@ function renderLobby(state){
   html+='<div class="mt-auto" style="padding-top:1.25rem">';
   if(isHost){
     if(impossible){
-      html+='<p class="warn pop-in">この組み合わせでは開始できません。ランダム除外を減らすか、ゲーム数を減らすか、同じゲームの最大重複数を上げてください</p>';
+      html+='<p class="warn pop-in">'+(state.onlyMode
+        ?"オンリーモードでは開始できません。1番目にゲームを指定するか、ランダム除外を減らしてください"
+        :"この組み合わせでは開始できません。ランダム除外を減らすか、ゲーム数を減らすか、同じゲームの最大重複数を上げてください")+"</p>";
     }
     html+='<button type="button" class="chunky wide xl" style="'+chunkyStyle("#22c55e")+'" data-action="start-match" '+
       (active.length<2||impossible?"disabled":"")+">▶ ゲームスタート!</button>";
@@ -12315,6 +12418,8 @@ function renderExcludeTab(state){
 }
 function gameSettingsHtml(state,isHost){
   var count=state.gameCount,slots=state.slots,maxRepeat=state.maxRepeat;
+  var onlyMode=!!state.onlyMode;
+  var firstDef=slots[0]?gameById(slots[0]):null;
   var excluded=normalizeExcluded(state.excludedGames);
   var excludedSet={};
   excluded.forEach(function(id){excludedSet[id]=true;});
@@ -12334,7 +12439,7 @@ function gameSettingsHtml(state,isHost){
     html+='<div class="small xbold" style="margin-top:.75rem;color:#5b7a99">プリセット（押すと一括で入ります）</div>'+
       '<div class="preset-btns">'+
       PRESETS.map(function(p){
-        var selected=slots.length===p.slots.length&&
+        var selected=!onlyMode&&slots.length===p.slots.length&&
           p.slots.every(function(s,i){return slots[i]===s;});
         var names=p.slots.map(function(s){return gameById(s).title;}).join("、");
         return '<button type="button" class="'+(selected?"selected":"")+
@@ -12345,16 +12450,34 @@ function gameSettingsHtml(state,isHost){
           '<span class="p-est">'+estimateLabel(p.slots)+"</span></button>";
       }).join("")+"</div>";
   }
+  /* オンリーモード: 1番目と同じゲームで残り全部を埋める。
+     1番目がランダムなら抽選で決まった1種で全部を埋める */
+  if(isHost){
+    html+='<button type="button" class="only-btn'+(onlyMode?" active":"")+
+      '" data-action="toggle-only" aria-pressed="'+onlyMode+
+      '" aria-label="オンリーモードを'+(onlyMode?"オフ":"オン")+'にする">'+
+      "<span>🎯 オンリーモード</span>"+
+      '<span class="o-state">'+(onlyMode
+        ?"ON・全"+count+"ゲームとも"+(firstDef?esc(firstDef.title):"抽選で決まる1種")
+        :"OFF")+"</span></button>"+
+      '<p class="small bold" style="margin:.35rem 0 0;color:#5b7a99">オンにすると、1番目と同じゲームで残りのゲームすべてを埋めます。1番目がランダムの場合は、抽選で決まった1種で全部を埋めます。</p>';
+  }else if(onlyMode){
+    html+='<div class="settings-head" style="margin-top:.75rem">'+
+        '<span class="xbold" style="white-space:nowrap">🎯 オンリーモード</span>'+
+        '<span class="small xbold" style="color:#7c3aed">ON・全'+count+"ゲームとも"+
+          (firstDef?esc(firstDef.title):"抽選で決まる1種")+"</span></div>";
+  }
   html+='<div class="settings-head" style="margin-top:.75rem">'+
       '<span class="xbold" style="white-space:nowrap">同じゲームの最大重複数</span>';
   if(isHost){
-    html+='<select class="select" data-change="max-repeat" aria-label="同じゲームの最大重複数">'+
+    html+='<select class="select" data-change="max-repeat" aria-label="同じゲームの最大重複数" '+(onlyMode?"disabled":"")+">"+
       '<option value="0"'+(maxRepeat===0?" selected":"")+">無制限</option>"+
       [1,2,3,4,5,6,7,8,9,10].map(function(n){
         return '<option value="'+n+'"'+(maxRepeat===n?" selected":"")+">"+n+"回まで</option>";
       }).join("")+"</select>";
   }else{
-    html+='<span class="xbold">'+(maxRepeat>0?maxRepeat+"回まで":"無制限")+"</span>";
+    html+='<span class="xbold">'+(onlyMode?"オンリー中は無制限扱い"
+      :maxRepeat>0?maxRepeat+"回まで":"無制限")+"</span>";
   }
   html+="</div>";
   /* ランダム除外: 抽選にだけ効く。指定スロットは除外中でも出る。
@@ -12388,23 +12511,27 @@ function gameSettingsHtml(state,isHost){
   if(isHost){
     html+='<div class="stack" style="margin-top:.75rem;gap:.4rem">'+
       slots.map(function(slot,i){
-        var def=slot?gameById(slot):null;
-        var options='<option value="random"'+(!slot?" selected":"")+">🔀 ランダム</option>"+
+        /* オンリー中は2番目以降も1番目と同じ表示にして変更できない */
+        var effSlot=onlyMode?slots[0]:slot;
+        var def=effSlot?gameById(effSlot):null;
+        var locked=onlyMode&&i>0;
+        var options='<option value="random"'+(!effSlot?" selected":"")+">"+
+          (locked?"🔀 1番目と同じ(抽選で決まる1種)":"🔀 ランダム")+"</option>"+
           GAMES.map(function(g){
             var usedElsewhere=slots.filter(function(s2,j){return j!==i&&s2===g.id;}).length;
-            var atCap=maxRepeat>0&&usedElsewhere>=maxRepeat;
-            return '<option value="'+g.id+'"'+(slot===g.id?" selected":"")+(atCap?" disabled":"")+">"+
-              g.emoji+" "+esc(g.title)+(atCap?"(上限)":"")+
+            var atCap=!onlyMode&&maxRepeat>0&&usedElsewhere>=maxRepeat;
+            return '<option value="'+g.id+'"'+(effSlot===g.id?" selected":"")+(atCap?" disabled":"")+">"+
+              g.emoji+" "+esc(g.title)+(locked?"(1番目と同じ)":atCap?"(上限)":"")+
               (excludedSet[g.id]?"(ランダム除外中)":"")+"</option>";
           }).join("");
         return "<div>"+
           '<div class="slot-row">'+
           '<span class="num" style="background-color:'+(def?def.color:"#94a3b8")+'">'+(i+1)+"</span>"+
-          '<select class="select" data-change="slot" data-index="'+i+'" aria-label="第'+(i+1)+'ゲームの選択">'+options+"</select>"+
-          '<button type="button" class="move-btn" aria-label="第'+(i+1)+'ゲームを上へ" data-action="move-slot" data-index="'+i+'" data-dir="-1" '+(i===0?"disabled":"")+">↑</button>"+
-          '<button type="button" class="move-btn" aria-label="第'+(i+1)+'ゲームを下へ" data-action="move-slot" data-index="'+i+'" data-dir="1" '+(i===slots.length-1?"disabled":"")+">↓</button>"+
+          '<select class="select" data-change="slot" data-index="'+i+'" aria-label="第'+(i+1)+'ゲームの選択" '+(locked?"disabled":"")+">"+options+"</select>"+
+          '<button type="button" class="move-btn" aria-label="第'+(i+1)+'ゲームを上へ" data-action="move-slot" data-index="'+i+'" data-dir="-1" '+(i===0||onlyMode?"disabled":"")+">↑</button>"+
+          '<button type="button" class="move-btn" aria-label="第'+(i+1)+'ゲームを下へ" data-action="move-slot" data-index="'+i+'" data-dir="1" '+(i===slots.length-1||onlyMode?"disabled":"")+">↓</button>"+
           "</div>"+
-          (slot&&excludedSet[slot]
+          (effSlot&&excludedSet[effSlot]&&(!onlyMode||i===0)
             ?'<p class="slot-note">🚫 ランダム除外中ですが、指定されているので出ます</p>'
             :"")+
         "</div>";
@@ -12413,16 +12540,20 @@ function gameSettingsHtml(state,isHost){
   }else{
     html+='<div class="slot-pills">'+
       slots.map(function(slot,i){
-        var def=slot?gameById(slot):null;
+        var effSlot=onlyMode?slots[0]:slot;
+        var def=effSlot?gameById(effSlot):null;
         return '<span style="background-color:'+(def?def.color:"#94a3b8")+'">'+
-          (i+1)+". "+(def?def.emoji+" "+esc(def.title):"🔀 ランダム")+
-          (slot&&excludedSet[slot]?" 🚫指定優先":"")+"</span>";
+          (i+1)+". "+(def?def.emoji+" "+esc(def.title)
+            :onlyMode?"🔀 抽選で決まる1種":"🔀 ランダム")+
+          (effSlot&&excludedSet[effSlot]?" 🚫指定優先":"")+"</span>";
       }).join("")+"</div>";
   }
-  html+='<p class="estimate">⏱ 所要時間の目安: '+estimateLabel(slots,excluded)+
+  html+='<p class="estimate">⏱ 所要時間の目安: '+estimateLabel(slots,excluded,onlyMode)+
     '<span>（全'+count+"ゲーム・説明や結果表示込み）</span></p>";
   if(isHost){
-    html+='<p class="small bold" style="margin:.5rem 0 0;color:#5b7a99">ランダムのままなら抽選で決まります(直前と同じゲームは連続しません)。ランダム除外は抽選にだけ効き、スロットに指定したゲームは除外中でも出ます。最大重複数は指定・抽選の両方に効きます。</p>';
+    html+='<p class="small bold" style="margin:.5rem 0 0;color:#5b7a99">'+(onlyMode
+      ?"オンリーモード中は最大重複数は効かず、全ゲームが1番目と同じになります。1番目がランダムなら抽選で決まった1種で全部を埋めます(ランダム除外はその抽選に効きます)。"
+      :"ランダムのままなら抽選で決まります(直前と同じゲームは連続しません)。ランダム除外は抽選にだけ効き、スロットに指定したゲームは除外中でも出ます。最大重複数は指定・抽選の両方に効きます。")+"</p>";
   }
   html+="</div>";
   return html;
@@ -12460,7 +12591,8 @@ function renderIntro(state){
     state.players.map(function(p){
       return[p.id,p.ready,p.left,p.name,p.spectator,p.pendingSpectator];
     }),
-    state.results.length,UI.leaveConfirm,soundMuted,mePending,guardActive]);
+    state.results.length,UI.leaveConfirm,soundMuted,mePending,guardActive,
+    state.hostId,UI.kickConfirmId]);
   var html=
   '<div class="page">'+
     '<div class="topbar">'+
@@ -12496,7 +12628,7 @@ function renderIntro(state){
         :isPending
         ?'<span class="xbold" style="color:#16a34a">✓ OK 送信中</span>'
         :'<span class="bold" style="color:#5b7a99">準備中…</span>';
-      return playerChipHtml(state,p,right);
+      return playerChipHtml(state,p,right+kickButtonHtml(state,p));
     }).join("")+
   "</div>"+
   '<p class="ready-summary" role="status">準備OK '+readyHumans.length+"/"+humans.length+"人"+
@@ -23088,7 +23220,7 @@ function makePracticeState(gameId,startsAt){
   return{
     code:"ためしプレイ",phase:"playing",gameIndex:0,gameCount:1,
     slots:[gameId],playlist:[gameId],hostId:UI.playerId,maxRepeat:0,
-    excludedGames:[],
+    excludedGames:[],onlyMode:false,
     cueAt:gameId==="flick"?startsAt+2000+Math.floor(Math.random()*4000):0,
     cueDir:gameId==="flick"?FLICK_DIRS[Math.floor(Math.random()*4)]:null,
     board:gameId==="numbers"?shuffledBoard():[],
@@ -23554,7 +23686,7 @@ function joinRoom(){
       if(UI.client===client){
         UI.client=null;UI.state=null;UI.joining=false;UI.joinStatus="";
         UI.readyPendingKey="";UI.introGuardKey="";UI.introGuardUntil=0;
-        UI.excludeTabOpen=false;
+        UI.excludeTabOpen=false;UI.kickConfirmId="";
         destroyGameCtl();
         UI.screenKey="";
         render();
@@ -23569,7 +23701,7 @@ function leaveRoom(){
   var client=UI.client;
   UI.client=null;UI.state=null;UI.joining=false;UI.joinStatus="";
   UI.readyPendingKey="";UI.introGuardKey="";UI.introGuardUntil=0;
-  UI.excludeTabOpen=false;
+  UI.excludeTabOpen=false;UI.kickConfirmId="";
   destroyGameCtl();
   UI.screenKey="";
   if(client)client.leave();
@@ -23581,11 +23713,12 @@ function updateSettings(mutator){
   var state=UI.state;
   if(!state)return;
   var next={gameCount:state.gameCount,slots:state.slots.slice(),
-    maxRepeat:state.maxRepeat,
+    maxRepeat:state.maxRepeat,onlyMode:!!state.onlyMode,
     excludedGames:normalizeExcluded(state.excludedGames)};
   mutator(next);
   act({kind:"settings",gameCount:next.gameCount,slots:next.slots,
-    maxRepeat:next.maxRepeat,excludedGames:next.excludedGames});
+    maxRepeat:next.maxRepeat,onlyMode:next.onlyMode,
+    excludedGames:next.excludedGames});
 }
 
 function handleAction(action,el){
@@ -23626,6 +23759,20 @@ function handleAction(action,el){
     case "leave-confirm":leaveRoom();break;
     case "add-cpu":act({kind:"addCpu",level:el.getAttribute("data-level")});break;
     case "remove-cpu":act({kind:"removeCpu",cpuId:el.getAttribute("data-cpu")});break;
+    case "kick":
+      UI.kickConfirmId=el.getAttribute("data-target")||"";
+      UI.screenSig="";render();break;
+    case "kick-cancel":
+      UI.kickConfirmId="";UI.screenSig="";render();break;
+    case "kick-confirm":{
+      var kickTarget=el.getAttribute("data-target")||"";
+      UI.kickConfirmId="";
+      if(kickTarget)act({kind:"kick",targetId:kickTarget});
+      UI.screenSig="";render();break;
+    }
+    case "toggle-only":
+      updateSettings(function(n){n.onlyMode=!n.onlyMode;});
+      break;
     case "count-minus":
       updateSettings(function(n){
         n.gameCount=Math.max(1,n.gameCount-1);
@@ -23644,6 +23791,7 @@ function handleAction(action,el){
         updateSettings(function(n){
           n.gameCount=preset.slots.length;
           n.slots=preset.slots.slice();
+          n.onlyMode=false;
         });
       }
       break;
